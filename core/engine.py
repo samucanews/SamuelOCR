@@ -240,7 +240,7 @@ def summarize(raw):
             else:field('Filiação','Conferir no original. Leitura ambígua.')
     for alert in quality.warnings(s):field('Atenção',alert)
     if not rows:field('Atenção','Campos ilegíveis. Conferir no original.')
-    return '## CNH — resumo para conferência\n\n'+'\n'.join(dict.fromkeys(rows))+'\n\n> Confira os dados no original. A tabela de categorias foi mantida na leitura bruta.\n\n---\n\n'+raw
+    return '## CNH — resumo para conferência\n\n'+'\n'.join(dict.fromkeys(rows))+'\n\n> Confira os dados no original antes de usar em contrato.\n\n---\n\n'+raw
 
 summaries=[]
 for num,part in enumerate(pages if src.suffix.lower()=='.pdf' else frames,1):

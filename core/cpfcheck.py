@@ -42,6 +42,10 @@ def scan(text):
             context=before if before.strip(' |(:-') or not i else norm(lines[i-1])
             explicit=re.search(label+r'(?:\s*(?:N[Oº°.]*)?\s*[:#|.()\-]*)\s*$',context)
             other=re.search(r'\b(?:TEL|TELEFONE|CELULAR|WHATSAPP|FONE|REGISTRO|PROTOCOLO|MATRICULA|CNPJ|RENAVAM|CONTA|CODIGO|CNH)\b[ .:º°|#-]*$',context)
+            if i and v.isdigit() and not before.strip() and not explicit:
+                header=norm(lines[i-1])
+                if 'REGISTRO' in header and 'VALIDADE' in header and re.match(r'\s+\d{2}/\d{2}/\d{4}',line[m.end():]):
+                    continue
             if other and not explicit and v.isdigit():continue
             definite=bool(explicit or re.search('[.,–-]',v))
             found[num]=found.get(num,False) or definite

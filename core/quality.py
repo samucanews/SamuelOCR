@@ -85,13 +85,20 @@ def old_license(raw):
             m=re.search(r'(?<!\d)(\d{11})\D{1,8}('+date+r')\D{1,8}('+date+')',line)
             if m and 'REGISTRO' in prev:
                 doc.update({'Registro':m[1],'Validade':m[2],'Primeira habilitação':m[3]})
+            if 'IDENTIDADE' in prev and 'EMISSOR' in prev:
+                rg=re.fullmatch(r'([A-Z]{0,2}[0-9][0-9.-]{3,14}) (SSP|PC|DETRAN) ([A-Z]{2})',line)
+                if rg:doc['Identidade']=rg[1]+' · '+rg[2]+'/'+rg[3]
+            if 'FILIACAO' in n:
+                doc['Filiação']='Confira a grafia e a separação dos nomes no original.'
+            if 'OBSERVACOES' in n:
+                doc['Observações']='Confira o campo no original, inclusive códigos curtos.'
             ds=re.findall(date,line)
             if 'EMISSAO' in prev and len(ds)==1:doc['Emissão']=ds[0]
-            if 'CAT' in prev and 'HAB' in prev and re.search(r'\s(A[B-E]?|[B-E])$',n):doc['Categoria']=n.split()[-1]
+            if 'CAT' in prev and 'HAB' in prev and re.search(r'(?:^|\s)(A[B-E]?|[B-E])$',n):doc['Categoria']=n.split()[-1]
         records.append(doc)
     if not any('Nascimento' in d and ('Registro' in d or 'Nome' in d) for d in records):return []
     out=[]
-    for k in ['Nome','Nascimento','CPF','Registro','Categoria','Primeira habilitação','Emissão','Validade']:
+    for k in ['Nome','Nascimento','CPF','Identidade','Registro','Categoria','Primeira habilitação','Emissão','Validade','Filiação','Observações']:
         v=list(dict.fromkeys(d[k] for d in records if k in d))
         if not v:continue
         if len(v)>1:out.append((k,'Conferir no original. Leituras divergentes.'));continue

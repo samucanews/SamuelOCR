@@ -67,3 +67,22 @@ print('Leitura geral, CPF sem rótulo e CIN OK')
 assert list(forms.ambiguous_digits('812345678-90','B12345678-90'))
 assert not list(forms.ambiguous_digits('812345678-90','812345678-90'))
 assert not list(forms.ambiguous_digits('812345678-90','B12345678-91'))
+
+import cpfcheck
+sample="""NOME
+NOME EXEMPLO
+DOC.IDENTIDADE/ORG.EMISSOR/UF
+MG1234567 SSP MG
+CPF DATANASCIMENTO
+123.456.789-09 01/01/1980
+FILIACAO
+CAT.HAB.
+B
+NREGISTRO VALIDADE
+00012345678 01/01/2030 01/01/2000
+OBSERVACOES"""
+summary=dict(quality.old_license(sample))
+assert summary['Categoria']=='B' and summary['Identidade']=='MG1234567 · SSP/MG'
+assert 'Filiação' in summary and 'Observações' in summary
+assert '00012345678' not in cpfcheck.scan(sample)
+assert '00012345678' in cpfcheck.scan('CPF: 00012345678')
