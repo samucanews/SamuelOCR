@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+.env*
+.venv/
+dist/
+*.zip
+*.jpeg
+*.jpg
+*.webp
+*.png
+*.pdf
+*.docx
+*.xlsx
+*.md
+!README.md
