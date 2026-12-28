@@ -128,6 +128,12 @@ def finish(text):
     return out
 if src.suffix.lower()=='.pdf':
     doc=pdf.PdfDocument(src)
+    layout=None
+    try:
+        import pdfplumber
+        layout=pdfplumber.open(src)
+    except Exception:
+        audit.append('Organização por posição indisponível. Confira a ordem dos campos.')
     pages=[];used=False
     for number,page in enumerate(doc,1):
         scope='Página '+str(number);unit=0
@@ -141,6 +147,13 @@ if src.suffix.lower()=='.pdf':
                 audit.append(scope+' — não foi possível ler a página. Confira o original.')
             if native_before:text+=forms.fold(native_before,"Texto embutido no PDF")
         else:
+            if layout:
+                try:
+                    sheet=layout.pages[number-1]
+                    text=forms.spatial_text(sheet,text,notes)
+                    sheet.close()
+                except Exception:
+                    notes.append('Confira a ordem dos campos no original.')
             for obj in page.get_objects(filter=[pdf.raw.FPDF_PAGEOBJ_IMAGE]):
                 w,h=obj.get_px_size()
                 if max(w,h)<70 or min(w,h)<12:
@@ -152,7 +165,12 @@ if src.suffix.lower()=='.pdf':
                     except Exception:
                         audit.append(scope+' — imagem não extraída. Conferir no original.')
                         continue
+                start=len(audit)
                 extra=recognize(im)
+                if not extra and not any("falha" in msg.lower() for msg in audit[start:]):
+                    audit[start:]=[scope+' — Imagem incorporada sem leitura. O texto da página foi extraído. Confira se há dados na imagem.']
+                if extra:
+                    notes.extend(forms.ambiguous_digits(text,extra))
                 if extra and ' '.join(extra.split()) not in ' '.join(text.split()):
                     text+='\n\n### Leitura da imagem\n\n'+extra
                     used=True
@@ -169,6 +187,7 @@ if src.suffix.lower()=='.pdf':
             except (subprocess.SubprocessError,OSError):notes.append('Falha na leitura complementar.')
         if not forms.plain(text).strip():audit.append(scope+' — sem texto principal. Consulte o original.')
         pages.append(finish(text));page.close()
+    if layout:layout.close()
     result='\n\n'.join('## Página '+str(i)+'\n\n'+(s or '> Página sem texto reconhecido.') for i,s in enumerate(pages,1))
 else:
     with tempfile.TemporaryDirectory() as folder:
@@ -236,4 +255,4 @@ for num,part in enumerate(pages if src.suffix.lower()=='.pdf' else frames,1):
 if helper is None:
     audit=[v.replace('Apple Vision','RapidOCR').replace('Vision','RapidOCR') for v in audit]
     result=result.replace('Leitura alternativa (Apple Vision)','Leitura alternativa (RapidOCR)')
-dest.write_text(review.render(sys.argv[1],result,audit,'\n\n'.join(summaries)),encoding='utf8')
+dest.write_text(review.render(sys.argv[1],result,list(dict.fromkeys(audit)),'\n\n'.join(summaries)),encoding='utf8',newline='\n')

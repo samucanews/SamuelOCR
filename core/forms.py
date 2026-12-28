@@ -118,3 +118,40 @@ def wrap(raw):
     if birth(x):return certificate(raw)
     if bill(x):return invoice(raw)
     return raw
+
+def spatial_text(page, native, warnings):
+    """Recompose selectable text by position, retaining the original on loss."""
+    from pdfplumber.utils import extract_text, extract_words, cluster_objects
+    from collections import Counter
+    chars = [dict(c) for c in page.chars]
+    boxes = [c for c in chars if c['text'] == '☐']
+    marks = [c for c in chars if c['text']=='n' and c['fontname'].endswith('ZapfDingbats')]
+    matched = []
+    for mark in marks:
+        near = [b for b in boxes if abs(b['x0']-mark['x0'])<=4 and abs(b['top']-mark['top'])<=5]
+        if len(near)==1 and near[0]['text']=='☐':
+            near[0]['text']='☒'
+            matched.append(mark)
+    if matched:
+        chars=[c for c in chars if c not in matched]
+    if marks or boxes:
+        warnings.append(f'{len(matched)} marcações por sobreposição. Confira as opções no original. Caixa vazia não significa resposta negativa.')
+    ordered=extract_text(chars,x_tolerance=1.7,y_tolerance=4)
+    if boxes:
+        words=extract_words(chars,extra_attrs=['fontname'],x_tolerance=1.7,y_tolerance=2)
+        rows=cluster_objects(words,lambda w:w['top'],4)
+        ordered='\n'.join(' '.join(w['text'] for w in sorted(row,key=lambda w:w['x0'])) for row in rows)
+    def letters(s):
+        return Counter(c for c in s if c.isalnum())
+    if not ordered or letters(native)-letters(ordered):
+        warnings.append('Ordem dos campos incerta. Confira os rótulos no original.')
+        return native
+    return ordered
+
+def ambiguous_digits(native, image):
+    for number in re.findall(r'(?<!\d)\d{3}\.?\d{3}\.?\d{3}-?\d{2}(?!\d)',native):
+        digits=re.sub(r'\D','',number)
+        for token in re.findall(r'(?<!\w)[0-9BOIS]{3}\.?[0-9BOIS]{3}\.?[0-9BOIS]{3}-?[0-9BOIS]{2}(?!\w)',image):
+            clean=re.sub('[.-]','',token)
+            if clean!=digits and clean.translate(str.maketrans('BOIS','8015'))==digits:
+                yield f'Divergência entre texto ({number}) e imagem ({token}). Confira no original antes de usar.'

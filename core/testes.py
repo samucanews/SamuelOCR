@@ -62,3 +62,8 @@ assert cp.extract('Contrato 012.345.\n678-90')==['01234567890']
 assert not cp.extract('Telefone: 31999999999')
 assert 'CIN — MG' in cp.report('CARTEIRA DE IDENTIDADE PCMG CPF 012.345.678-90')
 print('Leitura geral, CPF sem rótulo e CIN OK')
+
+# A divergência deve gerar alerta sem substituir caracteres do documento.
+assert list(forms.ambiguous_digits('812345678-90','B12345678-90'))
+assert not list(forms.ambiguous_digits('812345678-90','812345678-90'))
+assert not list(forms.ambiguous_digits('812345678-90','B12345678-91'))
