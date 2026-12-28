@@ -12,11 +12,11 @@ with tempfile.TemporaryDirectory() as temp:
     assert original.read_text()=='original'
 for platform in ('windows','macos'):
     build(platform)
-    file=next((BASE/'dist').glob('*-'+platform+'.zip'))
+    file=BASE/'dist'/('SamuelOCR-4.0-alpha.2-'+platform+'.zip')
     with zipfile.ZipFile(file) as z:
         assert not z.testzip()
         for name in z.namelist():
-            assert Path(name).suffix in ('.py','.cmd','.command','.txt','.swift','.wflow','.plist','')
+            assert Path(name).suffix in ('.py','.msix','.cmd','.command','.txt','.swift','.wflow','.plist','')
             if name.endswith('.py'):compile(z.read(name),name,'exec')
         for module in (BASE/'core').glob('*.py'):
             assert z.read(file.stem+'/Recursos/'+module.name)==module.read_bytes()

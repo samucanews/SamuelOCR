@@ -14,3 +14,9 @@ dist/
 *.xlsx
 *.md
 !README.md
+explorer/stage/
+explorer/*.obj
+explorer/*.exp
+explorer/*.lib
+explorer/test.exe
+windows/SamuelMenu.msix

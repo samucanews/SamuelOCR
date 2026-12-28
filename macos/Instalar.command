@@ -70,4 +70,4 @@ if [[ "$clean" == [sS] ]]; then
  done
 fi
 /System/Library/CoreServices/pbs -update
-echo 'Samuel OCR 4.0-alpha.1 instalado. No Finder, ative as duas ações em Ações Rápidas > Personalizar, se necessário.'
+echo 'Samuel OCR 4.0-alpha.2 instalado. No Finder, ative as duas ações em Ações Rápidas > Personalizar, se necessário.'

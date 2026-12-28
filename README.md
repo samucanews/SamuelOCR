@@ -22,3 +22,7 @@ Não adicione documentos de clientes ao projeto. Os testes usam dados sintético
 ## Desenvolvimento
 
 Após alterar core/, execute os testes de Recursos no pacote montado, depois verifique os menus em uma sessão gráfica. No macOS o auxiliar arm64 já está no projeto. Para recompilar, use swiftc -target arm64-apple-macosx13.0 macos/Recursos/vision.swift -o macos/Recursos/vision. Os pacotes não são notarizados ou assinados comercialmente.
+
+### Windows 11 x64 experimental
+
+A alpha 2 mantém a pasta interna alpha1 para atualizar a instalação existente. O GitHub Actions compila explorer/build.cmd com MSVC e Windows SDK antes de montar o ZIP. A compilação local fora do Windows não inclui a extensão. Para teste, siga windows/LEIA-ME.txt. Mantenha o MSIX sem assinatura restrito a testes. Para distribuição, remova o OID especial, ajuste o Publisher e assine o pacote.

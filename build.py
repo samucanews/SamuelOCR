@@ -4,10 +4,14 @@ from pathlib import Path
 BASE=Path(__file__).resolve().parent
 def build(platform):
     assert platform in ('macos','windows')
-    name='SamuelOCR-4.0-alpha.1-'+platform
+    name='SamuelOCR-4.0-alpha.2-'+platform
     dst=BASE/'dist'/name
     if dst.exists():shutil.rmtree(dst)
     shutil.copytree(BASE/platform,dst,ignore=shutil.ignore_patterns('*.pyc','__pycache__','.DS_Store'))
+    if platform=='windows' and not (dst/'SamuelMenu.msix').exists():
+        if sys.platform=='win32':raise RuntimeError('Execute explorer/build.cmd antes de montar o ZIP.')
+        print('Teste sem MSIX. O menu moderno exige a compilação do Windows.')
+        (dst/'AtivarMenu11.cmd').unlink()
     for cmd in dst.glob('*.cmd'):
         cmd.write_bytes(cmd.read_text().replace('\n','\r\n').encode('ascii'))
     modules=dst/'Recursos'

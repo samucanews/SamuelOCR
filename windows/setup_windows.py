@@ -59,9 +59,14 @@ def install():
     run(PY,core/'testes.py')
     run(PY,SRC/'smoke.py',ROOT)
     menus()
-    print('Samuel OCR experimental instalado. No Windows 11, escolha Mostrar mais opções.')
+    print('Samuel OCR instalado. Menu clássico em Mostrar mais opções.')
+    if sys.getwindowsversion().build>=22000 and (SRC/'SamuelMenu.msix').exists():
+        print('Para testar o menu moderno, execute AtivarMenu11.cmd como administrador.')
 if __name__=='__main__':
     if '--remove' in sys.argv:
+        if sys.getwindowsversion().build>=22000:
+            run('powershell.exe','-NoProfile','-Command',
+                "$ErrorActionPreference='Stop'; Get-AppxPackage -Name SamuelOCR.Menu.Test | Remove-AppxPackage")
         menus(True)
         for name in ('Recursos','tessdata'):
             if (ROOT/name).is_dir():shutil.rmtree(ROOT/name)

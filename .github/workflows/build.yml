@@ -29,7 +29,12 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
+      - name: Compilar e testar comandos do Explorador x64
+        shell: cmd
+        run: explorer\build.cmd
       - run: python build.py windows
+      - name: Conferir pacote do Windows 11
+        run: python -c "import glob,zipfile; z=zipfile.ZipFile(glob.glob('dist/*-windows.zip')[0]); assert any(n.endswith('/SamuelMenu.msix') for n in z.namelist())"
       - run: choco install tesseract -y --no-progress
       - name: Instalar, testar e remover menus no ambiente temporário
         shell: pwsh
