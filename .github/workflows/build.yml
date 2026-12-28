@@ -1,0 +1,47 @@
+name: Pacotes e testes
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mac:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python build.py macos
+      - name: Testar instalador sem ativar serviços
+        run: |
+          brew install uv tesseract tesseract-lang
+          zsh dist/*-macos/Instalar.command --teste
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SamuelOCR-Mac
+          path: dist/*-macos.zip
+  windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python build.py windows
+      - run: choco install tesseract -y --no-progress
+      - name: Instalar, testar e remover menus no ambiente temporário
+        shell: pwsh
+        run: |
+          $setup = (Get-Item dist/*-windows/setup_windows.py).FullName
+          python $setup
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          foreach ($mode in 'save','copy') {
+            if (!(Test-Path -LiteralPath "HKCU:\Software\Classes\*\shell\SamuelOCR4_$mode\command")) { throw "Menu ausente" }
+          }
+          python $setup --remove
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SamuelOCR-Windows
+          path: dist/*-windows.zip

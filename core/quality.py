@@ -52,9 +52,12 @@ def rectify(im,boxes):
     return im
 def prepare(im,path,helper):
     try:
-        boxes=json.loads(subprocess.check_output([helper,path,'rect'],timeout=30,stderr=subprocess.DEVNULL))
+        if helper is None:
+            from second import rectangles
+            boxes=rectangles(im)
+        else:boxes=json.loads(subprocess.check_output([helper,path,'rect'],timeout=30,stderr=subprocess.DEVNULL))
         im=rectify(im,boxes)
-    except (OSError,ValueError,subprocess.SubprocessError,np.linalg.LinAlgError):pass
+    except (ImportError,OSError,ValueError,subprocess.SubprocessError,np.linalg.LinAlgError):pass
     if max(im.size)<1700:im=im.resize(tuple(i*2 for i in im.size),Image.Resampling.LANCZOS)
     return im.filter(ImageFilter.UnsharpMask(radius=1.4,percent=95,threshold=4))
 def local(im):

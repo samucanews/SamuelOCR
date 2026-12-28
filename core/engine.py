@@ -6,7 +6,7 @@ import sys,subprocess,tempfile,json,re,statistics,datetime,os
 import pypdfium2 as pdf
 from PIL import Image,ImageOps,ImageSequence
 src,dest=map(Path,sys.argv[1:])
-helper=Path(__file__).with_name('vision')
+helper=Path(__file__).with_name('vision') if sys.platform=='darwin' else None
 notes=[];audit=[];scope='Arquivo';unit=0
 def check(s):
     for v in re.findall(r'(?<!\d)(?:\d{3}\.?\d{3}\.?\d{3}-\d{2}|\d{2}\.?\d{3}\.?\d{3}/\d{4}-\d{2})(?!\d)',s):
@@ -53,8 +53,12 @@ def read_image(im,photo=False):
             im.save(path)
         rows=[]
         try:
-            rows=json.loads(subprocess.check_output([helper,path],stderr=subprocess.DEVNULL,timeout=90))
-        except Exception: notes.append('Apple Vision indisponível. Leitura pelo Tesseract.')
+            if helper is None:
+                from second import recognize_windows
+                rows=recognize_windows(im)
+            else:
+                rows=json.loads(subprocess.check_output([helper,path],stderr=subprocess.DEVNULL,timeout=90))
+        except Exception: notes.append(('Apple Vision' if helper else 'RapidOCR')+' indisponível. Leitura pelo Tesseract.')
         lines=[]
         for r in sorted(rows,key=lambda r:r['y']):
             if not lines or r['y']-lines[-1][0]['y']>r['h']*.5: lines.append([])
@@ -168,7 +172,10 @@ if src.suffix.lower()=='.pdf':
     result='\n\n'.join('## Página '+str(i)+'\n\n'+(s or '> Página sem texto reconhecido.') for i,s in enumerate(pages,1))
 else:
     with tempfile.TemporaryDirectory() as folder:
-        if src.suffix.lower() in ('.heic','.heif'):
+        if src.suffix.lower() in ('.heic','.heif') and helper is None:
+            import pillow_heif
+            pillow_heif.register_heif_opener()
+        elif src.suffix.lower() in ('.heic','.heif'):
             path=Path(folder)/'photo.png'
             subprocess.run(['/usr/bin/sips','-s','format','png',src,'--out',path],check=True,stdout=subprocess.DEVNULL);src=path
         with Image.open(src) as im:
@@ -226,4 +233,7 @@ for num,part in enumerate(pages if src.suffix.lower()=='.pdf' else frames,1):
             prefix=prefix.replace('Campos ilegíveis. Conferir no original.','Não foi possível organizar os campos. Veja a transcrição.')
             summaries.append('### Página '+str(num)+'\n\n'+prefix)
     except Exception:audit.append('Página '+str(num)+' — resumo indisponível. Use a transcrição.')
+if helper is None:
+    audit=[v.replace('Apple Vision','RapidOCR').replace('Vision','RapidOCR') for v in audit]
+    result=result.replace('Leitura alternativa (Apple Vision)','Leitura alternativa (RapidOCR)')
 dest.write_text(review.render(sys.argv[1],result,audit,'\n\n'.join(summaries)),encoding='utf8')

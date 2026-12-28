@@ -1,0 +1,6 @@
+*.cmd text eol=crlf
+*.command text eol=lf
+*.py text eol=lf
+*.swift text eol=lf
+*.yml text eol=lf
+macos/Recursos/vision binary

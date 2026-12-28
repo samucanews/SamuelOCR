@@ -72,10 +72,10 @@ for f in "$@"; do
  export PATH="/opt/homebrew/bin:$PATH"
  case "${f:e:l}" in
  pdf|jpg|jpeg|png|tif|tiff|webp|bmp|heic|heif)
- "$HOME/Library/Application Support/Samuel OCR/v3.6/runtime/bin/python" "$HOME/Library/Application Support/Samuel OCR/v3.6/engine.py" "$f" "$tmp/result"
+ "$HOME/Library/Application Support/Samuel OCR/v4.0-alpha.1/runtime/bin/python" "$HOME/Library/Application Support/Samuel OCR/v4.0-alpha.1/engine.py" "$f" "$tmp/result"
  ;;
- *) "$HOME/Library/Application Support/Samuel OCR/v3.6/runtime/bin/markitdown" "$f" -o "$tmp/result"
- "$HOME/Library/Application Support/Samuel OCR/v3.6/runtime/bin/python" "$HOME/Library/Application Support/Samuel OCR/v3.6/review.py" "$f" "$tmp/result" ;;
+ *) "$HOME/Library/Application Support/Samuel OCR/v4.0-alpha.1/runtime/bin/markitdown" "$f" -o "$tmp/result"
+ "$HOME/Library/Application Support/Samuel OCR/v4.0-alpha.1/runtime/bin/python" "$HOME/Library/Application Support/Samuel OCR/v4.0-alpha.1/review.py" "$f" "$tmp/result" ;;
  esac
  grep -q '[^[:space:]]' "$tmp/result" || { echo "Sem texto em ${f:t}. Confira a legibilidade do documento." &gt;&amp;2; exit 1; }
  if [[ $mode == save ]]; then

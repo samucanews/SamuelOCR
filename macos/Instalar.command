@@ -13,7 +13,7 @@ if ! command -v uv >/dev/null || ! command -v tesseract >/dev/null || ! tesserac
 fi
 for lang in por eng; do tesseract --list-langs | grep -qx "$lang"; done
 umask 077
-base="$HOME/Library/Application Support/Samuel OCR/v3.6"
+base="$HOME/Library/Application Support/Samuel OCR/v4.0-alpha.1"
 services="$HOME/Library/Services"
 mkdir -p "$base" "$services"
 bin="$HOME/.local/share/uv/tools/markitdown/bin"
@@ -70,4 +70,4 @@ if [[ "$clean" == [sS] ]]; then
  done
 fi
 /System/Library/CoreServices/pbs -update
-echo 'Samuel OCR 3.6 instalado. No Finder, ative as duas ações em Ações Rápidas > Personalizar, se necessário.'
+echo 'Samuel OCR 4.0-alpha.1 instalado. No Finder, ative as duas ações em Ações Rápidas > Personalizar, se necessário.'

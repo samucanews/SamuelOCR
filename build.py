@@ -1,0 +1,21 @@
+"""Monta pacotes apenas a partir dos arquivos do aplicativo."""
+import sys, shutil, zipfile
+from pathlib import Path
+BASE=Path(__file__).resolve().parent
+def build(platform):
+    assert platform in ('macos','windows')
+    name='SamuelOCR-4.0-alpha.1-'+platform
+    dst=BASE/'dist'/name
+    if dst.exists():shutil.rmtree(dst)
+    shutil.copytree(BASE/platform,dst,ignore=shutil.ignore_patterns('*.pyc','__pycache__','.DS_Store'))
+    for cmd in dst.glob('*.cmd'):
+        cmd.write_bytes(cmd.read_text().replace('\n','\r\n').encode('ascii'))
+    modules=dst/'Recursos'
+    modules.mkdir(exist_ok=True)
+    for f in (BASE/'core').glob('*.py'):shutil.copy2(f,modules)
+    with zipfile.ZipFile(dst.parent/(name+'.zip'),'w',zipfile.ZIP_DEFLATED) as z:
+        for f in sorted(dst.rglob('*')):
+            if f.is_file():z.write(f,f.relative_to(dst.parent))
+        print(z.filename)
+if __name__=='__main__':
+    for platform in sys.argv[1:] or ['macos','windows']:build(platform)
