@@ -86,3 +86,14 @@ assert summary['Categoria']=='B' and summary['Identidade']=='MG1234567 · SSP/MG
 assert 'Filiação' in summary and 'Observações' in summary
 assert '00012345678' not in cpfcheck.scan(sample)
 assert '00012345678' in cpfcheck.scan('CPF: 00012345678')
+
+ficha = ('FICHA CADASTRAL – PESSOA FÍSICA - RESIDENCIAL\n'
+         'DADOS DO(A) PRETENDENTE\nINFORMAÇÕES PROFISSIONAIS')
+md = review.render('qualquer.pdf', ficha, [])
+assert md.count(review.PLANEJA)==1 and md.endswith(ficha+'\n')
+assert md.index('Código do imóvel') < md.index('Aluguel') < md.index('Tipo do imóvel') < md.index('Dados do proprietário') < md.index('Dados do inquilino') < md.index('Documentação')
+assert review.ficha_planeja('IMOVELQUEESTASENDOALUGADO DADOS DO PRETENDENTE DADOS DO CONJUGE REFERENCIAS PESSOAIS')
+assert not review.ficha_planeja(ficha.replace('RESIDENCIAL','COMERCIAL'))
+assert not review.ficha_planeja(ficha.replace('FÍSICA','JURÍDICA'))
+assert review.PLANEJA not in review.render('ficha cadastral.pdf','Nome CPF Referências pessoais',[])
+print('Orientações do Planeja OK')
