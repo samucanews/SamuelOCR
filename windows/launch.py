@@ -30,8 +30,15 @@ def save(src,body):
             return file
         except FileExistsError:i+=1
 def main(mode,files):
-    if not files or mode not in ('copy','save'):raise ValueError('Seleção inválida.')
+    if not files or mode not in ('copy','save','smart'):raise ValueError('Seleção inválida.')
     configure()
+    if mode=='smart':
+        import ctypes
+        sys.path.insert(0,str(CORE))
+        import inteligente
+        output,failed=inteligente.run(files)
+        ctypes.windll.user32.MessageBoxW(None,f'{output}\nFalhas — {failed}','SamuelOCR',64)
+        return
     chunks=[]
     for file in files:
         result=convert(file)

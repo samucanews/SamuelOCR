@@ -65,6 +65,31 @@ def local(im):
     arr=np.asarray(im,dtype=np.float32)
     return Image.fromarray(np.clip(arr*235/np.maximum(np.asarray(bg),55),0,255).astype('uint8'))
 
+def family_lines(lines):
+    for i, line in enumerate(lines):
+        if not re.search(r'\bFILI(?:L)?ACAO\b',norm(line)):
+            continue
+        names=[]
+        for row in lines[i+1:i+5]:
+            text=norm(row)
+            if re.search(r'PERMISSAO|\bACC\b|CAT[ .]|REGISTRO|VALIDADE|HABILITA',text):
+                break
+            banner=re.search(r'VALIDA EM TODO O TERRITORIO NACIONAL\s+\d+\s*',text)
+            if banner:
+                row=row[:banner.start()]+row[banner.end():]
+            row=row.strip(' |.-')
+            if not row:
+                continue
+            if not re.fullmatch(r"[A-ZÀ-Ü'’-]+(?: [A-ZÀ-Ü'’-]+){0,12}",row):
+                return ''
+            if names and ' ' not in row:
+                names[-1]+=' '+row
+            else:
+                names.append(row)
+        if 1<=len(names)<=2 and all(' ' in name for name in names):
+            return ' / '.join(names)+' (conferir grafia e divisão das linhas no original)'
+    return ''
+
 def old_license(raw):
     sections=[raw.split('<details>')[0]]+re.findall(r'<summary>Leitura alternativa.*?</summary>(.*?)</details>',raw,re.S)
     date=r'\d{2}/\d{2}/\d{4}'
@@ -96,6 +121,11 @@ def old_license(raw):
             if 'EMISSAO' in prev and len(ds)==1:doc['Emissão']=ds[0]
             if 'CAT' in prev and 'HAB' in prev and re.search(r'(?:^|\s)(A[B-E]?|[B-E])$',n):doc['Categoria']=n.split()[-1]
         records.append(doc)
+    family=family_lines([' '.join(line.split()) for line in sections[0].splitlines() if line.strip()])
+    if family:
+        for record in records:
+            record.pop('Filiação',None)
+        records[0]['Filiação']=family
     if not any('Nascimento' in d and ('Registro' in d or 'Nome' in d) for d in records):return []
     out=[]
     for k in ['Nome','Nascimento','CPF','Identidade','Registro','Categoria','Primeira habilitação','Emissão','Validade','Filiação','Observações']:

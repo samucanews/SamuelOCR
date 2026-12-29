@@ -23,7 +23,7 @@ if ! [[ -x "$bin/markitdown" ]] || ! "$bin/python" -c 'import pypdfium2,PIL,mark
  uv pip install --python "$bin/python" 'markitdown[all]==0.1.10' pillow pypdfium2 numpy
 fi
 ln -sfn "${bin:h}" "$base/runtime"
-cp engine.py review.py cpfcheck.py forms.py quality.py vision "$base/"
+cp inteligente.py engine.py versao.py review.py cpfcheck.py cnhcheck.py cnpjcheck.py iptu_bh.py imoveis.py cnm.py registro_civil.py forms.py quality.py vision "$base/"
 chmod 700 "$base/vision"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
@@ -48,6 +48,8 @@ for f in *.workflow; do
 done
 zsh "$tmp/Converter para Markdown.workflow.zsh" "$tmp/foto.png" "$tmp/digitalizado.pdf"
 for f in foto digitalizado; do grep -q 12345 "$tmp/$f.md" || { echo 'Falha no teste de OCR'; exit 1; }; done
+"$py" "$base/inteligente.py" "$tmp/foto.md" "$tmp/digitalizado.pdf"
+grep -q '2 de 2 arquivos processados' "$tmp"/Markdown*/00*.md
 if [[ ${1:-} == --teste ]]; then echo 'Testes locais OK'; exit 0; fi
 backup=$(mktemp -d "$HOME/Library/Markdown-backup.XXXXXXXX")
 echo "Backup em $backup"
@@ -58,4 +60,4 @@ for f in *.workflow; do
  touch "$services/$f"
 done
 /System/Library/CoreServices/pbs -update
-echo 'Samuel OCR 4.0-alpha.3 instalado. No Finder, ative as duas ações em Ações Rápidas > Personalizar, se necessário.'
+echo 'Samuel OCR 4.1-alpha.1 instalado. No Finder, ative as três ações em Ações Rápidas > Personalizar, se necessário.'

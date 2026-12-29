@@ -9,12 +9,7 @@ src,dest=map(Path,sys.argv[1:])
 helper=Path(__file__).with_name('vision') if sys.platform=='darwin' else None
 notes=[];audit=[];scope='Arquivo';unit=0
 def check(s):
-    for v in re.findall(r'(?<!\d)(?:\d{3}\.?\d{3}\.?\d{3}-\d{2}|\d{2}\.?\d{3}\.?\d{3}/\d{4}-\d{2})(?!\d)',s):
-        a=list(map(int,re.sub(r'\D','',v)))
-        for n in [len(a)-2,len(a)-1]:
-            w=list(range(n+1,1,-1)) if len(a)==11 else [(n-i-1)%8+2 for i in range(n)]
-            if len(set(a))==1 or (11-sum(x*y for x,y in zip(a,w))%11)%11%10!=a[n]:
-                notes.append('Conferir dígitos de '+v);break
+    # CPF e CNPJ são conferidos por página em review.render.
     for v in re.findall(r'\b\d\d/\d\d/\d{4}\b',s):
         try: datetime.datetime.strptime(v,'%d/%m/%Y')
         except ValueError: notes.append('Data inválida na leitura '+v)
@@ -235,8 +230,8 @@ def summarize(raw):
             for label,v in zip(['CPF','Registro','Categoria'],m.groups()):field(label,v)
         if 'NACIONALIDADE' in prev and line in ['BRASILEIRO','BRASILEIRA']:field('Nacionalidade',line)
         if 'FILIAÇÃO' in line.upper():
-            names=lines[i+1:i+3]
-            if len(names)==2 and all(re.fullmatch(r"[A-ZÀ-Ü '’-]{6,}",n) for n in names):field('Filiação',' / '.join(names))
+            names=quality.family_lines(lines)
+            if names:field('Filiação',names)
             else:field('Filiação','Conferir no original. Leitura ambígua.')
     for alert in quality.warnings(s):field('Atenção',alert)
     if not rows:field('Atenção','Campos ilegíveis. Conferir no original.')

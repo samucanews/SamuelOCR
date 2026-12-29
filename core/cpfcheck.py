@@ -1,3 +1,4 @@
+import cnhcheck
 """Referência: https://www.gov.br/receitafederal/pt-br/assuntos/educacao-fiscal/educacao-fiscal/publicacoes/folhetos/cpf.pdf"""
 import re
 from quality import norm
@@ -22,7 +23,7 @@ def issuer(s):
         if 'EMISSOR' in line and 'SSINATURA' in line:
             for row in lines[i+1:i+5]:
                 states.update(code for code,name in NAMES.items() if norm(name)==row.strip())
-        if 'LOCAL' in line and ('EMISSAO' in line or 'EXPEDICAO' in line):
+        if re.search(r'\bLOCA[LI]\b',line) and ('EMISSAO' in line or 'EXPEDICAO' in line):
             for row in lines[i:i+2]:
                 states.update(v for v in re.findall(r'[,/-]\s*([A-Z]{2})\b(?=\s*(?:\d{2}/|$|\)))',row) if v in STATES)
     return next(iter(states)) if len(states)==1 else None
@@ -34,8 +35,13 @@ def scan(text):
     text=re.sub(r'(?<=\d)[ \t]*\r?\n[ \t]*(?=[.,–-]\d)','',text)
     lines=text.splitlines()
     found={}
+    license_page=cnhcheck.recognized(text)
+    prev=''
     for i,line in enumerate(lines):
+        registration=cnhcheck.field(line,prev) if license_page else None
+        if line.strip():prev=line
         for m in PAT.finditer(line):
+            if registration and registration.span('reg')==m.span():continue
             before=norm(line[:m.start()]);v=m[0]
             if re.search(r'\d{2}[.,]\s*$',before) or re.match(r'\s*/\d{4}',line[m.end():]):continue
             num=re.sub(r'\D','',v)
@@ -56,8 +62,67 @@ def cin_uf(t):
     ufs=set(re.findall(r'\bPC[ /-]?([A-Z]{2})\b',t)) & STATES
     ufs.update(k for k,v in NAMES.items() if re.search(r'POLICIA CIVIL DO ESTADO DE '+norm(v)+r'\b',t))
     return next(iter(ufs)) if len(ufs)==1 else None
+def cpf_fields(text):
+    """Use explicit labels and the order of columns, never the order of pages."""
+    prev = ''
+    for line in norm(text).splitlines():
+        if not line.strip():
+            continue
+        values = list(PAT.finditer(line))
+        for index, match in enumerate(values):
+            before = line[:match.start()]
+            direct = re.search(label+r'[ :|.\-]*$',before)
+            column = None
+            if re.search(label,prev) and not PAT.search(prev):
+                column = 1 if 'REGISTRO' in prev and prev.index('REGISTRO') < prev.index('CPF') else 0
+            if direct or (index == column and not re.search('REGISTRO|ESPELHO|SEGURANCA',before) and ('REGISTRO' not in prev or len(values)>=2)):
+                yield re.sub(r'\D','',match[0])
+        prev = line
+
+def crosscheck(part, main, primary, allnums, page):
+    """Resolve evidence within one CNH page, keeping contradictory readings visible."""
+    sources = [main]+re.findall(r'<details>(.*?)</details>',part,re.S)
+    regs = [set(cnhcheck.numbers(s)) for s in sources]
+    cpfs = [set(cpf_fields(s)) for s in sources]
+    reg = set.union(*regs)
+    cpf = set.union(*cpfs)
+    uf = issuer(main)
+    notes = []
+    for n in sorted(set(allnums)|reg|cpf):
+        ok_cpf, ok_reg = valid(n), cnhcheck.valid(n)
+        if n in cpf and n not in reg:
+            allnums[n] = True
+            if n in cpfs[0]:
+                primary[n] = True
+        if n in reg:
+            primary.pop(n,None)
+            allnums.pop(n,None)
+        if n in reg & cpf:
+            reason = 'Rótulos CPF e registro conflitantes. Confira os dois campos no original.'
+        elif ok_cpf and ok_reg:
+            if n in reg:
+                reason = 'Campo de registro da CNH. Não usar como CPF sem confirmação.'
+            elif n in cpf:
+                reason = 'Campo de CPF. Não usar como registro sem confirmação.'
+            else:
+                primary.pop(n,None)
+                allnums.pop(n,None)
+                reason = 'Campo incerto. Confira no original antes de usar.'
+            reason = 'Passa nos dois cálculos. '+reason
+        elif n in cpf and not ok_cpf and ok_reg or n in reg and not ok_reg and ok_cpf:
+            reason = 'O cálculo compatível diverge do campo impresso. Confira no original.'
+        else:
+            continue
+        if ok_cpf and uf:
+            match = uf in REGIONS[int(n[8])].split()
+            reason += f' Como CPF, 9º dígito {n[8]} e UF {uf} '+('coincidem' if match else 'divergem')+' na região fiscal. Indício auxiliar.'
+        if n in (regs[0] | cpfs[0]) and any(n == re.sub(r'\D','',m[0]) for s in sources[1:] for m in PAT.finditer(s)):
+            reason += ' Número repetido em leitura alternativa.'
+        notes.append(f'- Página {page} · {n} — {reason}')
+    return notes
+
 def report(raw):
-    items=[];possible=[];front=set()
+    items=[];possible=[];front=set();cross=[]
     pages=re.split(r'(?m)^## Página \d+[ \t]*$',raw)
     for i,part in enumerate(pages):
         if not part.strip():continue
@@ -65,6 +130,8 @@ def report(raw):
         main=re.sub(r'<details>.*?</details>','',part,flags=re.S)
         primary=scan(main)
         allnums=scan(part)
+        if cnhcheck.recognized(main):
+            cross.extend(crosscheck(part,main,primary,allnums,page))
         t=norm(main)
         explicit=[n for n in primary if primary[n]]
         if re.search(r'\bCPF\b(?!/CNPJ)',t) and not primary:
@@ -99,6 +166,8 @@ def report(raw):
         n=next(iter(front))
         if all(n in line for line in mrz):items.append('- CIN — a sequência completa do CPF também aparece na zona de leitura mecânica (MRZ).')
         else:items.append('- CIN — confira o verso. A sequência do CPF não foi confirmada em todas as leituras da MRZ.')
+    if cross:
+        items+=['','### Conferência cruzada entre CPF e registro da CNH','']+cross
     if possible:
         items+=['','### Números de 11 dígitos sem identificação segura','', 'Podem ser outros identificadores. Só use como CPF após conferir a origem.']+possible
     if not items:return ''

@@ -1,3 +1,4 @@
+import sys
 import sys,tempfile
 from pathlib import Path
 sys.path.insert(0,sys.argv[1])
@@ -21,4 +22,8 @@ with tempfile.TemporaryDirectory() as tmp:
     html=folder/'exemplo.html'
     html.write_text('<h1>Exemplo 98765</h1>',encoding='utf8')
     assert '98765' in launch.convert(html)
+    sys.path.insert(0,str(launch.CORE))
+    import inteligente
+    report,errors=inteligente.run([html,first])
+    assert not errors and '98765' in report.read_text(encoding='utf8')
 print('PDF, imagem, HTML e cópias numeradas OK')

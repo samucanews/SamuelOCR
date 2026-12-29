@@ -1,14 +1,28 @@
 # SamuelOCR
 
-O SamuelOCR transforma fotos, imagens e documentos brasileiros em Markdown para facilitar a leitura por pessoas e assistentes de inteligência artificial. Com um clique no Finder ou no Explorador de Arquivos, você pode salvar a transcrição ao lado do original ou copiá-la para colar em uma conversa com a IA.
+O **SamuelOCR** é um gerador de Markdown para macOS e Windows. Converte imagens, PDFs e outros documentos em texto organizado para leitura por pessoas e assistentes de IA.
+
+Seu diferencial é o **Criar Markdown Inteligente**. Selecione vários arquivos para cruzar informações, localizar dados em comum e conferir possíveis divergências com a indicação do arquivo e da página, quando disponível. A análise funciona localmente e não exige uma conta em um serviço de IA.
 
 Desenvolvido por **Samuel Vinicius Lustosa Chaves** com base no [Microsoft MarkItDown](https://github.com/microsoft/markitdown). O projeto combina conversão de documentos, reconhecimento óptico de caracteres (OCR) e organização de campos em português do Brasil.
 
 ## Como usar
 
-1. Selecione um arquivo e clique com o botão direito.
-2. Escolha **Converter para Markdown** para criar um arquivo `.md` ou **Copiar como Markdown** para enviar o texto à área de transferência.
-3. Revise os dados e compartilhe apenas os trechos necessários.
+| Ação | Resultado |
+|---|---|
+| Converter para Markdown | Salva o texto ao lado do original. |
+| Copiar como Markdown | Copia o conteúdo para a área de transferência. |
+| Criar Markdown Inteligente | Cria uma pasta com os arquivos individuais e uma análise conjunta. |
+
+### Criar Markdown Inteligente · 4.1 Alpha 1
+
+1. Selecione os arquivos no Finder ou no Explorador.
+2. No Mac, clique com o botão direito e abra **Ações Rápidas**. No Windows 11 com a extensão instalada, use o menu moderno. No Windows clássico, para vários arquivos use **Enviar para → Criar Markdown Inteligente**.
+3. Abra a pasta **Markdown Inteligente** com data e hora ao lado do primeiro arquivo selecionado. Comece por **00 - Markdown Inteligente.md**.
+
+Com cinco arquivos processados, você recebe cinco Markdown individuais e um consolidado com o conteúdo completo. Com um arquivo, recebe apenas o Markdown analisado. O aplicativo processa um documento por vez, reutiliza arquivos Markdown existentes e registra falhas sem interromper o restante do lote.
+
+O cruzamento procura CPF, CNPJ, matrícula civil e Código Nacional de Matrícula de imóveis (CNM) com dígitos compatíveis. Campos rotulados iguais, como nome, endereço e filiação, sugerem possíveis vínculos. Quando páginas com o mesmo CPF ou CNPJ apresentam valores diferentes, o relatório destaca os campos para revisão. Um identificador comum na página não garante que todos os dados pertençam à mesma pessoa. Confira as fontes antes de usar o resultado.
 
 Em um PDF com texto selecionável, o programa tenta manter os rótulos próximos dos valores. Em uma foto ou digitalização, o OCR lê a imagem. O Markdown preserva a transcrição e, quando possível, inclui leituras alternativas, resumos e avisos de conferência.
 
@@ -26,11 +40,11 @@ Baixe o ZIP do seu sistema em [Releases](https://github.com/samucanews/SamuelOCR
 
 ### macOS
 
-Requer Apple Silicon, macOS 13 ou posterior e Homebrew. Execute `Instalar.command`. Se necessário, habilite as duas ações no Finder em **Ações Rápidas → Personalizar**. O instalador faz backup das ações Markdown que substitui. O pacote ainda não é notarizado.
+Requer Apple Silicon, macOS 13 ou posterior e Homebrew. Execute `Instalar.command`. Se necessário, habilite as três ações no Finder em **Ações Rápidas → Personalizar**. O instalador faz backup das ações Markdown que substitui. O pacote ainda não é notarizado.
 
 ### Windows 10 e 11 x64
 
-Execute `Instalar.cmd` com o WinGet disponível. No Windows 11, as duas ações ficam em **Mostrar mais opções**.
+Execute `Instalar.cmd` com o WinGet disponível. No Windows 11, as três ações ficam em **Mostrar mais opções**.
 
 > **Menu moderno do Windows 11 • instalação opcional**
 >

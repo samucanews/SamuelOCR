@@ -42,7 +42,7 @@ jobs:
           $setup = (Get-Item dist/*-windows/setup_windows.py).FullName
           python $setup
           if ($LASTEXITCODE -ne 0) { exit 1 }
-          foreach ($mode in 'save','copy') {
+          foreach ($mode in 'save','copy','smart') {
             if (!(Test-Path -LiteralPath "HKCU:\Software\Classes\*\shell\SamuelOCR4_$mode\command")) { throw "Menu ausente" }
           }
           python $setup --remove

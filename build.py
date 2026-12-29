@@ -1,10 +1,11 @@
 """Monta pacotes apenas a partir dos arquivos do aplicativo."""
 import sys, shutil, zipfile
+from core.versao import VERSION
 from pathlib import Path
 BASE=Path(__file__).resolve().parent
 def build(platform):
     assert platform in ('macos','windows')
-    name='SamuelOCR-4.0-alpha.3-'+platform
+    name=f'SamuelOCR-{VERSION}-'+platform
     dst=BASE/'dist'/name
     if dst.exists():shutil.rmtree(dst)
     shutil.copytree(BASE/platform,dst,ignore=shutil.ignore_patterns('*.pyc','__pycache__','.DS_Store'))

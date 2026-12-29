@@ -1,3 +1,10 @@
+from versao import VERSION
+import cnm
+import registro_civil
+import imoveis
+import iptu_bh
+import cnpjcheck
+import cnhcheck
 import cpfcheck
 import re,sys,difflib
 from pathlib import Path
@@ -104,6 +111,8 @@ def ficha_planeja(raw):
             return True
     return False
 
+FOOTER = f"*Gerado pelo SamuelOCR · versão {VERSION}*"
+
 def render(name,raw,alerts,summary=''):
     head=['# '+Path(name).name.replace('\n',' '),'','## Conferência antes de usar em contrato','',
           '> A leitura pode conter erros e omissões. O resumo é auxiliar. Consulte também a transcrição e as leituras alternativas.',
@@ -118,7 +127,7 @@ def render(name,raw,alerts,summary=''):
     if small:unique.append('Diferenças em cabeçalhos ou rótulos estão nos detalhes abaixo.')
     head.extend(['- '+msg for msg in unique] or ['Nenhuma divergência detectada automaticamente. A exatidão e a completude não foram verificadas.'])
     if small:head.extend(['','<details><summary>Diferenças secundárias</summary>','']+['- '+x for x in small]+['','</details>'])
-    return '\n'.join(head)+'\n\n'+cpfcheck.report(raw)+'## Transcrição\n\n'+raw.strip()+('\n\n---\n\n## Resumo auxiliar para conferência\n\n'+summary.strip() if summary else '')+'\n'
+    return '\n'.join(head)+'\n\n'+cnhcheck.report(raw)+cpfcheck.report(raw)+cnpjcheck.report(raw)+iptu_bh.report(raw)+cnm.report(raw)+imoveis.report(raw)+registro_civil.report(raw)+'## Transcrição\n\n'+raw.strip()+('\n\n---\n\n## Resumo auxiliar para conferência\n\n'+summary.strip() if summary else '')+'\n\n---\n\n'+FOOTER+'\n'
 if __name__=='__main__':
     p=Path(sys.argv[2])
     raw=p.read_text(encoding='utf8')
