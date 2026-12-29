@@ -6,7 +6,7 @@ call "%VS%\Common7\Tools\VsDevCmd.bat" -arch=x64 -host_arch=x64 || exit /b 1
 cd /d "%~dp0"
 if not exist stage mkdir stage
 set "FLAGS=/nologo /std:c++17 /EHsc /MT /O2 /utf-8"
-cl %FLAGS% /LD menu.cpp /Fe:stage\Menu.dll /link /IMPLIB:menu.lib ole32.lib shell32.lib shlwapi.lib uuid.lib runtimeobject.lib || exit /b 1
+cl %FLAGS% /LD menu.cpp /Fe:stage\Menu.dll /link /DEF:menu.def /IMPLIB:menu.lib ole32.lib shell32.lib shlwapi.lib uuid.lib runtimeobject.lib || exit /b 1
 cl %FLAGS% test.cpp ole32.lib shell32.lib shlwapi.lib uuid.lib runtimeobject.lib || exit /b 1
 test.exe || exit /b 1
 cl %FLAGS% info.cpp user32.lib /Fe:stage\MenuInfo.exe /link /SUBSYSTEM:WINDOWS || exit /b 1

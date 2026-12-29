@@ -65,8 +65,8 @@ struct Factory: RuntimeClass<RuntimeClassFlags<ClassicCom>,IClassFactory>{
     }
     IFACEMETHODIMP LockServer(BOOL) override{return S_OK;}
 };
-extern "C" __declspec(dllexport) HRESULT WINAPI DllGetClassObject(REFCLSID id,REFIID iid,void** out){
+STDAPI DllGetClassObject(REFCLSID id,REFIID iid,void** out){
     *out=nullptr;if(id!=Save && id!=Copy)return CLASS_E_CLASSNOTAVAILABLE;
     auto f=Make<Factory>(id==Copy);return f.Get()?f.CopyTo(iid,out):E_OUTOFMEMORY;
 }
-extern "C" __declspec(dllexport) HRESULT WINAPI DllCanUnloadNow(){return S_FALSE;}
+STDAPI DllCanUnloadNow(){return S_FALSE;}
