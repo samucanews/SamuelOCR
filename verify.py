@@ -12,7 +12,7 @@ with tempfile.TemporaryDirectory() as temp:
     assert original.read_text()=='original'
 for platform in ('windows','macos'):
     build(platform)
-    file=BASE/'dist'/('SamuelOCR-4.0-alpha.2-'+platform+'.zip')
+    file=BASE/'dist'/('SamuelOCR-4.0-alpha.3-'+platform+'.zip')
     with zipfile.ZipFile(file) as z:
         assert not z.testzip()
         for doc in ('LICENSE','THIRD_PARTY_NOTICES.txt'):

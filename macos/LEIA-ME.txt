@@ -1,27 +1,27 @@
-Samuel OCR 4.0-alpha.2 • Mac com Apple Silicon (M1 ou posterior)
+Samuel OCR 4.0-alpha.3 • Mac com Apple Silicon (M1 ou posterior)
 Descompacte a pasta inteira. Abra Instalar.command com dois cliques.
 O instalador local não é notarizado. Se o macOS bloquear, revise o arquivo e a opção de abertura em Privacidade e Segurança. Não desative a segurança do Mac.
 Requer macOS 13 ou mais recente, Homebrew funcional e internet na primeira instalação. Em versões antigas do macOS, o Homebrew pode exigir atualizações. Sem Homebrew, o instalador abre brew.sh. Instale e execute novamente.
 O instalador reaproveita o MarkItDown compatível ou instala uma cópia isolada com Python 3.12. O Homebrew instala uv, Tesseract e idiomas se necessário.
 Finder > clique direito no PDF > Ações Rápidas > Personalizar. Ative Converter para Markdown e Copiar como Markdown. A primeira salva ao lado do original e numera duplicatas. A segunda usa a área de transferência.
 O OCR de PDFs e imagens usa processamento local. Confira nomes, datas, filiação, números e tabelas no original. A extração de CNH é experimental. Se o Vision não estiver disponível, o Tesseract continua funcionando.
-Para restaurar, no Finder pressione Command Shift G e abra o caminho do backup mostrado ao instalar. Copie os fluxos desejados de volta para ~/Library/Services. Para remover apenas as ações, retire os dois fluxos Markdown dessa pasta. A versão 4.0-alpha.2 usa ~/Library/Application Support/Samuel OCR/v4.0-alpha.1. Não remova esse diretório enquanto usar as ações.
+Para restaurar, no Finder pressione Command Shift G e abra o caminho do backup mostrado ao instalar. Copie os fluxos desejados de volta para ~/Library/Services. Para remover apenas as ações, retire os dois fluxos Markdown dessa pasta. A versão 4.0-alpha.3 usa ~/Library/Application Support/Samuel OCR/v4.0-alpha.1. Não remova esse diretório enquanto usar as ações.
 
-Fotos na versão 4.0-alpha.2
+Fotos na versão 4.0-alpha.3
 A detecção de bordas usa Apple Vision quando disponível. A correção de perspectiva depende de um contorno reconhecível. Deixe os quatro cantos visíveis. Prefira fotos focadas, sem reflexos e com iluminação uniforme.
 Os avisos comparam campos e linhas semelhantes. Leia as divergências no documento original, inclusive prazos curtos. Datas suspeitas recebem avisos. Os resumos automáticos não substituem a conferência. O programa não altera os arquivos de entrada.
 
-Novidades da versão 4.0-alpha.2
+Novidades da versão 4.0-alpha.3
 As faturas da Claro no formato compatível recebem resumo do endereço, referência, vencimento e comparação aritmética de quatro grupos de serviços. Uma soma correta não valida a cobrança. Use o original para pagamento.
 Nas certidões de nascimento, a leitura tenta identificar o registro e sinalizar nomes divergentes. A segunda leitura com redução das linhas do formulário e a leitura de selos em páginas de autenticação são complementares. A camada de texto com ruído fica em seção recolhível quando há outra leitura disponível. Alguns visualizadores exibem essas seções abertas.
 
-Versão 4.0-alpha.2 — conferência geral
+Versão 4.0-alpha.3 — conferência geral
 Leia primeiro os avisos. As referências L contam linhas de cada leitura, de cima para baixo. Os mecanismos podem concordar e ainda assim errar. A transcrição fica antes do resumo, inclusive para documentos desconhecidos. Leituras adicionais podem estar recolhidas. O resumo é opcional e pode não trazer todos os dados. Confirme no original qualquer dado ausente, duvidoso ou divergente antes de usá-lo em contrato.
 A comparação por imagem depende do Apple Vision e do Tesseract. Para formatos como Word e Excel, o MarkItDown extrai o texto sem aplicar o mesmo OCR. PDFs protegidos ou corrompidos podem não abrir.
 
-Versão 4.0-alpha.2 — CPF
+Versão 4.0-alpha.3 — CPF
 O Markdown informa a validação dos dígitos e a região fiscal do endereço inicial para CPFs reconhecidos. Quando há um único CPF e uma UF de emissão legível na mesma página da CNH, compara os dois. A naturalidade e a UF do RG não são usadas para essa comparação. Mudanças de endereço ou emissão da habilitação em outra UF são possíveis. Uma coincidência não autentica o documento e uma diferença não invalida o CPF. Sem consulta cadastral. Confira números ausentes ou divergentes no original.
 Fonte: https://www.gov.br/receitafederal/pt-br/assuntos/educacao-fiscal/educacao-fiscal/publicacoes/folhetos/cpf.pdf
 
-Versão 4.0-alpha.2
+Versão 4.0-alpha.3
 Todo texto extraído, inclusive em páginas sem modelo conhecido, passa pelo verificador local de CPF. Sequências isoladas de 11 dígitos sem rótulo são avaliadas como possíveis CPFs e separadas dos CPFs identificados. Rótulos de outros identificadores, erros fortes de OCR e quebras fora dos padrões podem impedir a detecção. O programa não corrige dígitos automaticamente. A comparação de UF agora também reconhece a CIN com órgão estadual legível. A busca literal do CPF na MRZ não autentica o documento.

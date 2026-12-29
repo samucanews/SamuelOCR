@@ -4,7 +4,7 @@ from pathlib import Path
 BASE=Path(__file__).resolve().parent
 def build(platform):
     assert platform in ('macos','windows')
-    name='SamuelOCR-4.0-alpha.2-'+platform
+    name='SamuelOCR-4.0-alpha.3-'+platform
     dst=BASE/'dist'/name
     if dst.exists():shutil.rmtree(dst)
     shutil.copytree(BASE/platform,dst,ignore=shutil.ignore_patterns('*.pyc','__pycache__','.DS_Store'))

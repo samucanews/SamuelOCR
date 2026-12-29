@@ -58,4 +58,4 @@ for f in *.workflow; do
  touch "$services/$f"
 done
 /System/Library/CoreServices/pbs -update
-echo 'Samuel OCR 4.0-alpha.2 instalado. No Finder, ative as duas ações em Ações Rápidas > Personalizar, se necessário.'
+echo 'Samuel OCR 4.0-alpha.3 instalado. No Finder, ative as duas ações em Ações Rápidas > Personalizar, se necessário.'
