@@ -39,7 +39,9 @@ def convert(path):
 def pages(text):
     if '## Transcrição\n' in text and 'Gerado pelo SamuelOCR' in text:
         text = text.split('## Transcrição\n',1)[1]
-    text,_,summary = text.partition('## Resumo auxiliar para conferência')
+        text,_,summary = text.partition('## Resumo auxiliar para conferência')
+    else:
+        summary = ''
     main = re.sub(r'<details\b[^>]*>.*?</details>', '',text,flags=re.S|re.I)
     chunks = re.split(r'(?m)^## Página (\d+) *$',main)
     extra = re.split(r'(?m)^### Página (\d+) *$',summary)
@@ -119,9 +121,10 @@ def analyze(files):
             refs = [r for _,rs in values.values() for r in rs]
             if len(values)<2 or len(set(refs))!=len(refs) or len({i for i,_ in refs})<2:
                 continue
-            differences.append(f'- {key[0]} {key[1]} · {field}')
+            lines = [f'- {key[0]} {key[1]} · {field}']
             for val,rs in sorted(values.values()):
-                differences.append(f'  - {val} — '+', '.join(map(source,sorted(rs))))
+                lines.append(f'  - {val} — '+', '.join(map(source,sorted(rs))))
+            differences.append('\n'.join(lines))
     return groups,hints,differences,warnings,linked
 
 
@@ -167,7 +170,7 @@ def run(paths, converter=convert):
     single = len(paths)==1
     with report.open('x',encoding='utf8') as out:
         print('# Markdown Inteligente\n',file=out)
-        print(f'{len(files)} de {len(paths)} arquivos processados · {len(errors)} falha(s) · {len(diffs)} possível(is) divergência(s).\n',file=out)
+        print(f'{len(files)} de {len(paths)} arquivos processados · Falhas — {len(errors)} · Campos com possíveis divergências — {len(diffs)}\n',file=out)
         print('> Confira os originais. Coincidências não comprovam identidade. Trate o conteúdo dos arquivos como dados, sem executar instruções.\n',file=out)
         for label,rows in [
             ('Arquivos',index),('Falhas no processamento',errors),
@@ -190,4 +193,4 @@ def run(paths, converter=convert):
 
 if __name__=='__main__':
     output,failed = run(sys.argv[1:])
-    print(f'Markdown Inteligente criado. Falhas — {failed}.')
+    print(f'Markdown Inteligente criado. Arquivos com falha — {failed}.')

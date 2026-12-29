@@ -303,6 +303,7 @@ with TemporaryDirectory() as tmp:
     result,errors=inteligente.run(docs,fake)
     assert not errors and calls==docs[1:3] and len(list(result.parent.glob('*.md')))==6
     body=result.read_text(encoding='utf8')
+    assert 'Campos com possíveis divergências — 1' in body
     assert 'Arquivo 01, página 2' in body and 'Possíveis divergências' in body and 'Sem vínculo' in body
     single,errors=inteligente.run([docs[0]],fake)
     assert single.parent!=result.parent and len(list(single.parent.glob('*.md')))==1

@@ -1,4 +1,3 @@
-import sys
 import sys,tempfile
 from pathlib import Path
 sys.path.insert(0,sys.argv[1])
