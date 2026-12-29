@@ -1,0 +1,57 @@
+SamuelOCR • Créditos e licenças de terceiros
+
+Samuel Vinicius Lustosa Chaves desenvolveu o SamuelOCR com base no Microsoft
+MarkItDown. A licença MIT do SamuelOCR abrange suas contribuições originais.
+As dependências, marcas e modelos pertencem aos respectivos titulares.
+O projeto é independente e não representa as empresas citadas.
+
+Microsoft MarkItDown • Copyright (c) Microsoft Corporation.
+https://github.com/microsoft/markitdown/blob/main/LICENSE
+MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+RapidOCR • Copyright RapidOCR Authors • Apache License 2.0
+https://github.com/RapidAI/RapidOCR
+https://pypi.org/project/rapidocr-onnxruntime/1.4.4/
+
+O Windows instala separadamente rapidocr-onnxruntime 1.4.4 quando disponível.
+Os três modelos ONNX do pacote derivam do PaddleOCR. Os direitos sobre os
+pesos originais pertencem à Baidu e/ou aos respectivos titulares do PaddleOCR.
+A conversão para ONNX foi realizada pelo projeto RapidOCR. O SamuelOCR não
+altera esses modelos nem os inclui nos ZIPs.
+- ch_PP-OCRv4_det_infer.onnx
+- ch_PP-OCRv4_rec_infer.onnx
+- ch_ppocr_mobile_v2.0_cls_infer.onnx
+https://github.com/RapidAI/RapidOCR/blob/main/README.md
+https://github.com/PaddlePaddle/PaddleOCR
+
+Tesseract OCR e tessdata_fast • Apache License 2.0
+https://github.com/tesseract-ocr/tesseract
+https://github.com/tesseract-ocr/tessdata_fast
+
+Texto da Apache License 2.0 aplicável a esses componentes e modelos
+https://www.apache.org/licenses/LICENSE-2.0.txt
+
+O Apple Vision é usado por meio das APIs do macOS e não acompanha o ZIP.
+As demais dependências instaladas no computador, inclusive Python, NumPy,
+Pillow, pypdfium2, pdfplumber, ONNX Runtime, OpenCV, pillow-heif e pywin32,
+mantêm suas próprias licenças. Consulte as distribuições instaladas para
+a relação completa das versões e avisos. Ao redistribuir dependências ou
+modelos separadamente, mantenha as licenças e avisos aplicáveis.

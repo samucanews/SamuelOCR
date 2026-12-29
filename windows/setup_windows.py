@@ -49,7 +49,7 @@ def install():
             tmp.replace(out)
     if not PY.exists():run(sys.executable,'-m','venv',ROOT/'env')
     run(PY,'-m','pip','install','markitdown[pdf,docx,pptx,xls,xlsx,outlook]==0.1.10','pypdfium2','pillow','numpy','pillow-heif','pywin32')
-    try:run(PY,'-m','pip','install','rapidocr-onnxruntime')
+    try:run(PY,'-m','pip','install','rapidocr-onnxruntime==1.4.4')
     except subprocess.CalledProcessError:print('RapidOCR indisponível. Prosseguindo com Tesseract.')
     core=ROOT/'Recursos'
     core.mkdir(exist_ok=True)
@@ -61,7 +61,7 @@ def install():
     menus()
     print('Samuel OCR instalado. Menu clássico em Mostrar mais opções.')
     if sys.getwindowsversion().build>=22000 and (SRC/'SamuelMenu.msix').exists():
-        print('Para testar o menu moderno, execute AtivarMenu11.cmd como administrador.')
+        print('Opcional: menu moderno em fase alfa, sem assinatura digital. Para testar, execute AtivarMenu11.cmd como administrador.')
 if __name__=='__main__':
     if '--remove' in sys.argv:
         if sys.getwindowsversion().build>=22000:

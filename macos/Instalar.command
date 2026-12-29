@@ -57,17 +57,5 @@ for f in *.workflow; do
  cp "$f/Contents/"{document.wflow,Info.plist} "$services/$f/Contents/"
  touch "$services/$f"
 done
-if [[ ! -d "$services/Claude - send.workflow" && ! -d "$services/Claude - codeHere.workflow" ]]; then
- clean=n
-elif [[ ${1:-} == --limpar ]]; then
- clean=s
-else
- read "clean?Guardar em backup as ações Enviar para o Claude e Nova sessão do Claude Code aqui? [s/N] " || clean=n
-fi
-if [[ "$clean" == [sS] ]]; then
- for f in 'Claude - send.workflow' 'Claude - codeHere.workflow'; do
- if [[ -d "$services/$f" ]]; then mv "$services/$f" "$backup/"; echo "Guardado $f"; fi
- done
-fi
 /System/Library/CoreServices/pbs -update
 echo 'Samuel OCR 4.0-alpha.2 instalado. No Finder, ative as duas ações em Ações Rápidas > Personalizar, se necessário.'

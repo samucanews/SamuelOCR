@@ -12,6 +12,8 @@ def build(platform):
         if sys.platform=='win32':raise RuntimeError('Execute explorer/build.cmd antes de montar o ZIP.')
         print('Teste sem MSIX. O menu moderno exige a compilação do Windows.')
         (dst/'AtivarMenu11.cmd').unlink()
+    for doc in ('LICENSE','THIRD_PARTY_NOTICES.txt'):
+        shutil.copy2(BASE/doc,dst/doc)
     for cmd in dst.glob('*.cmd'):
         cmd.write_bytes(cmd.read_text().replace('\n','\r\n').encode('ascii'))
     modules=dst/'Recursos'

@@ -15,6 +15,8 @@ for platform in ('windows','macos'):
     file=BASE/'dist'/('SamuelOCR-4.0-alpha.2-'+platform+'.zip')
     with zipfile.ZipFile(file) as z:
         assert not z.testzip()
+        for doc in ('LICENSE','THIRD_PARTY_NOTICES.txt'):
+            assert z.read(file.stem+'/'+doc)==(BASE/doc).read_bytes()
         for name in z.namelist():
             assert Path(name).suffix in ('.py','.msix','.cmd','.command','.txt','.swift','.wflow','.plist','')
             if name.endswith('.py'):compile(z.read(name),name,'exec')

@@ -1,28 +1,55 @@
-# Samuel OCR
+# SamuelOCR
 
-Conversão local para Markdown no Finder e no Explorador. O núcleo Python em core/ é compartilhado. Validação matemática de CPFs, comparação de leituras e resumos auxiliares não substituem os originais.
+O SamuelOCR transforma fotos, imagens e documentos brasileiros em Markdown para facilitar a leitura por pessoas e assistentes de inteligência artificial. Com um clique no Finder ou no Explorador de Arquivos, você pode salvar a transcrição ao lado do original ou copiá-la para colar em uma conversa com a IA.
 
-## Versões
+Desenvolvido por **Samuel Vinicius Lustosa Chaves** com base no [Microsoft MarkItDown](https://github.com/microsoft/markitdown). O projeto combina conversão de documentos, reconhecimento óptico de caracteres (OCR) e organização de campos em português do Brasil.
 
-- v3.6.0 preserva a versão anterior do Mac em macos/.
-- v4.0.0-alpha.1 inicia o núcleo comum. No Mac, Apple Vision e Tesseract. No Windows, Tesseract e RapidOCR opcional. Ainda requer validação no Windows real.
+## Como usar
 
-## Montagem e instalação
+1. Selecione um arquivo e clique com o botão direito.
+2. Escolha **Converter para Markdown** para criar um arquivo `.md` ou **Copiar como Markdown** para enviar o texto à área de transferência.
+3. Revise os dados e compartilhe apenas os trechos necessários.
 
-Execute `python3 build.py` na raiz ou `py -3.12 build.py` no Windows. Os ZIPs completos ficam em dist/. Extraia o pacote da sua plataforma antes de instalar. As pastas de fonte isoladas não contêm o núcleo completo.
+Em um PDF com texto selecionável, o programa tenta manter os rótulos próximos dos valores. Em uma foto ou digitalização, o OCR lê a imagem. O Markdown preserva a transcrição e, quando possível, inclui leituras alternativas, resumos e avisos de conferência.
 
-- Mac Apple Silicon com Homebrew. Execute Instalar.command no pacote montado. A instalação substitui os dois fluxos após backup. Para voltar, restaure os fluxos anteriores em ~/Library/Services. Ative as ações no Finder. Use --teste para não instalar os fluxos.
-- Windows x64 com WinGet. Execute Instalar.cmd. Veja windows/LEIA-ME.txt para requisitos e remoção. O menu clássico funciona por arquivo. O pacote baixa dependências e requer internet na instalação.
-- Para atualizar, baixe o artefato de uma execução bem-sucedida em Actions, extraia o ZIP interno e execute o instalador da plataforma. A opção de executar manualmente também fica em Actions.
+## Documentos brasileiros
+
+- **CNH, RG e CIN** — auxilia na leitura de nomes, datas e identificadores. A verificação matemática do CPF não confirma titularidade, autenticidade ou situação cadastral.
+- **Fichas cadastrais de locação** — em modelos reconhecidos, organiza as orientações para que a IA apresente os dados na sequência de preenchimento do seguro-fiança.
+- **Certidões, matrículas, faturas e outros documentos** — mantém a leitura geral mesmo quando não reconhece um modelo específico.
+
+Revise nomes, números, datas e valores no original. O OCR pode omitir informações ou confundir caracteres, especialmente em fotos desfocadas e documentos manuscritos.
+
+## Instalação
+
+Baixe o ZIP do seu sistema em [Releases](https://github.com/samucanews/SamuelOCR/releases) e extraia a pasta inteira. A instalação requer internet para obter as dependências.
+
+### macOS
+
+Requer Apple Silicon, macOS 13 ou posterior e Homebrew. Execute `Instalar.command`. Se necessário, habilite as duas ações no Finder em **Ações Rápidas → Personalizar**. O instalador faz backup das ações Markdown que substitui. O pacote ainda não é notarizado.
+
+### Windows 10 e 11 x64
+
+Execute `Instalar.cmd` com o WinGet disponível. No Windows 11, as duas ações ficam em **Mostrar mais opções**.
+
+> **Menu moderno do Windows 11 • instalação opcional**
+>
+> A extensão está em fase alfa e ainda não tem assinatura digital. O menu clássico funciona sem ela. Para testar em ambiente controlado, execute `AtivarMenu11.cmd` como administrador na mesma conta, se disponível no pacote. A instalação pode afetar outras contas. Se houver bloqueio, mantenha o menu clássico e preserve as políticas de segurança do Windows.
 
 ## Privacidade
 
-Não adicione documentos de clientes ao projeto. Os testes usam dados sintéticos. Confira sempre os arquivos em preparação antes de enviar alterações. O workflow tem acesso de leitura ao conteúdo e publica apenas pacotes de software como artefatos. O código não consulta a Receita Federal.
+O OCR de arquivos locais é executado no computador. O SamuelOCR não envia automaticamente a transcrição para um assistente de IA nem consulta a Receita Federal. O Markdown e a área de transferência podem conter dados pessoais. Antes de usar um serviço externo, revise o conteúdo e remova o que não for necessário. Use dados fictícios ao relatar problemas no GitHub.
 
 ## Desenvolvimento
 
-Após alterar core/, execute os testes de Recursos no pacote montado, depois verifique os menus em uma sessão gráfica. No macOS o auxiliar arm64 já está no projeto. Para recompilar, use swiftc -target arm64-apple-macosx13.0 macos/Recursos/vision.swift -o macos/Recursos/vision. Os pacotes não são notarizados ou assinados comercialmente.
+O código compartilhado está em `core/`. O Mac usa Apple Vision e Tesseract. O Windows usa Tesseract e, quando disponível, RapidOCR.
 
-### Windows 11 x64 experimental
+- No Mac, execute `python3 build.py macos`. Para recompilar o auxiliar, use `swiftc -target arm64-apple-macosx13.0 macos/Recursos/vision.swift -o macos/Recursos/vision`.
+- No Windows x64, execute `explorer\build.cmd` com MSVC e Windows SDK, depois `py -3.12 build.py windows`.
+- Os pacotes ficam em `dist/`. O GitHub Actions testa os dois sistemas. A posição dos comandos no menu moderno precisa de validação no Windows 11.
 
-A alpha 2 mantém a pasta interna alpha1 para atualizar a instalação existente. O GitHub Actions compila explorer/build.cmd com MSVC e Windows SDK antes de montar o ZIP. A compilação local fora do Windows não inclui a extensão. Para teste, siga windows/LEIA-ME.txt. Mantenha o MSIX sem assinatura restrito a testes. Para distribuição, remova o OID especial, ajuste o Publisher e assine o pacote.
+## Licença e créditos
+
+Copyright © 2026 Samuel Vinicius Lustosa Chaves. O código original do SamuelOCR é distribuído sob a [licença MIT](LICENSE), a mesma licença do MarkItDown.
+
+Consulte os [créditos e avisos de terceiros](THIRD_PARTY_NOTICES.txt) para conhecer as licenças das tecnologias utilizadas. Este projeto é independente e não é afiliado às empresas citadas.
