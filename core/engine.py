@@ -1,3 +1,5 @@
+import tabelas
+import rede
 import ocr_reading
 import pacote
 import separacao
@@ -13,6 +15,7 @@ import pypdfium2 as pdf
 from PIL import Image,ImageOps,ImageSequence
 src,dest=map(Path,sys.argv[1:])
 helper=Path(__file__).with_name('vision') if sys.platform=='darwin' else None
+generic_tables={}
 row_tables={}
 notes=[];audit=[];scope='Arquivo';unit=0
 def check(s):
@@ -30,12 +33,12 @@ def deskew(im):
     if abs(angle)==3 and score(angle)>1.2*score(0):
         angle=max(range(-16,17),key=lambda i:score(i/2))/2
     return im.rotate(angle,Image.Resampling.BICUBIC,expand=True,fillcolor="white") if angle and score(angle)>1.3*score(0) else im
-def recognize(im,photo=False,segment=False):
+def recognize(im,photo=False,segment=False,scan_page=False):
     global unit
     unit+=1
     label=scope+' · imagem '+str(unit)+' — '
     start=len(notes)
-    try: value=read_image(im,photo,segment)
+    try: value=read_image(im,photo,segment,scan_page)
     except (OSError,subprocess.SubprocessError,ValueError,RuntimeError,IndexError):
         value=''
     if not value.strip():notes.append('Nenhum texto reconhecido. Conferir a imagem original.')
@@ -43,7 +46,7 @@ def recognize(im,photo=False,segment=False):
     del notes[start:]
     return value
 
-def read_image(im,photo=False,segment=False):
+def read_image(im,photo=False,segment=False,scan_page=False):
     im=im.convert('RGB')
     im.thumbnail((4500,4500))
     source=im
@@ -106,6 +109,18 @@ def read_image(im,photo=False,segment=False):
             cleaned=separacao.clean_copy(source)
             cleaned.save(path)
             attempt('6',cleaned,'contraste local do recorte')
+        dark_reading=None
+        if photo and not segment:
+            theme=leitura.screen_theme(source,[native.text,*[r.text for r in options]])
+            if theme:
+                notes.append('Provável captura de tela em modo '+theme+'.')
+            if theme=='escuro':
+                positive=leitura.light_background(source)
+                positive.save(path)
+                dark_reading=attempt('3',positive,'modo escuro com fundo invertido')
+                if any(leitura.technical_signals(r.text)[0]>=3 for r in [native,*options[:-1]]):
+                    # Conservar a transcrição e a prioridade dos domínios da tela original.
+                    options.pop()
         # A seleção final compara os dois motores e todas as tentativas disponíveis.
         scores=leitura.selection_scores([r.candidate() for r in [native,*options]])
         best=max(range(len(options)),key=lambda i:scores[i+1])
@@ -115,11 +130,18 @@ def read_image(im,photo=False,segment=False):
         if not use and t and versions.get(t)=='Tesseract · contraste e nitidez':
             notes.append('Leitura com tratamento complementar de contraste e nitidez.')
         main,other=(primary_text,t) if use else (t,primary_text)
-        if photo and not segment:
+        if (photo or scan_page) and not segment:
             ordered=[native,*options] if use else [selected,native,*[r for r in options if r is not selected]]
+            if dark_reading is not None and all(r is not dark_reading for r in ordered):
+                ordered.append(dark_reading)
             table=leitura.comparison_table([r for r in ordered if r.lines])
             if table:
                 row_tables[scope]=table
+            else:
+                try:
+                    generic_tables[scope]=tabelas.render([r for r in ordered if r.lines])
+                except Exception:
+                    notes.append('Tabela indisponível. Confira a transcrição.')
         alternatives=set(versions)
         if primary_text:
             alternatives.add(primary_text)
@@ -229,7 +251,7 @@ if src.suffix.lower()=='.pdf':
         if scan:
             used=True
             native_before=text
-            try:text=recognize(view) if view is not None else ''
+            try:text=recognize(view,scan_page=True) if view is not None else ''
             except Exception:
                 text=''
                 audit.append(scope+' — não foi possível ler a página. Confira o original.')
@@ -239,7 +261,10 @@ if src.suffix.lower()=='.pdf':
                 try:
                     sheet=layout.pages[number-1]
                     text=forms.spatial_text(sheet,text,notes)
-                    sheet.close()
+                    try:
+                        generic_tables[scope]=tabelas.render([tabelas.pdf_reading(sheet)])
+                    finally:
+                        sheet.close()
                 except Exception:
                     notes.append('Confira a ordem dos campos no original.')
             compared=False
@@ -316,8 +341,16 @@ if originals:
 summaries=[]
 for num,part in enumerate(pages if src.suffix.lower()=='.pdf' else frames,1):
     key='Página '+str(num)
-    if not originals and key in row_tables:
-        summaries.append('### '+key+'\n\n'+row_tables[key])
+    table=row_tables.get(key) if not originals else None
+    network=rede.lines(part.strip(),bool(table))
+    blocks=[table] if table else []
+    if not originals and not table and generic_tables.get(key):
+        blocks.append(generic_tables[key])
+    if network:
+        blocks.append('## Dados de rede por linha de transcrição\n\n'+'\n'.join(network))
+    if blocks:
+        summaries.append('### '+key+'\n\n'+'\n\n'.join(blocks))
+    if table:
         continue
     if not part.strip():continue
     try:
@@ -325,7 +358,10 @@ for num,part in enumerate(pages if src.suffix.lower()=='.pdf' else frames,1):
         if formatted.endswith(part) and formatted!=part:
             prefix=formatted[:-len(part)].strip().removesuffix('---').strip()
             prefix=prefix.replace('Campos ilegíveis. Conferir no original.','Não foi possível organizar os campos. Veja a transcrição.')
-            summaries.append('### Página '+str(num)+'\n\n'+prefix)
+            if blocks:
+                summaries[-1]+='\n\n'+prefix
+            else:
+                summaries.append('### Página '+str(num)+'\n\n'+prefix)
     except Exception:audit.append('Página '+str(num)+' — resumo indisponível. Use a transcrição.')
 document=review.render(sys.argv[1],result,list(dict.fromkeys(audit)),'\n\n'.join(summaries))
 if originals:

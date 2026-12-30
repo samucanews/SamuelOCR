@@ -150,7 +150,14 @@ def compare_rows(readings, audit=None):
     coverage=[sum(bool(v) for v in col) for col in names]
     if max(coverage)<max(3,len(base)*.65):
         return []
-    priority=sorted(range(len(names)),key=lambda k:-coverage[k])
+    # A inversão pode fundir letras vizinhas. Usá-la para preencher lacunas,
+    # sem substituir a coluna já legível. Horários têm formato verificável.
+    inverted=[r.variant.endswith('modo escuro com fundo invertido') for r in readings]
+    priority=sorted(range(len(names)),key=lambda k:(inverted[k],-coverage[k]))
+    clock_order=sorted(range(len(times)),key=lambda k:(
+        0 if readings[k].engine!='Tesseract' and k==0 else 1,
+        -sum(bool(cell and _valid_time(cell[0])) for cell in times[k]),
+        -sum(cell[1] for cell in times[k] if cell and _valid_time(cell[0]))))
     # Usar a mesma janela vertical da célula, inclusive para domínios repetidos.
     weak_lines=set()
     for k,reading in enumerate(readings):
@@ -188,6 +195,13 @@ def compare_rows(readings, audit=None):
                         and confidence>=85 and sum(score>=85 for _,score in matches)>=2
                         and all(score<40 for v,items in choices.items() if v!=value
                                 for _,score in items))
+            if kind=='domínio' and any(inverted) and len(matches)>1:
+                # Duas leituras fortes e idênticas, antes e depois da inversão,
+                # dispensam o aviso de leitura única. Não dar outro voto ao motor.
+                original=[pair for pair in matches if not inverted[pair[0]]]
+                if original and not (len(original)==1 and len(choices)==1
+                                     and all(score>=85 for _,score in matches)):
+                    matches=original
             if weak_noise:
                 audit.append(f'Linha {j+1} — domínio alternativo de baixa confiança — '+
                              ' / '.join(v for v in choices if v!=value))
@@ -205,7 +219,7 @@ def compare_rows(readings, audit=None):
         host,hk=choose(names,priority,'domínio',lambda v:True)
         if (hk,j,host) in weak_lines and not flags:
             flags.append('domínio em linha de baixa confiança')
-        clock,tk=choose(times,range(len(times)),'horário',_valid_time)
+        clock,tk=choose(times,clock_order if any(inverted) else range(len(times)),'horário',_valid_time)
         if not _valid_time(stamp):
             flags.append('hora inválida '+stamp)
         rows.append((host,clock,hk,tk,flags))
@@ -251,3 +265,38 @@ def comparison_table(readings):
     if audit:
         lines.extend(['','**Alternativas para auditoria**','',*['- '+note for note in audit]])
     return '\n'.join(lines)
+
+
+def screen_theme(image, texts):
+    """Heurística para interfaces de fundo plano com texto contrastante."""
+    if min(image.size)<120 or not any(t.strip() for t in texts):
+        return None
+    if any(len(set(FIELDS.findall(norm(t))))>=2 for t in texts):
+        return None
+    gray=image.convert('L')
+    gray.thumbnail((1200,1200))
+    a=np.asarray(gray,dtype=np.int16)
+    level=float(np.median(a))
+    if 95<level<160 or np.mean(abs(a-level)<=12)<.55:
+        return None
+    if min(np.mean(abs(np.diff(a,axis=ax))<=3) for ax in (0,1))<.7:
+        return None
+    ink=a>level+45 if level<=95 else a<level-45
+    if ink.mean()<.002 or ink.mean()>.28:
+        return None
+    technical=any(sum(technical_signals(t))>=3 for t in texts)
+    # Em telas comuns, procurar também bordas longas de painéis ou divisores.
+    edges=np.abs(np.diff(a,axis=0))>14
+    if not technical and np.count_nonzero(edges.mean(axis=1)>.45)<2:
+        return None
+    return 'escuro' if level<=95 else 'claro'
+
+
+def light_background(image):
+    """Gerar uma cópia clara, preservando detalhes cinza e limitando a ampliação."""
+    gray=ImageOps.invert(image.convert('L'))
+    gray=gray.point(lambda v:max(0,min(255,(v-95)*2.1)))
+    scale=min(3,3600/max(gray.size))
+    if scale>1:
+        gray=gray.resize((round(gray.width*scale),round(gray.height*scale)),Image.Resampling.LANCZOS)
+    return gray

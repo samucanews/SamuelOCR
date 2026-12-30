@@ -1,3 +1,6 @@
+import cronologia
+import sobreposicao
+import rede
 import validade
 import habilitacao
 import resumo_cnh
@@ -237,6 +240,16 @@ def review_fields(ref, fields, body, raw, conflicts, discarded, warnings):
             warnings.append(prefix+key+' — '+(state+' ' if state else '')+'conferir no original.')
 
 
+def technical_alerts(status):
+    # Uma pendência por campo, preservando os motivos e as alternativas.
+    fields={}
+    for reason in status.split(', '):
+        field='horário' if reason.startswith(('horário','hora inválida')) else 'domínio'
+        fields.setdefault(field,{}).setdefault(reason,None)
+    for field,reasons in fields.items():
+        yield any('divergente' in r for r in reasons), ' · '.join(reasons)
+
+
 def analyze(files):
     entries = {}
     records=[]
@@ -263,8 +276,8 @@ def analyze(files):
                     for number,host in re.findall(r'^\| (\d+) \| `([a-z0-9.-]+)` \|',summary,re.M):
                         domain_entries.append((host,(ref,number)))
                     for number,status in re.findall(r'(?m)^\| (\d+) \| [^|\n]+ \| [^|\n]+ \| [^|\n]+ \| \[CONFERIR\] ([^|\n]+) \|$',summary):
-                        for item in status.split(', '):
-                            target=conflicts if 'divergente' in item else warnings
+                        for conflict,item in technical_alerts(status):
+                            target=conflicts if conflict else warnings
                             target.append(f'- {source(ref)} · linha {number} — {item}')
                 reminder=validade.notice(raw,summary)
                 if reminder:
@@ -492,6 +505,20 @@ def run(paths, converter=convert):
     groups,hints,diffs,alerts,linked,profiles,family,history,expiry_rows,discarded = analyze([(i,p) for i,p in files if i not in repeated])
     for i,j in copies:
         linked.update((i,j))
+    events=[]
+    captures=[]
+    network=[]
+    for i,path in files:
+        if i not in repeated:
+            content=path.read_text(encoding='utf8')
+            screen='Provável captura de tela em modo' in content
+            for page,body,summary in pages(content,keep_alternatives=True):
+                events.extend(cronologia.collect(source((i,page)),body,summary))
+                captures.extend(sobreposicao.collect(source((i,page)),body,summary,screen))
+                for row in rede.lines(body.strip(),'## Comparação de domínio e horário' in summary):
+                    network.append('- '+source((i,page))+' · '+row[2:])
+    links=[]
+    overlaps=sobreposicao.report(captures,links)
     report = folder/'00 - Markdown Inteligente.md'
     single = len(paths)==1
     with report.open('x',encoding='utf8') as out:
@@ -504,6 +531,9 @@ def run(paths, converter=convert):
             ('Leituras descartadas',discarded),
             ('Arquivos',index),('Falhas no processamento',errors),
             ('Validações matemáticas — identificadores com dígitos compatíveis',groups),
+            ('Possíveis sobreposições entre capturas',overlaps),
+            ('Linha do tempo de logs e eventos',cronologia.render(events,links)),
+            ('Dados de rede por origem',network),
             ('Cópias idênticas', [f'- Arquivo {i:02d} idêntico ao arquivo {j:02d}. Contado uma vez na análise.' for i,j in copies]),
             *profiles.items(),
             ('Validade das vias apresentadas · situação temporal',expiry_rows),

@@ -853,3 +853,107 @@ mixed=replace(vision,lines=tuple((weak_icon,*line) if i==1 else line for i,line 
 checks=leitura.compare_rows([mixed,rapid,clocks])
 assert [i for i,r in enumerate(checks) if 'domínio em linha de baixa confiança' in r[-1]]==[1]
 print('Confiança por ocorrência e grafias semelhantes OK')
+
+# Telas com temas opostos e proteção contra documentos e fundos vazios.
+for bg,fg,theme in [(35,220,'escuro'),(235,20,'claro')]:
+    screen=Image.new('L',(600,320),bg)
+    draw=ImageDraw.Draw(screen)
+    for y in range(30,300,50):
+        draw.line((0,y,599,y),fill=fg)
+        draw.text((25,y+8),'portal.example 12:04:20',fill=fg)
+    assert leitura.screen_theme(screen,['Menu principal'])==theme
+    assert leitura.screen_theme(screen,['CPF NOME REGISTRO']) is None
+    assert leitura.screen_theme(screen,['']) is None
+    if theme=='escuro':
+        assert leitura.light_background(screen).getpixel((0,0))>220
+        assert screen.getpixel((0,0))==bg
+assert leitura.screen_theme(Image.new('L',(600,320),30),['Menu']) is None
+print('Capturas claras, escuras e proteção de documentos OK')
+inverted_variant='PSM 3 · modo escuro com fundo invertido'
+dark_host=replace(coluna_motor('Tesseract','abd.example',.99),variant=inverted_variant)
+dark_clock=replace(coluna_motor('Tesseract','12:05:01',.96),variant=inverted_variant)
+old_clock=coluna_motor('Tesseract','12:05:07',.60)
+fallback=leitura.compare_rows([strong,old_clock,dark_host,dark_clock])
+assert fallback[0][:2]==('abc.example','12:05:01')
+assert 'horário divergente (12:05:07)' in fallback[0][-1]
+assert 'domínio divergente (abd.example)' in fallback[0][-1]
+
+import rede
+assert list(rede.extract('192.0.2.1:443 [2001:db8::a]:53'))==[
+    ('IPv4','192.0.2.1'),('Porta','443'),('IPv6','2001:db8::a'),('Porta','53')]
+assert list(rede.extract('2001:db8::1:443 ::ffff:192.0.2.4 ::1'))==[
+    ('IPv6','2001:db8::1:443'),('IPv6','::ffff:192.0.2.4'),('IPv6','::1')]
+assert list(rede.extract('MAC 02:ab:cd:00:11:22 02-AB-CD-00-11-22 02ab.cd00.1122'))==[
+    ('MAC','02:ab:cd:00:11:22'),('MAC','02-AB-CD-00-11-22'),('MAC','02ab.cd00.1122')]
+assert list(rede.extract('porta 65535 TCP/443 53/udp dport=65536'))==[
+    ('Porta','65535'),('Porta','443'),('Porta','53'),('Porta [CONFERIR]','65536')]
+assert list(rede.extract('https://user:pass@host.example:8443/a?token=x#frag'))==[
+    ('URL','https://host.example:8443/a'),('Porta','8443')]
+assert list(rede.extract('https://[2001:db8::1]/docs.'))==[('URL','https://[2001:db8::1]/docs')]
+assert not list(rede.extract('1.2.3.4.5 999.1.2.3 2001::a::b 12:34:56 23:59:59 12.345.678/0001-90 123.456.789-00 03/05/2020'))
+assert not list(rede.extract('www.teste www.exemplo.org',table=True))
+assert not rede.lines('<details>192.0.2.1</details>')
+print('Endereços de rede, portas, MAC, URLs e exclusões OK')
+damaged='MAC @2:AB:CD:34:56:78'
+assert 'Alternativa' not in rede.lines(damaged)[0]
+assert 'Alternativa [CONFERIR] `02:AB:CD:34:56:78`' in rede.lines(damaged+forms.fold('MAC 02:AB:CD:34:56:78','Tesseract'))[0]
+assert 'Alternativa' not in rede.lines(damaged+forms.fold('MAC 02:AB:CD:34:56:78\nMAC 12:AB:CD:34:56:78','Tesseract'))[0]
+
+import tabelas
+def sample_table(data):
+    return ocr.from_regions('RapidOCR',[
+        dict(text=v,x=.05+j*.32,y=.09+i*.09,w=.16,h=.04,confidence=.9)
+        for i,row in enumerate(data) for j,v in enumerate(row) if v],(900,600))
+sample=sample_table([['Item','Qtd','Valor'],['A|B','','12,00'],['X','2','3'],['X','2','3']])
+rendered=tabelas.render([sample])
+assert r'| A\|B | — | 12,00 |' in rendered and rendered.count('| X | 2 | 3 |')==2
+assert not tabelas.render([sample_table([['uma linha']]*5)])
+assert not tabelas.render([sample_table([['um','dois']]*2)])
+assert not tabelas.render([sample_table([['CNH','CARTEIRA NACIONAL DE HABILITAÇÃO'],['CPF','VALIDADE'],['REGISTRO','HABILITAÇÃO']])])
+assert not tabelas.render([ocr.from_regions('Apple Vision',[dict(text='abc',x=.1,y=.5,h=.01)]*8,(800,600))])
+print('Tabelas posicionais, lacunas, duplicatas e proteção de CNH OK')
+
+import sobreposicao as overlap
+def captured(name,keys,kind='log',day='24/12/2026'):
+    return name,kind,overlap.days(day),[(str(i),key,'11:30:10' if kind=='log' else '')
+        for i,key in enumerate(keys,1)]
+keys=['alfa.example','beta.example','gama.example','delta.example']
+left=captured('A',['inicio.example']+keys)
+right=captured('B',keys+['fim.example'])
+assert '4 linhas' in overlap.report([right,left])[0]
+assert not overlap.report([left,captured('B',keys,day='25 de dezembro de 2026')])
+assert not overlap.report([left,captured('B',keys[-2:])])
+assert not overlap.report([left,captured('B',keys[::-1])])
+assert not overlap.report([captured('A',keys[:1]*5),captured('B',keys[:1]*4)])
+assert not overlap.report([left,('B','log',set(),[(n,k,'12:30:10') for n,k,t in right[3]])])
+assert overlap.report([captured('A',keys,'texto'),captured('B',keys,'texto')])
+assert 'linhas 2–5' in overlap.report([captured('A',['titulo','inicio']+keys,'tabela'),
+    captured('B',['titulo']+keys+['fim'],'tabela')])[0]
+print('Sobreposição por sequência, ordem inversa, cabeçalhos e exclusões OK')
+
+import cronologia
+events=cronologia.collect('A','2026-12-25T01:30:00 fim\n24/12/2026 21:00:00 inicio\n31/02/2026 12:00:00 dia impossivel\n24/12/2026 25:00:00 hora impossivel','')
+timeline='\n'.join(cronologia.render(events,[]))
+assert timeline.index('inicio')<timeline.index('fim')<timeline.index('Data ou horário a conferir')
+assert '2 sem posição segura' in timeline
+a=events[0]
+b=replace(a,ref=('B','1'))
+c=replace(a,ref=('C','1'))
+assert '2 repetições agrupadas' in cronologia.render([a,b,c],[(a.ref,b.ref),(b.ref,c.ref)])[0]
+assert '0 repetições agrupadas' in cronologia.render([a,b],[])[0]
+for alt in (replace(b,text='outro'),replace(b,day=None),replace(b,issues='horário divergente'),replace(b,clock='01:31:00')):
+    assert '0 repetições agrupadas' in cronologia.render([a,alt],[(a.ref,b.ref)])[0]
+assert not cronologia.collect('A','<details>2026-12-24 01:00:00 A\n2026-12-24 02:00:00 B</details>','')
+print('Cronologia, datas inválidas, conflitos e origens preservadas OK')
+
+# A inversão é outra tentativa do mesmo motor. Só remover o alerta de leitura
+# única quando ambas as leituras forem fortes e não houver alternativa.
+same_dark=replace(strong,variant=inverted_variant)
+assert 'domínio em uma única leitura' in leitura.comparison_table([strong,clocks])
+assert 'domínio em uma única leitura' not in leitura.comparison_table([strong,same_dark,clocks])
+assert 'domínio em uma única leitura' in leitura.comparison_table([strong,replace(weak,variant=inverted_variant),clocks])
+assert 'domínio divergente' in leitura.comparison_table([strong,same_dark,vision,clocks])
+alertas=list(inteligente.technical_alerts('domínio divergente (b.example), grafia semelhante a c.example, horário não lido, hora inválida 27:00:00'))
+assert alertas==[(True,'domínio divergente (b.example) · grafia semelhante a c.example'),
+                 (False,'horário não lido · hora inválida 27:00:00')]
+print('Triagem por campo sem perda de motivos e alternativas OK')
