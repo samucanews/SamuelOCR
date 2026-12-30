@@ -449,13 +449,13 @@ def run(paths, converter=convert):
                 digest=(path.suffix.lower(),hashlib.file_digest(stream,'sha256').digest())
             previous=fingerprints.get(digest)
             if previous:
-                text=previous[1].read_text(encoding='utf8')
+                text=previous[1].read_bytes().decode('utf8')
                 if path.suffix.lower() not in ('.md','.markdown') and text.startswith('# '):
                     text='# '+title+'\n'+text.partition('\n')[2]
             else:
-                text = path.read_text(encoding='utf-8-sig') if path.suffix.lower() in ('.md','.markdown') else converter(path)
+                text = path.read_bytes().decode('utf-8-sig') if path.suffix.lower() in ('.md','.markdown') else converter(path)
             text = pacote.redact(text)
-            if not pacote.useful(text) or ('## Pendências do ZIP' not in text and 'Sem texto legível. Consulte o arquivo original.' in text):
+            if not pacote.useful(text.replace('\r\n','\n')) or ('## Pendências do ZIP' not in text and 'Sem texto legível. Consulte o arquivo original.' in text):
                 raise ValueError('Sem texto')
             if '## Pendências do ZIP' in text:
                 partial+=1

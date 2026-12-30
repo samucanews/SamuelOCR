@@ -701,7 +701,7 @@ with TemporaryDirectory() as tmp:
     complete=review.render('original.pdf',raw,['Data divergente — conferir.',
         'Conferir grafia ou números — Vision «ANA» / Tesseract «ANNA»'])
     original=base/'original.md'
-    original.write_text(complete,encoding='utf8')
+    original.write_bytes(complete.replace('\n','\r\n').encode('utf8'))
     copy=base/'copia.md'
     copy.write_bytes(original.read_bytes())
     result,errors=inteligente.run([original,copy])
