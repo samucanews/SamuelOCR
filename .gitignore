@@ -25,3 +25,9 @@ windows/SamuelMenu.msix
 !docs/Melhorias-Futuras.md
 
 !docs/Calculos/Guia-*.md
+
+!/AGENTS.md
+!/STATUS.md
+!/CHANGELOG.md
+!/ARQUITETURA.md
+!/DESENVOLVIMENTO.md

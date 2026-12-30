@@ -1,0 +1,21 @@
+# Arquitetura do SamuelOCR
+
+O aplicativo gera Markdown de documentos e imagens. O núcleo em Python
+é compartilhado entre macOS e Windows.
+
+| Área | Onde começar |
+| --- | --- |
+| Entrada e leitura | `core/engine.py`, `core/leitura.py`, `core/ocr_reading.py` |
+| Qualidade e revisão | `core/quality.py`, `core/review.py` |
+| Consolidação | `core/inteligente.py`, `core/cruzamento.py`, `core/vinculos.py` |
+| Registro civil e datas | `core/registro_civil.py`, `core/validade.py` |
+| CNH | `core/modelo_cnh.py`, `core/cnhcheck.py`, `core/resumo_cnh.py` |
+| Identificadores | `core/cpfcheck.py`, `core/cnpjcheck.py`, `core/cnm.py` |
+| Capturas | `core/rede.py`, `core/tabelas.py`, `core/sobreposicao.py`, `core/cronologia.py` |
+| Integrações | `macos/` para Finder e Vision, `windows/` e `explorer/` para Windows |
+| Versão e pacotes | `core/versao.py`, `build.py`, `.github/workflows/build.yml` |
+
+Ao comparar Vision e Tesseract, mantenha a origem das leituras. No consolidado,
+separe os dados por pessoa ou entidade e destaque divergências sem repetir
+toda a transcrição bruta. Consulte o [padrão](docs/Padrao-Markdown-Inteligente.md)
+e os [guias de cálculo](docs/Calculos/README.md).
