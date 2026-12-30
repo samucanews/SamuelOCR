@@ -14,6 +14,7 @@ from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
 
+import leitura
 import cruzamento
 import pacote
 import cnm
@@ -245,6 +246,7 @@ def analyze(files):
     expired_license=False
     shared=defaultdict(dict)
     shared_ids={}
+    domain_entries=[]
     holder_keys={}
     strong, weak = defaultdict(set),defaultdict(set)
     index = cruzamento.Index()
@@ -257,6 +259,13 @@ def analyze(files):
             body=re.sub(r'<details\b[^>]*>.*?</details>', '',raw,flags=re.S|re.I)
             ref = (i,page)
             try:
+                if '## Comparação de domínio e horário' in summary:
+                    for number,host in re.findall(r'^\| (\d+) \| `([a-z0-9.-]+)` \|',summary,re.M):
+                        domain_entries.append((host,(ref,number)))
+                    for number,status in re.findall(r'(?m)^\| (\d+) \| [^|\n]+ \| [^|\n]+ \| [^|\n]+ \| \[CONFERIR\] ([^|\n]+) \|$',summary):
+                        for item in status.split(', '):
+                            target=conflicts if 'divergente' in item else warnings
+                            target.append(f'- {source(ref)} · linha {number} — {item}')
                 reminder=validade.notice(raw,summary)
                 if reminder:
                     short,sep,_=reminder.partition(' O vencimento por si só')
@@ -340,6 +349,14 @@ def analyze(files):
         if len(holders)>1 and len({shared_ids[r] for r in holders.values()})==len(holders):
             family.append('- Filiação coincidente ('+' / '.join(parents)+') — '+', '.join(n+' ('+source(r)+')' for n,r in holders.items())+'. Possível vínculo familiar, conferir nos originais.')
             linked.update(r[0] for r in holders.values())
+    for group in leitura.visual_groups(domain_entries):
+        if len({ref[0] for entries in group.values() for ref,n in entries})<2:
+            continue
+        parts=[]
+        for name,entries in group.items():
+            refs=' / '.join(source(ref)+' · linha '+n for ref,n in entries)
+            parts.append(f'`{name}` ({refs})')
+        warnings.append('- Grafias semelhantes entre arquivos. Conferir sem substituir — '+' × '.join(parts))
     if expired_license:
         expiry_rows.append('\n> A data é da via apresentada. O vencimento da CNH por si só não impede a identificação, salvo baixa definitiva. Confira se houve renovação. O art. 162, V, do CTB trata de dirigir com a CNH vencida há mais de 30 dias.')
     return groups,hints,list(dict.fromkeys(conflicts+index.conflicts)),list(dict.fromkeys(warnings+index.notes)),linked|index.organized,profiles,family,habilitacao.history(records,source),expiry_rows,discarded

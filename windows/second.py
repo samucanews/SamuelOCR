@@ -11,7 +11,7 @@ def recognize_windows(im):
     rows=[]
     for points,text,score in data or []:
         pts=np.asarray(points)/im.size
-        rows.append(dict(text=text,confidence=float(score),x=float(pts[:,0].min()),y=float(pts[:,1].mean()),h=float(np.ptp(pts[:,1]))))
+        rows.append(dict(text=text,confidence=float(score),x=float(pts[:,0].min()),y=float(pts[:,1].mean()),w=float(np.ptp(pts[:,0])),h=float(np.ptp(pts[:,1]))))
     return rows
 
 def rectangles(im):

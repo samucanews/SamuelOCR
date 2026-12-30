@@ -1,3 +1,4 @@
+import ocr_reading
 import pacote
 import separacao
 import leitura
@@ -7,11 +8,12 @@ import review
 import forms
 import quality
 from pathlib import Path
-import sys,subprocess,tempfile,json,re,statistics,datetime,os
+import sys,subprocess,tempfile,json,re,datetime,os
 import pypdfium2 as pdf
 from PIL import Image,ImageOps,ImageSequence
 src,dest=map(Path,sys.argv[1:])
 helper=Path(__file__).with_name('vision') if sys.platform=='darwin' else None
+row_tables={}
 notes=[];audit=[];scope='Arquivo';unit=0
 def check(s):
     # CPF e CNPJ são conferidos por página em review.render.
@@ -62,84 +64,85 @@ def read_image(im,photo=False,segment=False):
             else:
                 rows=json.loads(subprocess.check_output([helper,path],stderr=subprocess.DEVNULL,timeout=90))
         except Exception: notes.append(('Apple Vision' if helper else 'RapidOCR')+' indisponível. Leitura pelo Tesseract.')
-        lines=[]
-        for r in sorted(rows,key=lambda r:r['y']):
-            if not lines or r['y']-lines[-1][0]['y']>r['h']*.5: lines.append([])
-            lines[-1].append(r)
-        apple='\n'.join('  '.join(r['text'] for r in sorted(line,key=lambda r:r['x'])) for line in lines)
+        native=ocr_reading.from_regions('Apple Vision' if helper else 'RapidOCR',rows or [],im.size)
+        label='Vision' if helper else native.engine
+        primary_text=native.text
         gray=deskew(ImageOps.autocontrast(im.convert('L'),cutoff=1))
         if photo: gray=quality.local(gray)
         gray.save(path)
         versions={}
-        weak={}
-        def tess(mode):
-            data=subprocess.check_output(['tesseract',path,'stdout','-l','por+eng','--psm',mode,'tsv'],timeout=120,encoding='utf8')
-            lines={};scores=[]
-            for row in data.splitlines()[1:]:
-                a=row.split('\t',11)
-                if len(a)==12 and a[11].strip():
-                    lines.setdefault(tuple(a[1:5]),[]).append(a[11]);scores.append(float(a[10]))
-            answer='\n'.join(' '.join(x) for x in lines.values())
-            if answer:versions[answer]='Tesseract '+mode+' · tentativa '+str(len(versions)+1)
-            pos=0;weak[answer]=[]
-            for i,words in enumerate(lines.values(),1):
-                doubtful=[w for w,c in zip(words,scores[pos:pos+len(words)]) if c<50 and len(review.clean(w))>=3]
-                pos+=len(words)
-                if doubtful:weak[answer].append('Tesseract L'+str(i)+' · baixa confiança em '+review.quote(' '.join(doubtful)))
-            return answer,statistics.mean(scores) if scores else 0
-        def attempt(mode):
-            try:return tess(mode)
-            except (OSError,subprocess.SubprocessError):
-                notes.append('Falha em uma tentativa do Tesseract.');return '',0
-        t,conf=attempt('3')
-        options=[(t,conf)]
-        if conf<70 or len(t)<25:
-            options.append(attempt('6'))
+        options=[]
+        def attempt(mode,image,variant):
+            try:
+                data=subprocess.check_output(['tesseract',path,'stdout','-l','por+eng','--psm',mode,'tsv'],timeout=120,encoding='utf8')
+                reading=ocr_reading.from_tsv(data,'PSM '+mode+' · '+variant,image.size)
+            except (OSError,ValueError,subprocess.SubprocessError):
+                notes.append('Falha em uma tentativa do Tesseract.')
+                reading=ocr_reading.from_tsv('',variant,image.size)
+            options.append(reading)
+            answer=reading.text
+            if answer:
+                tag='Tesseract '+mode+' · tentativa '+str(len(versions)+1)
+                if variant in ('contraste e nitidez','contraste local do recorte'):
+                    versions.setdefault(answer,'Tesseract · '+variant)
+                else:
+                    versions[answer]=tag
+            return reading
+        first=attempt('3',gray,'cinza')
+        if (first.confidence or 0)<70 or len(first.text)<25:
+            attempt('6',gray,'cinza')
         if photo:
             ImageOps.autocontrast(original.convert("L")).save(path)
-            options.append(attempt('3'))
-        apple_conf=statistics.mean(r['confidence'] for r in rows)*100 if rows else 0
-        apple_score=leitura.score(apple,apple_conf)
-        if max(apple_score,max(leitura.score(*v) for v in options))<86 and (
+            attempt('3',original,'original com contraste')
+        if max(leitura.score(*r.candidate()) for r in [native,*options])<86 and (
                 photo or max(source.size)<1100 or leitura.monochrome(source)):
             try:
-                leitura.enhance(source).save(path)
-                enhanced=attempt('6')
-                options.append(enhanced)
-                if enhanced[0] and enhanced[0] not in [v[0] for v in options[:-1]]:
-                    versions[enhanced[0]]='Tesseract · contraste e nitidez'
+                enhanced=leitura.enhance(source)
+                enhanced.save(path)
+                attempt('6',enhanced,'contraste e nitidez')
             except (OSError,ValueError):
                 notes.append('Tratamento complementar indisponível.')
         if segment and leitura.monochrome(source):
-            separacao.clean_copy(source).save(path)
-            cleaned=attempt('6')
-            if cleaned[0] and cleaned[0] not in [v[0] for v in options]:
-                versions[cleaned[0]]='Tesseract · contraste local do recorte'
-            options.append(cleaned)
-        t,conf=max(options,key=lambda v:leitura.score(*v))
-        use=bool(apple) and apple_score>=leitura.score(t,conf)
+            cleaned=separacao.clean_copy(source)
+            cleaned.save(path)
+            attempt('6',cleaned,'contraste local do recorte')
+        # A seleção final compara os dois motores e todas as tentativas disponíveis.
+        scores=leitura.selection_scores([r.candidate() for r in [native,*options]])
+        best=max(range(len(options)),key=lambda i:scores[i+1])
+        selected=options[best]
+        t=selected.text
+        use=bool(primary_text) and scores[0]>=scores[best+1]
         if not use and t and versions.get(t)=='Tesseract · contraste e nitidez':
             notes.append('Leitura com tratamento complementar de contraste e nitidez.')
-        main,other=(apple,t) if use else (t,apple)
+        main,other=(primary_text,t) if use else (t,primary_text)
+        if photo and not segment:
+            ordered=[native,*options] if use else [selected,native,*[r for r in options if r is not selected]]
+            table=leitura.comparison_table([r for r in ordered if r.lines])
+            if table:
+                row_tables[scope]=table
         alternatives=set(versions)
-        if apple:
-            alternatives.add(apple)
+        if primary_text:
+            alternatives.add(primary_text)
         missing=set().union(*(leitura.dates(v) for v in alternatives))-leitura.dates(main)
         if missing:
             notes.append('Datas somente em leituras alternativas — '+', '.join(sorted(missing)[:8])+'. Confira no original.')
-        if apple and t:
-            notes.extend(review.compare(apple,t))
-            notes.extend(quality.differences(apple,t))
+        if primary_text and t:
+            notes.extend(review.compare(primary_text,t,label))
+            notes.extend(quality.differences(primary_text,t,label))
         else:notes.append('Comparação entre os dois mecanismos indisponível.')
-        for i,line in enumerate(lines,1):
-            if any(r['confidence']<.5 for r in line):
-                notes.append('Vision L'+str(i)+' · baixa confiança em '+review.quote(apple.splitlines()[i-1]))
-        if not use:notes.extend(weak.get(t,[]))
-        if main:notes.append('Leitura principal por '+('Apple Vision' if use else 'Tesseract')+'.')
+        for reading in ([native] if use else [native,selected]):
+            for i,line in enumerate(reading.lines,1):
+                weak=[f.text for f in line if f.confidence is not None and f.confidence<50
+                      and (reading is native or len(review.clean(f.text))>=3)]
+                if weak:
+                    name=label if reading is native else reading.engine
+                    excerpt=reading.line_text(line) if reading is native else ' '.join(weak)
+                    notes.append(f'{name} L{i} · baixa confiança em '+review.quote(excerpt))
+        if main:notes.append('Leitura principal por '+(native.engine if use else selected.engine)+'.')
         if other and other.strip()!=main.strip():
-            main+=forms.fold(other,'Leitura alternativa ('+('Tesseract' if use else 'Apple Vision')+')')
+            main+=forms.fold(other,'Leitura alternativa ('+(selected.engine if use else native.engine)+')')
         for version,tag in versions.items():
-            if version!=t and version!=apple:main+=forms.fold(version,tag)
+            if version!=t and version!=primary_text:main+=forms.fold(version,tag)
         if not main.strip():return ''
         if photo and forms.birth(main):
             try:main+=forms.fold(forms.extra(original),'Segunda leitura do formulário')
@@ -312,6 +315,10 @@ if originals:
     audit.append('As páginas do relatório são unidades de leitura. A origem indica a página física e a posição.')
 summaries=[]
 for num,part in enumerate(pages if src.suffix.lower()=='.pdf' else frames,1):
+    key='Página '+str(num)
+    if not originals and key in row_tables:
+        summaries.append('### '+key+'\n\n'+row_tables[key])
+        continue
     if not part.strip():continue
     try:
         formatted=forms.wrap(summarize(part))
@@ -320,9 +327,6 @@ for num,part in enumerate(pages if src.suffix.lower()=='.pdf' else frames,1):
             prefix=prefix.replace('Campos ilegíveis. Conferir no original.','Não foi possível organizar os campos. Veja a transcrição.')
             summaries.append('### Página '+str(num)+'\n\n'+prefix)
     except Exception:audit.append('Página '+str(num)+' — resumo indisponível. Use a transcrição.')
-if helper is None:
-    audit=[v.replace('Apple Vision','RapidOCR').replace('Vision','RapidOCR') for v in audit]
-    result=result.replace('Leitura alternativa (Apple Vision)','Leitura alternativa (RapidOCR)')
 document=review.render(sys.argv[1],result,list(dict.fromkeys(audit)),'\n\n'.join(summaries))
 if originals:
     appendix='## Leituras integrais para conferência\n\n> Podem misturar titulares. Não usar para cruzamentos.\n'

@@ -761,3 +761,95 @@ assert '## Transcrição bruta (auditoria)' in example
 assert list(inteligente.pages(example))==list(inteligente.pages(example.replace('Transcrição bruta (auditoria)','Transcrição')))
 assert '### Transcrição bruta (auditoria)' in inteligente.compact_source(example)
 print('Coerência temporal, observações e auditoria OK')
+
+# Listas técnicas — selecionar por cobertura e integridade, sem motor preferencial.
+def log_sample(host,clock):
+    return '\n'.join(f'{i}.{host}   {clock}' for i in range(4))
+good=log_sample('cdn.example.org','12:34:56')
+bad=log_sample('cdn.example.org','12:34:76')+' palavras soltas sem valor adicional'
+broken=log_sample('cdn:example:org','12:34:56')
+for other in (bad,broken,good.replace('12:34:56',''),good.replace('cdn.example.org','')):
+    for pair in ([(good,0),(other,100)],[(other,100),(good,0)]):
+        scores=leitura.selection_scores(pair)
+        assert pair[scores.index(max(scores))][0]==good
+assert leitura.technical_signals('00:00:00 23:59:59 24:00:00 01:60:00 12:00:60')==(0,2,3)
+for candidates in ([(test_classic,70),(test_current,82)],[(test_classic,35),(good,80)],
+                   [('Texto livre 11:00:00',80),('',0)]):
+    assert leitura.selection_scores(candidates)==[leitura.score(*item) for item in candidates]
+print('Seleção de leituras técnicas e preservação da pontuação documental OK')
+
+# Leituras normalizadas — coordenadas relativas a cada variante, sem alterar dígitos.
+import ocr_reading as ocr
+regions=[dict(text='09:00:00',confidence=.8,x=.6,y=.15,h=.1),
+         dict(text='exemplo.org',confidence=.4,x=.1,y=.15,h=.1),
+         dict(text='00012',confidence=None,x=.2,y=.8,h=.1)]
+for engine in ('Apple Vision','RapidOCR'):
+    result=ocr.from_regions(engine,regions,(1000,500))
+    assert result.engine==engine and result.text=='exemplo.org  09:00:00\n00012'
+    assert result.confidence==60 and result.lines[-1][0].confidence is None
+    assert result.lines[0][0].w is None
+    assert ocr.from_regions(engine,[],(1,1)).candidate()==('',0)
+tsv='header\n5\t1\t1\t1\t1\t1\t100\t50\t200\t50\t40\texemplo.org\n5\t1\t1\t1\t1\t2\t600\t50\t100\t50\t80\t09:00:00\n5\t1\t1\t1\t2\t1\t200\t375\t100\t50\t-1\t00012'
+record=ocr.from_tsv(tsv,'PSM 6',(1000,500))
+assert record.engine=='Tesseract' and record.variant=='PSM 6'
+assert record.candidate()==('exemplo.org 09:00:00\n00012',60)
+assert record.lines[0][0]==ocr.Fragment('exemplo.org',40,.1,.15,.1,.2)
+assert record.lines[1][0].confidence is None
+assert 'RapidOCR L1' in review.compare('MARILA DA SILVA','MARILIA DA SILVA','RapidOCR')[0]
+assert 'RapidOCR' in quality.differences('50 dias','60 dias','RapidOCR')[0]
+print('Vision, RapidOCR e Tesseract — formato, linhas, origem e confiança OK')
+
+# A ausência de uma célula não pode deslocar o restante da lista.
+def lista_ocr(values, x):
+    return ocr.from_regions('RapidOCR',[
+        dict(text=v,confidence=.9,x=x,y=.1+i*.2,h=.04)
+        for i,v in enumerate(values) if v],(800,600))
+hosts=lista_ocr(['a.example',None,'c.example','a.example'],.1)
+clocks=lista_ocr(['09:00:00','09:00:01','09:00:02','09:00:03'],.7)
+extra=lista_ocr(['24.de','99:00:01','09:00:12',None],.7)
+rows=leitura.compare_rows([hosts,clocks,extra])
+assert [r[0] for r in rows]==['a.example','—','c.example','a.example']
+assert rows[1][1]=='09:00:01' and 'horário divergente (09:00:12)' in rows[2][-1]
+assert not leitura.compare_rows([hosts,clocks,lista_ocr(['CPF','NOME'],.1)])
+assert not leitura.compare_rows([hosts])
+print('Comparação por posição, lacunas, divergências e proteção de formulários OK')
+
+# Tentativas repetidas de um motor não superam dois motores independentes.
+from dataclasses import replace
+def coluna_motor(engine,valor,score):
+    return ocr.from_regions(engine,[dict(text=valor,confidence=score,x=.1,y=.1+i*.2,h=.04)
+                                    for i in range(4)],(800,600))
+weak=coluna_motor('Tesseract','abc.example',.74)
+strong=coluna_motor('Tesseract','abc.example',.87)
+vision=coluna_motor('Apple Vision','abd.example',.95)
+rapid=replace(vision,engine='RapidOCR')
+assert 'único mecanismo' in leitura.compare_rows([strong,weak,clocks])[0][-1][0]
+assert not any('domínio' in msg for msg in leitura.compare_rows([strong,strong,clocks])[0][-1])
+winner=leitura.compare_rows([strong,strong,weak,vision,rapid,clocks])[0]
+assert winner[0]=='abd.example' and 'abc.example' in winner[-1][0]
+assert leitura.compare_rows([strong,weak,vision,clocks])[0][0]=='abc.example'
+assert leitura.compare_rows([strong,replace(vision,engine='Tesseract'),vision,clocks])[0][0]=='abd.example'
+print('Voto por motor, abstenção, empate e confiança limitada OK')
+
+# Redução de alertas sem apagar alternativas ou tratar confiança como certeza.
+noise=coluna_motor('Tesseract','xyz.example',.25)
+clean=[strong,replace(strong,variant='contraste'),noise,clocks]
+table=leitura.comparison_table(clean)
+assert '[CONFERIR]' not in table and 'xyz.example' in table and 'auditoria' in table
+assert 'domínio divergente' in leitura.comparison_table([strong,strong,replace(noise,engine='RapidOCR'),clocks])
+assert 'domínio divergente' in leitura.comparison_table([strong,noise,clocks])
+assert 'confiança limitada' in leitura.comparison_table([strong,coluna_motor('Tesseract','abc.example',.82),clocks])
+assert 'horário em uma única leitura' in leitura.comparison_table([strong,strong,coluna_motor('Tesseract','10:15:30',.89)])
+assert 'horário divergente' in leitura.comparison_table([*clean,coluna_motor('Tesseract','11:12:13',.1)])
+print('Triagem de alertas, conflitos e preservação de alternativas OK')
+
+# Coincidência visual não autoriza substituir o domínio.
+for left,right in [('torne.example','tome.example'),('fila.example','flla.example'),
+                   ('c0de.example','code.example')]:
+    assert leitura.visual_groups([(left,1),(right,2)])==[{left:[1],right:[2]}]
+assert not leitura.visual_groups([('fila.example',1),('flla.test',2)])
+weak_icon=ocr.Fragment('X',20,.01,.3,.04,.02)
+mixed=replace(vision,lines=tuple((weak_icon,*line) if i==1 else line for i,line in enumerate(vision.lines)))
+checks=leitura.compare_rows([mixed,rapid,clocks])
+assert [i for i,r in enumerate(checks) if 'domínio em linha de baixa confiança' in r[-1]]==[1]
+print('Confiança por ocorrência e grafias semelhantes OK')

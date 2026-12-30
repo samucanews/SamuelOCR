@@ -13,7 +13,7 @@ def warnings(s):
         if len(v.split('/')[-1])!=4:out.append('Ano incompleto ou abreviado em '+v)
         elif not 1900<=int(v[-4:])<=datetime.date.today().year+15:out.append('Ano fora da faixa esperada em '+v)
     return out
-def differences(a,b):
+def differences(a,b,engine='Vision'):
     if not a or not b:return []
     out=[]
     def fields(t):
@@ -23,7 +23,7 @@ def differences(a,b):
     for k,x in aa.items():
         y=bb[k]
         if x and y and set(x)!=set(y):
-            out.append(k+' divergente — Vision ['+', '.join(x[:10])+'] / Tesseract ['+', '.join(y[:10])+']. Confira no original.')
+            out.append(k+' divergente — '+engine+' ['+', '.join(x[:10])+'] / Tesseract ['+', '.join(y[:10])+']. Confira no original.')
     def lines(s):
         for line in norm(s).splitlines():
             key=' '.join(re.findall('[A-Z]{2,}',line))
@@ -33,7 +33,7 @@ def differences(a,b):
         if not nums:continue
         score,other=max(((difflib.SequenceMatcher(None,key,k).ratio(),v) for k,v in pool if v and abs(len(k)-len(key))<len(key)*.35),default=(0,[]))
         if score>.83 and nums!=other and len(nums)==len(other):
-            out.append('Conferir linha “'+key[:45]+'” — Vision '+', '.join(nums)+' / Tesseract '+', '.join(other))
+            out.append('Conferir linha “'+key[:45]+'” — '+engine+' '+', '.join(nums)+' / Tesseract '+', '.join(other))
         if len(out)>=8:break
     return out
 def rectify(im,boxes):

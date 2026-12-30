@@ -18,7 +18,7 @@ from quality import norm
 
 def clean(s):return ' '.join(re.findall(r'[A-Z0-9]+',norm(s)))
 def quote(s):return '«'+' '.join(s.split())[:150]+'»'
-def compare(a,b):
+def compare(a,b,engine='Vision'):
     def lines(s):
         return [(i,x,clean(x)) for i,x in enumerate(s.splitlines(),1) if len(clean(x))>=3]
     aa,bb=lines(a),lines(b)
@@ -43,7 +43,7 @@ def compare(a,b):
         score,j,y,l=best
         if score<.74 or score==1:continue
         if not re.search('[A-Z]',k) and len(k)<6:continue
-        out.append('Conferir grafia ou números — Vision L'+str(n)+' '+quote(x)+' / Tesseract L'+str(j)+' '+quote(y))
+        out.append('Conferir grafia ou números — '+engine+' L'+str(n)+' '+quote(x)+' / Tesseract L'+str(j)+' '+quote(y))
     return out
 
 PLANEJA = """## Orientações para a IA — seguro-fiança no Planeja
