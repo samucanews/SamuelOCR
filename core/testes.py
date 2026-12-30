@@ -301,7 +301,7 @@ with TemporaryDirectory() as tmp:
         calls.append(path)
         return 'Nome: Pessoa Teste\nCPF: 123.456.789-09'
     result,errors=inteligente.run(docs,fake)
-    assert not errors and calls==docs[1:3] and len(list(result.parent.glob('*.md')))==6
+    assert not errors and calls==docs[1:2] and 'Cópias idênticas' in result.read_text(encoding='utf8') and len(list(result.parent.glob('*.md')))==6
     body=result.read_text(encoding='utf8')
     assert 'Campos com possíveis divergências — 1' in body
     assert 'Arquivo 01, página 2' in body and 'Possíveis divergências' in body and 'Sem vínculo' in body
@@ -354,3 +354,410 @@ assert cruzamento.associations(company,'',{('CNPJ','11222333000181')},set())
 assert not pacote.useful('## Transcrição\n\n---\n\n'+review.FOOTER)
 assert 'Users' not in pacote.redact('Content from the zip file `/Users/test/file.zip`:')
 assert not inteligente.evidence('NOME DO TRANSMITENTE CNPJ/CPF','')[1]
+
+import modelo_cnh as mc
+historic = header+'EXAME DE SAÚDE VÁLIDO ATÉ\nCATEGORIA REGISTRO'
+classic = header+'IDENTIDADE CPF FILIAÇÃO\nNº REGISTRO VALIDADE 1ª HABILITAÇÃO\n' \
+          '00000000000 01/02/2030 10/01/1980\nLOCAL DATA EMISSÃO\nCIDADE, UF '
+international = 'DRIVER LICENSE / PERMISO DE CONDUCCIÓN\nI<BRA000000000<000<<<<<<<<<<<<'
+assert 'Histórico' in mc.report(historic)
+for year,model in [(2000,'1998/1999'),(2011,'2006 a 2016'),(2018,'2017 a maio'),(2024,'indeterminada')]:
+    assert model in mc.report(classic+'01/03/'+str(year))
+assert 'indeterminada' in mc.report(classic)
+assert 'indeterminada' in mc.report(classic+'31/02/2014')
+assert mc.CURRENT in mc.report(international)
+assert mc.CURRENT in mc.report('4d CPF 5 Nº REGISTRO 9 CAT HAB')
+assert not mc.report('CONTRATO CPF 00000000000 CNH 99999999999')
+assert not mc.report('PASSAPORTE\nI<BRA000000000<000<<<<<<<<<<<<')
+assert not mc.report('DRIVER LICENSE / PERMISO DE CONDUCCIÓN')
+assert 'conflitantes' in mc.report(international+'\n'+classic+'01/01/2011')
+assert 'modelos diferentes' in mc.report(international+forms.fold(classic+'01/01/2011','Alternativa'))
+assert 'somente em leitura alternativa' in mc.report(forms.fold(international,'Alternativa'))
+mixed = '## Página 1\n'+classic+'01/01/2015\n## Página 2\n'+international
+md = review.render('teste',mixed,[])
+assert md.count('Modelo provável')==2 and mixed in md
+assert 'ilegível' in cnhcheck.report(international)
+print('Classificação de CNH — cinco famílias, incerteza, conflitos e páginas OK')
+
+import cnh_admin as admin
+control = '98765432109'
+sample = international+'\n1234567890 BRASILEIRO\n1234567890\nCIDADE, MG '+control+'\nMG123456789'
+clean,notes = admin.prepare(sample)
+assert control not in clean and '1234567890' not in clean and 'MG123456789' not in clean
+assert all(label in notes for label in (admin.MIRROR,admin.RENACH,admin.SEC))
+assert sample in review.render('teste',sample,[])
+assert 'ilegível' in cnhcheck.report(clean)
+for label in ('CPF','Registro'):
+    personal = label+': '+control
+    clean,_ = admin.prepare(sample+'\n'+personal)
+    assert personal in clean and clean.count(control)==1
+    assert admin.prepare(sample+'\n## Página 2\n'+personal)[0].endswith(personal)
+for body in (historic,classic,'Recibo'):
+    test = body+'\nCIDADE, MG '+control+'\nMG123456789'
+    assert admin.prepare(test)==(test,'')
+test = sample+forms.fold('Local data emissão\n98765432108\nRegistro 98765432108','Outra leitura')
+assert admin.prepare(test)[0].count('98765432108')==1
+assert admin.prepare(international+'\nCódigo de segurança: '+control)[0].count(control)==0
+print('Separação de identificadores de CNH e preservação dos campos pessoais OK')
+
+mrz_line = 'I<BRA987654321<090'+'<'*12
+front = '4d CPF 5 Nº REGISTRO 9 CAT HAB\n'
+assert 'Registro provável **98765432109**' in cnhcheck.report(front+mrz_line)
+assert 'coincide' in cnhcheck.report(front+'Registro 98765432109\n'+mrz_line)
+assert 'Divergência' in cnhcheck.report(front+'Registro 98765432108\n'+mrz_line)
+assert 'somente na leitura alternativa' in cnhcheck.report(front+forms.fold(mrz_line,'OCR'))
+assert not cnhcheck.report(mrz_line)
+for bad in (mrz_line[:-1],mrz_line.replace('090','091'),mrz_line.replace('9','O'),international):
+    assert 'Registro provável' not in cnhcheck.report(front+bad)
+assert 'Registro provável' not in cnhcheck.report(classic+'01/01/2015\n'+mrz_line)
+assert 'Registro provável' not in cnhcheck.report(front+mrz_line+forms.fold(classic+'01/01/2012','OCR'))
+assert cnhcheck.report(front+mrz_line+'\n## Página 2\n'+front).count('Registro provável')==1
+print('CNH internacional — MRZ, dígitos, conflitos, alternativas e isolamento por página OK')
+
+from unittest.mock import patch
+import cnh_cor
+from PIL import ImageDraw
+canvas=Image.new('RGB',(640,420),'white')
+draw=ImageDraw.Draw(canvas)
+for x in range(150,315,15):
+    draw.rectangle((x,140,x+9,159),fill=(200,50,50))
+with patch.object(cnh_cor,'digits',return_value='98765432109') as reader:
+    assert not cnh_cor.recover(canvas,'Fatura')
+    assert not cnh_cor.recover(canvas,front+'Registro 98765432109')
+    assert not cnh_cor.recover(canvas,classic+'01/01/2000')
+    assert not reader.called
+    assert cnh_cor.recover(canvas,front)==['98765432109']
+    assert cnh_cor.recover(canvas.convert('L'),front)==[]
+    reader.return_value='98765432108'
+    assert not cnh_cor.recover(canvas,front)
+red_row=forms.fold('Faixa vermelha · 98765432109','OCR direcionado da CNH · conferir no original')
+assert 'Coincide' in cnhcheck.report(front+mrz_line+red_row)
+assert 'Divergência' in cnhcheck.report(front+'Registro 98765432108'+red_row)
+assert not cpfcheck.scan(front+red_row)
+assert '98765432109' in cpfcheck.scan(front+red_row+'\nCPF 98765432109')
+print('CNH — cor, controle de execução, divergência e isolamento de CPF OK')
+
+child = header+'NOME\nANA SILVA\nFILIACAO\nJOSE DA SILVA\nVÁLIDA EM TODO O TERRITÓRIO NACIONAL 1234567890 MARIA CRUZ\n— PERMISSÃO'
+entry = inteligente.family_entry(child,'- **Nome** Ana Silva')
+assert entry==('ANA SILVA',['JOSE DA SILVA','MARIA CRUZ'])
+entries={(1,'1'):entry,(2,'1'):('MARIA CRUZ',[]),(3,'1'):('LUIZ DA SILVA',[])}
+linked=set()
+assert 'MARIA CRUZ' in inteligente.family_links(entries,linked)[0] and linked=={1,2}
+entries[4,'1']=('MARIA CRUZ',[])
+assert not inteligente.family_links(entries,set())
+assert not inteligente.family_entry(child+'\nFILIAÇÃO','- **Nome** Ana Silva')
+print('Filiação entre CNHs, homônimos e sobrenomes isolados OK')
+
+# Etapa 1. Rótulos próximos, cópia de análise e códigos de rodapé.
+blur = classic.replace('REGISTRO','REGISTPO').replace('00000000000','98765432109')+'01/03/2014'
+blur += '\nDiretor DETRAN MG 12345678909\nMG123456789'
+checked=review.render('teste',blur,[])
+assert '2006 a 2016' in checked and 'Registro **98765432109**' in checked and blur in checked
+assert '12345678909' not in checked.split('## Transcrição')[0]
+assert mc.labels('REGISTPO DE IMÓVEIS')=='REGISTPO DE IMÓVEIS'
+digital=modern.replace('REGISTRO','REGISTR0').replace(' 987',' | | 987')
+digital+='\nASSINADO DIGITALMENTE\nDEPARTAMENTO ESTADUAL DE TRÂNSITO\nLOCAL 98765432108\nMG123456789'
+checked=review.render('teste',digital,[]).split('## Transcrição')[0]
+assert 'Registro **98765432109**' in checked and '98765432108' not in checked
+scrambled=('TERRITÓRIO NACIONAL PLASTIFICAR\n98765432109\nVALIDADE FILIAÇÃO 123.456.789-09\n'
+           'MG123456789 98765432108 01/03/2014 02/03/2000')
+def front_check(raw):
+    return review.render('teste',raw,[]).split('## Transcrição')[0]
+assert 'Possível registro **98765432109**' in front_check(scrambled)
+for bad in (scrambled.replace('98765432109',both),scrambled+'\n99999999999',
+            scrambled.replace('98765432109','CPF 98765432109'),
+            scrambled.replace('TERRITÓRIO','DOCUMENTO'),scrambled.replace('789-09','789-08')):
+    assert 'Possível registro' not in front_check(bad)
+assert 'Possível registro' not in front_check(scrambled.replace('VALIDADE','## Página 2\nVALIDADE'))
+print('Etapa 1 — títulos corrompidos, campos numerados e recuperação contextual OK')
+
+import resumo_cnh as rc
+assert rc.family(['FILIAÇÃO','ANA COSTA','LUIZ DA','SILVA','PERMISSÃO'])==['ANA COSTA','LUIZ DA SILVA']
+assert rc.family(['FILIAÇÃO','ANA COSTA','LUIZ COST','VÁLIDA EM TODO O TERRITÓRIO NACIONAL 1234567890 A','ACC'])==['ANA COSTA','LUIZ COSTA']
+assert not rc.family(['FILIAÇÃO','ANA COSTA','LUIZ COST','X','ACC'])
+assert not rc.family(['FILIAÇÃO','ANA COSTA','ANA SILVA','JOSÉ SILVA','ACC'])
+assert rc.summarize('Contrato de locação\nNOME\nANA LIMA')=='Contrato de locação\nNOME\nANA LIMA'
+test_classic=header+'''ANA SOUZA  - NOME•
+DOC.IDENTIDADE / ORG.EMISSOR UF MG
+SSP
+MG123456 DATA NASCIMENTO
+CPF 22/10/1971
+123.456.789-09
+FILIAÇÃO
+ANA LIMA
+JOÃO LIMA
+САТ.НАВ.
+AD
+N° REGISTRO VALIDADE 1° HABILITAÇÃO
+98765432109 29/11/2018 30/09/1998
+OBSERVAÇÕES
+A EAR
+ASSINATURA DO PORTADOR
+LOCAL DATA EMISSÃO
+CIDADE, MG 03/12/2013'''
+summary=rc.summarize(test_classic).split('---')[0]
+for value in ['**Nascimento** 22/10/1971','**Emissão** 03/12/2013','**Validade** 29/11/2018','**Primeira habilitação** 30/09/1998','**Categoria** AD','**Observações** A · EAR','SSP/MG','ANA LIMA / JOÃO LIMA']:
+    assert value in summary,(value,summary)
+test_current=header+'''3 DATA, LOCAL E UF DE NASCIMENTO
+01/01/1990, CIDADE, MG
+4a DATA EMISSÃO 4b VALIDADE ACC
+01/01/2024 01/01/2030 D
+4c DOC IDENTIDADE / ÓRG EMISSOR / UF
+MG123456 SSP MC
+4d CPF 5 Nº REGISTRO 9 CAT HAB
+123.456.789-09 98765432109 B'''
+summary=rc.summarize(test_current).split('---')[0]
+for value in ['**Nascimento** 01/01/1990\n','**Naturalidade** CIDADE','**UF de nascimento** MG','**Categoria** B','UF a conferir','**Emissão** 01/01/2024']:
+    assert value in summary,(value,summary)
+print('Etapa 2 — filiação, datas, naturalidade, identidade, categoria e códigos OK')
+
+import leitura
+from types import SimpleNamespace
+assert leitura.score('CPF 123.456.789-09\nNASCIMENTO 01/02/1990',65)>leitura.score('TERRITÓRIO NACIONAL',99)
+assert leitura.score('')<leitura.score('A')
+assert leitura.dates('31/02/2010 01/01/2001')=={'01/01/2001'}
+gray=Image.new('RGB',(320,240),'gray')
+assert leitura.monochrome(gray) and not leitura.monochrome(Image.new('RGB',(30,30),'red'))
+assert leitura.enhance(gray).size==(960,720) and gray.size==(320,240)
+pg=SimpleNamespace(get_size=lambda:(100,200),get_rotation=lambda:270)
+obj=SimpleNamespace(get_bounds=lambda:(0,0,200,100),get_matrix=lambda:SimpleNamespace(a=200,b=0,c=0,d=100))
+assert leitura.full_scan(pg,obj) and leitura.transformed(pg,obj)
+pg.get_rotation=lambda:0
+obj.get_bounds=lambda:(0,0,50,50)
+assert not leitura.full_scan(pg,obj) and not leitura.transformed(pg,obj)
+combined=leitura.combine('Principal','Original'+forms.fold('Outra','Alternativa'),'Incorporada')
+assert forms.plain(combined).strip()=='Principal' and 'Outra' in combined and combined.count('<details>')==2
+print('Etapa 3 — seleção, rotação de PDF, contraste e preservação das alternativas OK')
+
+import separacao
+sheet=Image.new('RGB',(1450,1000),'white')
+pen=ImageDraw.Draw(sheet)
+for x in (40,810):
+    pen.rectangle((x,60,x+580,920),fill='#ededed',outline='black',width=12)
+    pen.rectangle((x,60,x+580,175),fill='#424242')
+assert [side for side,_ in separacao.boxes(sheet)]==['esquerda','direita']
+assert [side for side,_ in separacao.boxes(sheet.rotate(90,expand=True))]==['superior','inferior']
+assert not separacao.boxes(sheet.crop((0,0,725,1000)))
+columns=Image.new('L',(1300,1000),255)
+pen=ImageDraw.Draw(columns)
+for y in range(50,950,38):
+    for x in (50,720):
+        pen.rectangle((x,y,x+520,y+7),fill=0)
+assert not separacao.boxes(columns)
+assert not separacao.boxes(Image.new('L',(500,500),255))
+assert separacao.clean_copy(columns).size==columns.size
+separated='## Página 1\n\n> Origem — Página original 1 · documento 1 · esquerda\nCPF 123.456.789-09\n\n## Página 2\n\n> Origem — Página original 1 · documento 2 · direita\nCPF 529.982.247-25'
+combined=review.render('teste',separated,[])+ '\n## Leituras integrais para conferência\nCPF 111.444.777-35'
+sections=list(inteligente.pages(combined))
+assert len(sections)==2
+for (page,body,summary),side,cpf in zip(sections,('esquerda','direita'),('12345678909','52998224725')):
+    assert side in page and inteligente.evidence(body,summary)[0]=={('CPF',cpf)}
+print('Etapa 4 — recortes, documento único, colunas e isolamento dos titulares OK')
+
+import habilitacao as hab
+assert set(hab.CODES)==set('ABCDEFGHIJKLMNOPQRSTUVX')|{'EAR'}
+assert set(hab.CATEGORIES)=={'A','B','C','D','E','AB','AC','AD','AE','ACC'}
+for code in hab.CODES:
+    assert hab.interpret('OBSERVAÇÕES\n'+code,{})['Observações']==code
+for category in hab.CATEGORIES:
+    assert hab.interpret('CAT.HAB.\n'+category,{})['Categoria']==category
+key_a='Lentes corretivas obrigatórias (A)'
+key_ear='Atividade remunerada (EAR)'
+assert hab.interpret('CAT.HAB. A\nOBSERVAÇÕES\nEAR',{})[key_a]==hab.ABSENT
+assert hab.interpret('4a EMISSÃO 4b VALIDADE ACC\n01/01/2022 01/01/2032 D\nACC D\nB1 A1 D1',{})['Categoria']==hab.CHECK
+assert hab.interpret('12 OBSERVAÇÕES\nA ; EAR ;',{})[key_ear]=='Sim'
+assert hab.interpret('OBSERVAÇÕES\nEXERCE ATIV REMUNERADA',{})[key_ear]=='Sim'
+assert hab.interpret('OBSERVAÇÕES\nASSINATURA DO PORTADOR\nA',{})[key_a]==hab.CHECK
+assert hab.interpret('OBSERVAÇÕES\nA'+forms.fold('OBSERVAÇÕES\nB','Outra'),{})[key_a]==hab.CHECK
+assert hab.interpret('OBSERVAÇÕES\nZ',{})['Código Z']==hab.CHECK
+assert hab.interpret('ACC ACC',{})['Categoria']=='ACC'
+assert hab.interpret('ACC CAT.HAB.',{})['Categoria']==hab.CHECK
+assert 'Atividade remunerada (EAR)** Sim' in rc.summarize(test_classic)
+assert 'Lentes corretivas obrigatórias (A)** Sim' in rc.summarize(test_classic)
+assert 'Lentes corretivas' not in rc.summarize('Ficha comum\nOBSERVAÇÕES\nA EAR')
+with TemporaryDirectory() as tmp:
+    docs=[]
+    for i,(year,cat,codes) in enumerate([(2021,'AB','A EAR'),(2016,'B','X'),(2016,'B','X')]):
+        body=test_classic.replace('03/12/2013','03/12/'+str(year)).replace('\nAD\n','\n'+cat+'\n').replace('A EAR',codes)
+        summary=rc.summarize(body).split('---')[0]
+        path=Path(tmp)/f'{i}.md'
+        path.write_text(review.render('exemplo','## Página 1\n'+body,[],'### Página 1\n'+summary),encoding='utf8')
+        docs.append(path)
+    path,errors=inteligente.run(docs)
+    output=path.read_text(encoding='utf8').split('## Conteúdo do arquivo')[0]
+    assert not errors and 'Cópias idênticas' in output and output.count('Nova emissão')==1
+    assert output.index('03/12/2016')<output.index('03/12/2021')
+    assert 'B → AB' in output and 'Atividade remunerada (EAR) — Sim' in output
+print('Etapa 5 — códigos, categorias, duplicatas e histórico OK')
+assert hab.interpret('CAT.HAB. A'+forms.fold('CAT.HAB. B','Alternativa'),{})['Categoria']==hab.CHECK
+with TemporaryDirectory() as tmp:
+    siblings=[]
+    for i,(name,cpf) in enumerate([('ANA SILVA','123.456.789-09'),('LUIZ SILVA','529.982.247-25')]):
+        page=child.replace('ANA SILVA',name)+'\nCPF '+cpf
+        path=Path(tmp)/f'{i}.md'
+        path.write_text(review.render('teste','## Página 1\n'+page,[],'### Página 1\n- **Nome** '+name),encoding='utf8')
+        siblings.append(path)
+    report,errors=inteligente.run(siblings)
+    assert not errors and 'Filiação coincidente' in report.read_text(encoding='utf8')
+print('Filiação compartilhada e divergência entre categorias OK')
+
+import validade
+from datetime import date,timedelta
+ref=date(2026,12,30)
+def reminder(delta):
+    return validade.notice(header+'VALIDADE\n'+(ref+timedelta(days=delta)).strftime('%d/%m/%Y'),today=ref)
+assert not reminder(31)
+assert 'faltam 30 dias' in reminder(30) and 'amanhã' in reminder(1) and 'hoje' in reminder(0)
+assert 'art. 162' in reminder(-30) and 'Já passaram' in reminder(-31)
+assert 'identificação' in reminder(-1)
+assert not validade.notice('FATURA\nRG\nVencimento 01/01/2020',today=ref)
+assert not validade.notice(header+'NASCIMENTO 01/01/1980\nDATA EMISSÃO 01/01/2010',today=ref)
+assert 'inconclusiva' in validade.notice(header+'VALIDADE 31/02/2020',today=ref)
+assert 'inconclusiva' in validade.notice(header+'VALIDADE 01/01/2020'+forms.fold('VALIDADE 02/01/2020','Outra'),today=ref)
+other=validade.notice('CARTEIRA PROFISSIONAL\nVálida até 01/01/2020',today=ref)
+assert 'terminou' in other and 'dirigir' not in other
+assert '29/11/2018' in validade.notice(test_classic,today=ref)
+assert not validade.notice(test_current,today=ref)
+print('Validade — prazos, datas conflitantes, boletos e outras carteiras OK')
+with TemporaryDirectory() as tmp:
+    test_file=Path(tmp)/'documento.md'
+    test_file.write_text(review.render('teste',test_classic,[]),encoding='utf8')
+    assert 'validade impressa terminou' in test_file.read_text(encoding='utf8')
+    out,fail=inteligente.run([test_file])
+    assert not fail and 'Validade das vias apresentadas' in out.read_text(encoding='utf8')
+
+# Etapa 1 — a mesma leitura repetida não multiplica as pendências.
+with TemporaryDirectory() as tmp:
+    inputs=[]
+    for i,alt in enumerate(('23/11/2018','29/97/2018','23/11/2018')):
+        f=Path(tmp)/f'via{i}.md'
+        other=forms.fold('VALIDADE '+alt,'Outra leitura')
+        raw=test_classic+other+other
+        f.write_text(review.render('teste',raw,[]),encoding='utf8')
+        inputs.append(f)
+    report,fail=inteligente.run(inputs)
+    top=report.read_text(encoding='utf8').split('## Arquivos')[0]
+    assert not fail and 'Campos com possíveis divergências — 1' in top,top
+    assert 'Leituras descartadas — 1' in top and '29/97/2018' in top,top
+    assert top.count('23/11/2018')==1 and '29/11/2018' in top,top
+    assert 'Arquivo 03' not in top
+print('Markdown Inteligente — contadores e cópias OK')
+
+# Etapa 2 — cálculo, repetição, ausência e leitura têm significados distintos.
+assert inteligente.reading_status('Observações',inteligente.habilitacao.CHECK,'OBSERVAÇÕES')=='[NÃO LIDO]'
+assert inteligente.reading_status('Observações',inteligente.habilitacao.CHECK,'NOME')=='[NÃO LOCALIZADO]'
+assert inteligente.reading_status('Categoria',inteligente.habilitacao.CHECK,'CAT.HAB.')=='[NÃO LIDO]'
+assert '[DIVERGENTE] [CONFERIR]' in top and '[DESCARTADO]' in top and '[PROVÁVEL]' in top
+with TemporaryDirectory() as tmp:
+    docs=[]
+    for i,content in enumerate(('CPF: 123.456.789-09','CPF: 123.456.789-09','Outro texto\nCPF: 123.456.789-09')):
+        f=Path(tmp)/f'doc{i}.md'
+        f.write_text(content,encoding='utf8')
+        docs.append(f)
+    for count in (2,3):
+        result,fail=inteligente.run(docs[:count])
+        head=result.read_text(encoding='utf8').split('## Conteúdo do arquivo')[0]
+        assert not fail and '[VALIDADO]' in head and '[VENCIDO]' not in head
+        assert ('[VALIDADO] [COINCIDENTE] CPF' in head)==(count==3)
+        assert '## Como interpretar os marcadores' in head
+print('Markdown Inteligente — marcadores por campo e legenda OK')
+
+# Etapa 3 — a fonte acompanha o valor e o nome nunca é chave de identidade.
+with TemporaryDirectory() as tmp:
+    def perfis(*texts):
+        inputs=[]
+        for i,text in enumerate(texts):
+            f=Path(tmp)/f'perfil{i}.md'
+            f.write_text(text,encoding='utf8')
+            inputs.append(f)
+        out,errors=inteligente.run(inputs)
+        assert not errors
+        return out.read_text(encoding='utf8').split('## Conteúdo do arquivo')[0]
+    ana='Nome: Ana Silva\nCPF: 123.456.789-09'
+    outra='Nome: Ana Silva\nCPF: 529.982.247-25'
+    empresa='Razão social: Exemplo LTDA\nCNPJ: 11.222.333/0001-81'
+    result=perfis(ana,outra,empresa)
+    assert result.count('### Ana Silva · CPF')==2 and 'Sem vínculo' not in result
+    assert '## Dados por empresa' in result and '### Exemplo LTDA' in result
+    result=perfis(ana,ana+'\nTelefone: 3133334444','Texto sem identificador')
+    assert result.count('### Ana Silva')==1 and 'Arquivo 01, Arquivo 02' in result
+    assert 'Arquivo 03' in result.split('## Sem vínculo')[1]
+    result=perfis(ana,ana.replace('Ana','Beatriz'))
+    assert '### Nome divergente' in result and '[DIVERGENTE]' in result
+    result=perfis(ana+'\n'+outra.replace('Ana','Beatriz')+'\n'+empresa)
+    assert '### Ana Silva\n\n- CPF 123.456.789-09' in result
+    assert '### Beatriz Silva\n\n- CPF 529.982.247-25' in result
+    assert '### Exemplo LTDA' in result
+    result=perfis('Nome: Ana Silva','Nome: Ana Silva\nDocumento sem CPF')
+    assert '## Dados por pessoa' not in result and '## Sem vínculo' in result
+print('Markdown Inteligente — perfis, empresas, homônimos e páginas mistas OK')
+
+# Etapa 4 — compactar só a apresentação de lotes, mantendo a trilha de auditoria.
+with TemporaryDirectory() as tmp:
+    base=Path(tmp)
+    alt=forms.fold('RUIDO_TESTE','Leitura alternativa (Tesseract)')
+    extra=forms.fold('COMPLEMENTO_TESTE','Segunda leitura do formulário')
+    raw='## Página 1\nTexto original'+alt+extra+'\n## Página 2\nOutra página'
+    complete=review.render('original.pdf',raw,['Data divergente — conferir.',
+        'Conferir grafia ou números — Vision «ANA» / Tesseract «ANNA»'])
+    original=base/'original.md'
+    original.write_text(complete,encoding='utf8')
+    copy=base/'copia.md'
+    copy.write_bytes(original.read_bytes())
+    result,errors=inteligente.run([original,copy])
+    data=result.read_text(encoding='utf8')
+    assert not errors and 'RUIDO_TESTE' not in data and 'COMPLEMENTO_TESTE' in data
+    assert 'Outra página' in data and 'Data divergente' in data and 'ANNA' in data
+    assert data.count('## Conteúdo do arquivo')==1 and 'Cópias idênticas' in data
+    assert all(f.read_bytes()==original.read_bytes() for f in result.parent.glob('0[12]*.md'))
+    result,errors=inteligente.run([original])
+    assert complete in result.read_text(encoding='utf8')
+    assert inteligente.compact_source(alt)==alt
+    assert 'RUIDO_TESTE' in inteligente.compact_source(review.render('teste',alt,[]))
+    archive='# teste.zip\n\nItens com texto — 1 de 2\n\n## Pendências do ZIP\n\n- Falhou\n\n## Item ZIP A\n\n'+complete+'\n---\n\n'+review.FOOTER+'\n'
+    compact=inteligente.compact_source(archive)
+    assert 'Falhou' in compact and 'Texto original' in compact and 'RUIDO_TESTE' not in compact
+print('Markdown Inteligente — compactação, arquivos individuais, ZIP e cópias OK')
+
+# Etapa 5 — distinguir a via vencida da data exata e de uma hipótese de recorte.
+def conflito_data(principal,outra):
+    return header+'VALIDADE '+principal+forms.fold('VALIDADE '+outra,'Outra')
+past=conflito_data('01/01/2020','02/01/2020')
+assert 'via vencida em todas' in validade.notice(past,today=ref)
+for last in ('30/12/2026','01/01/2030'):
+    assert 'vencida' not in validade.notice(conflito_data('01/01/2020',last),today=ref)
+invalid=conflito_data('01/97/2020','01/07/2020')
+assert '[PROVÁVEL] 01/07/2020' in validade.notice(invalid,today=ref)
+def recorte_obs(c):
+    return forms.fold('Código candidato · '+c,'Recorte das observações da CNH')
+for c in ('A','X'):
+    values=hab.interpret('OBSERVAÇÕES\nASSINATURA'+recorte_obs(c),{})
+    assert '[PROVÁVEL] '+c in values['Observações']
+    assert values['Atividade remunerada (EAR)']==hab.CHECK
+assert hab.interpret('OBSERVAÇÕES\nASSINATURA'+recorte_obs('A')+recorte_obs('X'),{})['Observações']==hab.CHECK
+with TemporaryDirectory() as tmp:
+    doc=Path(tmp)/'teste.md'
+    doc.write_text(review.render('teste',past,[]),encoding='utf8')
+    out,fail=inteligente.run([doc])
+    assert not fail and '[VENCIDO] [CONFERIR]' in out.read_text(encoding='utf8')
+print('Markdown Inteligente — observações e datas divergentes OK')
+
+# Fechamento — proximidade só ordena alternativas já presentes.
+choices=[date(2019,4,9),date(2019,4,3)]
+hint=validade.disputed(choices,'10/04/2014','')
+assert '[PROVÁVEL] 09/04/2019' in hint and '03/04/2019' in hint
+for issued,body in [('10/04/2014','2ª VIA'),('10/04/2014','PPD'),('',''),('01/03/2014','')]:
+    assert '[PROVÁVEL]' not in validade.disputed(choices,issued,body)
+assert '[PROVÁVEL]' not in validade.disputed(choices,'06/04/2014','')
+assert '[PROVÁVEL]' in validade.disputed([date(2033,6,2),date(2033,6,10)],'03/06/2023','')
+for code in ('A','X'):
+    parsed=hab.interpret('OBSERVAÇÕES\nASSINATURA'+recorte_obs(code),{})
+    shown=dict(hab.observation_fields(parsed))
+    assert shown['Observações']==code and shown['Interpretação']==hab.CODES[code]
+    assert '[PROVÁVEL]' in shown['Confirmação das observações']
+    assert shown[key_ear]=='Não confirmada' and key_a not in shown
+example=review.render('teste','## Página 1\n'+test_classic,[])
+assert '## Transcrição bruta (auditoria)' in example
+assert list(inteligente.pages(example))==list(inteligente.pages(example.replace('Transcrição bruta (auditoria)','Transcrição')))
+assert '### Transcrição bruta (auditoria)' in inteligente.compact_source(example)
+print('Coerência temporal, observações e auditoria OK')

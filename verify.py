@@ -23,4 +23,5 @@ for platform in ('windows','macos'):
         for module in (BASE/'core').glob('*.py'):
             assert z.read(file.stem+'/Recursos/'+module.name)==module.read_bytes()
 subprocess.run([sys.executable,BASE/'core'/'testes.py'],check=True)
+subprocess.run([sys.executable,BASE/'tests'/'lotes_mistos.py'],check=True)
 print('Arquivos originais preservados e módulos verificados nos dois ZIPs.')

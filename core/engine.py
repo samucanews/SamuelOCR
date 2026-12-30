@@ -1,3 +1,8 @@
+import pacote
+import separacao
+import leitura
+from resumo_cnh import summarize
+import cnh_cor
 import review
 import forms
 import quality
@@ -20,13 +25,15 @@ def deskew(im):
         rows=mask.rotate(a).resize((1,mask.height),Image.Resampling.BOX).tobytes()
         return sum((a-b)**2 for a,b in zip(rows,rows[1:]))
     angle=max(range(-6,7),key=lambda i:score(i/2))/2
+    if abs(angle)==3 and score(angle)>1.2*score(0):
+        angle=max(range(-16,17),key=lambda i:score(i/2))/2
     return im.rotate(angle,Image.Resampling.BICUBIC,expand=True,fillcolor="white") if angle and score(angle)>1.3*score(0) else im
-def recognize(im,photo=False):
+def recognize(im,photo=False,segment=False):
     global unit
     unit+=1
     label=scope+' · imagem '+str(unit)+' — '
     start=len(notes)
-    try: value=read_image(im,photo)
+    try: value=read_image(im,photo,segment)
     except (OSError,subprocess.SubprocessError,ValueError,RuntimeError,IndexError):
         value=''
     if not value.strip():notes.append('Nenhum texto reconhecido. Conferir a imagem original.')
@@ -34,9 +41,10 @@ def recognize(im,photo=False):
     del notes[start:]
     return value
 
-def read_image(im,photo=False):
+def read_image(im,photo=False,segment=False):
     im=im.convert('RGB')
     im.thumbnail((4500,4500))
+    source=im
     if max(im.size)<1000: im=im.resize((im.width*2,im.height*2),Image.Resampling.LANCZOS)
     with tempfile.TemporaryDirectory() as folder:
         path=Path(folder)/'page.png'
@@ -84,16 +92,41 @@ def read_image(im,photo=False):
             except (OSError,subprocess.SubprocessError):
                 notes.append('Falha em uma tentativa do Tesseract.');return '',0
         t,conf=attempt('3')
+        options=[(t,conf)]
         if conf<70 or len(t)<25:
-            alt,c=attempt('6')
-            if len(alt)>len(t)*.65 and c>conf: t,conf=alt,c
+            options.append(attempt('6'))
         if photo:
             ImageOps.autocontrast(original.convert("L")).save(path)
-            raw,rc=attempt("3")
-            if (rc>conf and len(raw)>=.75*len(t)) or (len(raw)>1.5*len(t) and rc>45):t,conf=raw,rc
-        use=bool(apple) and len(apple)>=len(t)*.65 and statistics.mean(r['confidence'] for r in rows)>=.55
-        if apple and not t:use=True
+            options.append(attempt('3'))
+        apple_conf=statistics.mean(r['confidence'] for r in rows)*100 if rows else 0
+        apple_score=leitura.score(apple,apple_conf)
+        if max(apple_score,max(leitura.score(*v) for v in options))<86 and (
+                photo or max(source.size)<1100 or leitura.monochrome(source)):
+            try:
+                leitura.enhance(source).save(path)
+                enhanced=attempt('6')
+                options.append(enhanced)
+                if enhanced[0] and enhanced[0] not in [v[0] for v in options[:-1]]:
+                    versions[enhanced[0]]='Tesseract · contraste e nitidez'
+            except (OSError,ValueError):
+                notes.append('Tratamento complementar indisponível.')
+        if segment and leitura.monochrome(source):
+            separacao.clean_copy(source).save(path)
+            cleaned=attempt('6')
+            if cleaned[0] and cleaned[0] not in [v[0] for v in options]:
+                versions[cleaned[0]]='Tesseract · contraste local do recorte'
+            options.append(cleaned)
+        t,conf=max(options,key=lambda v:leitura.score(*v))
+        use=bool(apple) and apple_score>=leitura.score(t,conf)
+        if not use and t and versions.get(t)=='Tesseract · contraste e nitidez':
+            notes.append('Leitura com tratamento complementar de contraste e nitidez.')
         main,other=(apple,t) if use else (t,apple)
+        alternatives=set(versions)
+        if apple:
+            alternatives.add(apple)
+        missing=set().union(*(leitura.dates(v) for v in alternatives))-leitura.dates(main)
+        if missing:
+            notes.append('Datas somente em leituras alternativas — '+', '.join(sorted(missing)[:8])+'. Confira no original.')
         if apple and t:
             notes.extend(review.compare(apple,t))
             notes.extend(quality.differences(apple,t))
@@ -111,6 +144,25 @@ def read_image(im,photo=False):
         if photo and forms.birth(main):
             try:main+=forms.fold(forms.extra(original),'Segunda leitura do formulário')
             except (subprocess.SubprocessError,OSError):notes.append('Falha na leitura complementar.')
+        try:
+            candidates=cnh_cor.recover(im,main)
+            if candidates:
+                main+=forms.fold('\n'.join('Faixa vermelha · '+n for n in candidates),
+                                 'OCR direcionado da CNH · conferir no original')
+        except (OSError,ValueError,subprocess.SubprocessError):
+            notes.append('OCR direcionado indisponível. Confira o registro no original.')
+        try:
+            code=cnh_cor.observation(source,main)
+            if code:
+                main+=forms.fold('Código candidato · '+code,'Recorte das observações da CNH')
+        except (OSError,ValueError,subprocess.SubprocessError):
+            notes.append('Recorte indisponível. Confira as observações no original.')
+        try:
+            candidate=cnh_cor.expiry_candidate(source,main)
+            if candidate:
+                main+=forms.fold('VALIDADE '+candidate,'Recorte da validade da CNH')
+        except (OSError,ValueError,subprocess.SubprocessError):
+            notes.append('Confira a validade no original.')
         if quality.cnh(main):
             notes.extend(quality.warnings(main.split('<details>')[0]))
         if photo and len(main.strip())<12: notes.append('Pouco texto reconhecido. Confira o enquadramento.')
@@ -121,6 +173,28 @@ def finish(text):
     audit.extend(scope+' — '+x for x in notes)
     notes.clear()
     return out
+locations=[]
+originals=[]
+
+
+def split_page(im,number,parts):
+    global scope
+    boxes=separacao.boxes(im)
+    if not boxes:
+        return False
+    for index,(side,box) in enumerate(boxes,1):
+        scope=f'Página original {number} · documento {index} · {side}'
+        value=finish(recognize(im.crop(box),segment=True))
+        if not value:
+            audit.append(scope+' — Sem leitura. Confira a imagem inteira antes de usar.')
+        parts.append(value or '> Recorte sem leitura. Confira o original.')
+        locations.append(scope)
+    scope=f'Página original {number} · visão geral'
+    originals.append((number,finish(recognize(im))))
+    audit.append(f'Página original {number} — dois possíveis documentos. Confira a separação e a titularidade.')
+    return True
+
+
 if src.suffix.lower()=='.pdf':
     doc=pdf.PdfDocument(src)
     layout=None
@@ -133,10 +207,26 @@ if src.suffix.lower()=='.pdf':
     for number,page in enumerate(doc,1):
         scope='Página '+str(number);unit=0
         text=page.get_textpage().get_text_bounded().strip()
-        if not text or forms.noisy(text):
+        # Em PDFs com texto útil, só testar páginas dominadas por uma imagem.
+        scan=not text or forms.noisy(text)
+        if scan or any(leitura.full_scan(page,obj) for obj in page.get_objects(filter=[pdf.raw.FPDF_PAGEOBJ_IMAGE])):
+            try:
+                view=page.render(scale=min(300/72,4500/max(page.get_size()))).to_pil().convert('RGB')
+            except Exception:
+                view=None
+            if view is not None and split_page(view,number,pages):
+                if text:
+                    originals.append((number,text))
+                used=True
+                page.close()
+                continue
+        locations.append(scope)
+        if not scan:
+            view=None
+        if scan:
             used=True
             native_before=text
-            try:text=recognize(page.render(scale=min(300/72,4800/max(page.get_size()))).to_pil())
+            try:text=recognize(view) if view is not None else ''
             except Exception:
                 text=''
                 audit.append(scope+' — não foi possível ler a página. Confira o original.')
@@ -149,6 +239,7 @@ if src.suffix.lower()=='.pdf':
                     sheet.close()
                 except Exception:
                     notes.append('Confira a ordem dos campos no original.')
+            compared=False
             for obj in page.get_objects(filter=[pdf.raw.FPDF_PAGEOBJ_IMAGE]):
                 w,h=obj.get_px_size()
                 if max(w,h)<70 or min(w,h)<12:
@@ -164,6 +255,20 @@ if src.suffix.lower()=='.pdf':
                 extra=recognize(im)
                 if not extra and not any("falha" in msg.lower() for msg in audit[start:]):
                     audit[start:]=[scope+' — Imagem incorporada sem leitura. O texto da página foi extraído. Confira se há dados na imagem.']
+                if not compared and leitura.full_scan(page,obj) and (
+                        leitura.transformed(page,obj) or leitura.score(forms.plain(extra))<45):
+                    compared=True
+                    try:
+                        scale=min(300/72,4500/max(page.get_size()))
+                        view=page.render(scale=scale).to_pil().convert('RGB')
+                        rendered=recognize(view)
+                        if rendered and leitura.score(forms.plain(rendered))>leitura.score(forms.plain(extra)):
+                            audit.append(scope+' — Leitura da página renderizada selecionada após comparação com a imagem incorporada.')
+                            extra=leitura.combine(rendered,extra,'Imagem incorporada original')
+                        elif rendered and forms.plain(rendered).strip()!=forms.plain(extra).strip():
+                            extra=leitura.combine(extra,rendered,'Página renderizada')
+                    except (OSError,ValueError,RuntimeError,pdf.PdfiumError):
+                        audit.append(scope+' — Não foi possível comparar a página renderizada.')
                 if extra:
                     notes.extend(forms.ambiguous_digits(text,extra))
                 if extra and ' '.join(extra.split()) not in ' '.join(text.split()):
@@ -196,47 +301,15 @@ else:
             frames=[]
             for i,frame in enumerate(ImageSequence.Iterator(im),1):
                 scope='Página '+str(i);unit=0
-                frames.append('## '+scope+'\n\n'+(finish(recognize(ImageOps.exif_transpose(frame),True)) or '> Conferir original.'))
-            result='\n\n'.join(frames)
-def summarize(raw):
-    s=re.sub(r'<details>.*?</details>','',raw,flags=re.S)
-    legacy=quality.old_license(raw) if quality.cnh(raw) or ("REGISTRO" in raw and "HABILITA" in raw and "IDENTIDADE" in raw) else []
-    if not legacy and not quality.cnh(s):
-        if 'REGISTRO DE IMOVEIS' in quality.norm(s):
-            m=re.search(r'MATRICULA\s*N?[°ºO.]?\s*([\d.]+\d)',quality.norm(s))
-            if m:return '## Matrícula '+m[1]+' — conferir no original\n\n'+raw
-        return raw
-    rows=[]
-    def field(label,value):
-        if value:rows.append('- **'+label+'** '+value)
-    dates=r'\d{2}/\d{2}/\d{4}'
-    lines=[x.strip(' |') for x in s.splitlines() if x.strip()]
-    for k,v in legacy:field(k,v)
-    for i,line in enumerate([] if legacy else lines):
-        if 'NOME E' in quality.norm(lines[i-1]) and not re.search(dates,line) and re.fullmatch(r"[A-ZÀ-Ü '’-]{8,}",line):
-            field('Nome para conferência',line)
-        if 'NACIONALIDADE' in lines[i-1] and 'BRASILEIRO(A)' in line:field('Nacionalidade','BRASILEIRO(A)')
-        prev=lines[i-1].upper() if i else ''
-        ds=re.findall(dates,line)
-        if 'SOBRENOME' in prev and len(ds)==1:
-            name=line.split(ds[0])[0].strip(' |')
-            if re.fullmatch(r"[A-ZÀ-Ü '’-]{6,}",name):field('Nome',name)
-            field('Primeira habilitação',ds[0])
-        if 'NASCIMENTO' in prev and len(ds)==1:field('Nascimento',line)
-        if 'VALIDADE' in prev and len(ds)==2 and not quality.warnings(line):
-            field('Emissão',ds[0]);field('Validade',ds[1])
-        m=re.search(r'(\d{3}\.\d{3}\.\d{3}-\d{2})[ |]+(\d{11})[ |]+([A-E]{1,2})\b',line)
-        if m and 'CPF' in prev:
-            for label,v in zip(['CPF','Registro','Categoria'],m.groups()):field(label,v)
-        if 'NACIONALIDADE' in prev and line in ['BRASILEIRO','BRASILEIRA']:field('Nacionalidade',line)
-        if 'FILIAÇÃO' in line.upper():
-            names=quality.family_lines(lines)
-            if names:field('Filiação',names)
-            else:field('Filiação','Conferir no original. Leitura ambígua.')
-    for alert in quality.warnings(s):field('Atenção',alert)
-    if not rows:field('Atenção','Campos ilegíveis. Conferir no original.')
-    return '## CNH — resumo para conferência\n\n'+'\n'.join(dict.fromkeys(rows))+'\n\n> Confira os dados no original antes de usar em contrato.\n\n---\n\n'+raw
-
+                photo=ImageOps.exif_transpose(frame)
+                if not split_page(photo,i,frames):
+                    locations.append(scope)
+                    frames.append(finish(recognize(photo,True)) or '> Conferir original.')
+            result='\n\n'.join('## Página '+str(i)+'\n\n'+s for i,s in enumerate(frames,1))
+if originals:
+    parts=pages if src.suffix.lower()=='.pdf' else frames
+    result='\n\n'.join(f'## Página {i}\n\n> Origem — {where}\n\n{value}' for i,(where,value) in enumerate(zip(locations,parts),1))
+    audit.append('As páginas do relatório são unidades de leitura. A origem indica a página física e a posição.')
 summaries=[]
 for num,part in enumerate(pages if src.suffix.lower()=='.pdf' else frames,1):
     if not part.strip():continue
@@ -250,4 +323,12 @@ for num,part in enumerate(pages if src.suffix.lower()=='.pdf' else frames,1):
 if helper is None:
     audit=[v.replace('Apple Vision','RapidOCR').replace('Vision','RapidOCR') for v in audit]
     result=result.replace('Leitura alternativa (Apple Vision)','Leitura alternativa (RapidOCR)')
-dest.write_text(review.render(sys.argv[1],result,list(dict.fromkeys(audit)),'\n\n'.join(summaries)),encoding='utf8',newline='\n')
+document=review.render(sys.argv[1],result,list(dict.fromkeys(audit)),'\n\n'.join(summaries))
+if originals:
+    appendix='## Leituras integrais para conferência\n\n> Podem misturar titulares. Não usar para cruzamentos.\n'
+    for number,value in originals:
+        if value:
+            appendix+=forms.fold(pacote.redact(forms.plain(value)),f'Página original {number} · leitura integral')
+    head,footer=document.rsplit('\n---\n',1)
+    document=head+'\n'+appendix+'\n---\n'+footer
+dest.write_text(document,encoding='utf8',newline='\n')

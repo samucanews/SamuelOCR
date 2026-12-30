@@ -47,6 +47,15 @@ def associations(body, summary, ids, attrs):
     """Priorizar pares explícitos. Uma página com vários titulares exige âncora local."""
     pairs = set()
     text = '\n'.join(' '.join(l.split()) for l in body.splitlines())
+    # Pares adjacentes com rótulo explícito em fichas com vários titulares.
+    for m in re.finditer(r'(?im)^Nome *[:—-] *('+NAME+r')\nCPF *[:—-] *(\d{3}\.?\d{3}\.?\d{3}-?\d{2})$',text):
+        key=('CPF',re.sub(r'\D','',m[2]))
+        if key in ids:
+            pairs.add((key,'NOME',m[1]))
+    for m in re.finditer(r'(?im)^Raz[aã]o social *[:—-] *([^\n]{2,120})\nCNPJ *[:—-] *([A-Z0-9./-]+)$',text):
+        key=('CNPJ',cnpjcheck.normalize(m[2]))
+        if key in ids:
+            pairs.add((key,'RAZAO SOCIAL',m[1]))
     for m in re.finditer(r'(?m)^(\d{3}\.\d{3}\.\d{3}-\d{2}) +('+NAME+r')(?: +\d+,\d+)? *$',text):
         key = ('CPF',re.sub(r'\D','',m[1]))
         if key in ids:
@@ -66,6 +75,10 @@ def associations(body, summary, ids, attrs):
         key = next(iter(ids))
         for field,value in attrs:
             if field in ('NOME','NASCIMENTO','FILIACAO','IDENTIDADE','RG','ESTADO CIVIL','RAZAO SOCIAL','E-MAIL','TELEFONE'):
+                if key[0]=='CNPJ' and field not in ('RAZAO SOCIAL','E-MAIL','TELEFONE'):
+                    continue
+                if key[0]=='CPF' and field=='RAZAO SOCIAL':
+                    continue
                 if field=='NOME' and re.search(r'LTDA|S/A|E OUTROS',norm(value)) and key[0]=='CPF':
                     continue
                 pairs.add((key,field,value))
@@ -124,6 +137,23 @@ def keyval(value):
     return norm(clean_value(value))
 
 
+def identifier(kind,n):
+    if kind=='CPF':
+        return f'{n[:3]}.{n[3:6]}.{n[6:9]}-{n[9:]}'
+    if kind=='CNPJ':
+        return f'{n[:2]}.{n[2:5]}.{n[5:8]}/{n[8:12]}-{n[12:]}'
+    return n
+
+
+def profile_key(kind,n):
+    return ('Pessoa' if kind=='CPF' else 'Empresa')+' · '+kind+' '+identifier(kind,n)
+
+
+LABELS={'NOME':'Nome','RAZAO SOCIAL':'Razão social','FILIACAO':'Filiação',
+        'NASCIMENTO':'Nascimento','IDENTIDADE':'Identidade','ESTADO CIVIL':'Estado civil',
+        'EXPEDICAO':'Expedição','CASAMENTO':'Casamento','E-MAIL':'E-mail','TELEFONE':'Telefone'}
+
+
 class Index:
     def __init__(self):
         self.display={}
@@ -132,15 +162,21 @@ class Index:
         self.common=defaultdict(set)
         self.notes=[]
         self.conflicts=[]
-        self.linked=set()
+        self.profile_sources=defaultdict(set)
+        self.organized=set()
 
     def put(self,group,field,value,ref):
         self.display.setdefault((group,field,keyval(value)),clean_value(value))
         self.groups[group][field][keyval(value)].add(ref)
 
     def add(self,ref,body,summary,ids,attrs):
+        for kind,n in sorted(ids):
+            if kind in ('CPF','CNPJ'):
+                group=profile_key(kind,n)
+                self.profile_sources[group].add(ref)
+                self.groups[group]  # Manter o identificador mesmo sem nome associado.
         for (kind,n),field,value in sorted(associations(body,summary,ids,attrs)):
-            self.put(('Pessoa' if kind=='CPF' else 'Empresa')+' · '+kind+' '+n,field,value,ref)
+            self.put(profile_key(kind,n),norm(field),value,ref)
         fields=civil(body)
         if all(k in fields for k in ('Livro','Folha','Termo')):
             key='Registro civil · '+' · '.join(k+' '+fields[k][0] for k in ('Livro','Folha','Termo'))
@@ -170,7 +206,7 @@ class Index:
             self.common[value].add(ref)
 
     def finish(self):
-        rows=[]
+        sections={title:[] for title in ('Dados por pessoa','Dados por empresa','Registros civis','Imóveis','Valores recorrentes')}
         for val,rs in self.payments.items():
             matches=[g for g,fields in self.groups.items() if val in fields.get('Imposto',{})]
             if len(matches)==1:
@@ -178,17 +214,42 @@ class Index:
                     self.put(matches[0],'Pagamento possível por valor · confirmar guia','R$ '+val,ref)
             else:
                 self.notes.append('- '+refs(rs)+' — pagamento sem associação única por valor.')
-        for group,fields in sorted(self.groups.items()):
+        def order(item):
+            group,fields=item
+            first=min(self.profile_sources.get(group) or {(0,'')})
+            return first,group
+        titles=defaultdict(set)
+        for group in self.profile_sources:
+            for label in ('NOME','RAZAO SOCIAL'):
+                for name in self.groups[group].get(label,{}):
+                    titles[name].add(group)
+        for group,fields in sorted(self.groups.items(),key=order):
             sources=set().union(*(r for vals in fields.values() for r in vals.values()))
-            if len({i for i,_ in sources})>1:
-                self.linked.update(i for i,_ in sources)
-            rows.extend(['','### '+group+' · conferir vínculo',''])
+            sources.update(self.profile_sources.get(group,()))
+            self.organized.update(i for i,_ in sources)
+            if group in self.profile_sources:
+                person=group.startswith('Pessoa')
+                rows=sections['Dados por pessoa' if person else 'Dados por empresa']
+                label='NOME' if person else 'RAZAO SOCIAL'
+                names=fields.get(label,{})
+                title=('Nome' if person else 'Razão social')+(' divergente' if names else ' a conferir')
+                if len(names)==1:
+                    name=next(iter(names))
+                    title=self.display[group,label,name]
+                    if len(titles[name])>1:
+                        title+=' · '+group.split(' · ',1)[1]
+                else:
+                    title+=' · '+group.split(' · ',1)[1]
+                rows.extend(['','### '+title,'','- '+group.split(' · ',1)[1]+' [VALIDADO] ('+refs(sources)+')'])
+            else:
+                rows=sections['Imóveis' if group.startswith('Imóvel') else 'Registros civis']
+                rows.extend(['','### '+group+' · conferir vínculo',''])
             if group.startswith('Imóvel') and 'Matrícula' not in fields:
                 self.notes.append('- '+group+' — matrícula não vinculada no lote.')
             if group.startswith('Registro civil'):
                 rows.append('- Compare cartório e datas antes de reunir registros com a mesma numeração.')
             for field,values in fields.items():
-                lines=[f'- {field} — {self.display[group,field,val]} ({refs(rs)})' for val,rs in values.items()]
+                lines=[f'- {LABELS.get(field,field)} — {self.display[group,field,val]} ({refs(rs)})' for val,rs in values.items()]
                 rows.extend(lines)
                 if len(values)>1 and field not in ('Nome de solteiro(a)','Situação','Data de quitação','Pagamento possível por valor · confirmar guia'):
                     self.conflicts.append('- '+group+' · '+field+'\n'+'\n'.join('  '+l for l in lines))
@@ -196,5 +257,5 @@ class Index:
             self.notes.append('- Há referência a casamento em RG. Certidão correspondente e regime de bens não confirmados no lote.')
         for val,rs in sorted(self.common.items()):
             if len({i for i,_ in rs})>1:
-                rows.append(f'- Valor repetido · R$ {val} — {refs(rs)}')
-        return rows
+                sections['Valores recorrentes'].append(f'- Valor repetido · R$ {val} — {refs(rs)}')
+        return sections

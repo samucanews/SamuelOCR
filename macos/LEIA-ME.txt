@@ -1,11 +1,11 @@
-Samuel OCR 4.1-alpha.2 • Mac com Apple Silicon (M1 ou posterior)
+Samuel OCR 4.1-alpha.2.6.13 • Mac com Apple Silicon (M1 ou posterior)
 Descompacte a pasta inteira. Abra Instalar.command com dois cliques.
 O instalador local não é notarizado. Se o macOS bloquear, revise o arquivo e a opção de abertura em Privacidade e Segurança. Não desative a segurança do Mac.
 Requer macOS 13 ou mais recente, Homebrew funcional e internet na primeira instalação. Em versões antigas do macOS, o Homebrew pode exigir atualizações. Sem Homebrew, o instalador abre brew.sh. Instale e execute novamente.
 O instalador reaproveita o MarkItDown compatível ou instala uma cópia isolada com Python 3.12. O Homebrew instala uv, Tesseract e idiomas se necessário.
 Finder > clique direito no PDF > Ações Rápidas > Personalizar. Ative Converter para Markdown, Copiar como Markdown e Criar Markdown Inteligente. A primeira salva ao lado do original e numera duplicatas. A segunda usa a área de transferência.
 O OCR de PDFs e imagens usa processamento local. Confira nomes, datas, filiação, números e tabelas no original. A extração de CNH é experimental. Se o Vision não estiver disponível, o Tesseract continua funcionando.
-Para restaurar, no Finder pressione Command Shift G e abra o caminho do backup mostrado ao instalar. Copie os fluxos desejados de volta para ~/Library/Services. Para remover apenas as ações, retire os dois fluxos Markdown dessa pasta. A versão 4.1-alpha.2 usa ~/Library/Application Support/Samuel OCR/v4.0-alpha.1. Não remova esse diretório enquanto usar as ações.
+Para restaurar, no Finder pressione Command Shift G e abra o caminho do backup mostrado ao instalar. Copie os fluxos desejados de volta para ~/Library/Services. Para remover apenas as ações, retire os dois fluxos Markdown dessa pasta. A versão 4.1-alpha.2.6.13 usa ~/Library/Application Support/Samuel OCR/v4.0-alpha.1. Não remova esse diretório enquanto usar as ações.
 
 Fotos na versão 4.0-alpha.3
 A detecção de bordas usa Apple Vision quando disponível. A correção de perspectiva depende de um contorno reconhecível. Deixe os quatro cantos visíveis. Prefira fotos focadas, sem reflexos e com iluminação uniforme.
@@ -44,3 +44,15 @@ Confere o CNM pelo módulo 97 e compara matrícula e livro com o cabeçalho da m
 Criar Markdown Inteligente — Ao selecionar vários arquivos, abra 00 - Markdown Inteligente.md na nova pasta junto ao primeiro arquivo. Cada conversão bem-sucedida também é salva separadamente. Confira vínculos e divergências nas fontes.
 
 4.1 Alpha 2 — O Markdown Inteligente agrupa informações por identificador, referência civil e imóvel. Pagamentos associados por valor precisam de conferência. ZIPs são lidos em pasta temporária, sem abrir ZIPs internos. Limites de 200 itens, 128 MiB por item e 512 MiB descompactados. Verifique a lista de pendências. Dados dos documentos permanecem no Markdown.
+
+4.1 Alpha 2.1 — Modelo provável da CNH por página, com evidências e confiança. Esta etapa não altera a leitura ou a validação dos números.
+
+Alpha 2.2 • Separação de possíveis identificadores administrativos da CNH na análise de CPF e registro. A transcrição permanece disponível.
+Alpha 2.3 • CNH internacional com registro provável pela MRZ e conferência de divergências.
+Alpha 2.4 • Segunda leitura das faixas vermelhas em CNHs classificadas com registro ausente ou inválido.
+Alpha 2.5 • Markdown Inteligente compara titulares com nomes completos na filiação de outras CNHs.
+Alpha 2.6.1 • Conferência de registros com rótulos incompletos, campos numerados e rodapés digitais.
+Alpha 2.6.2 • Resumo individual de CNH com filiação, naturalidade, datas, categoria e avisos de conferência.
+Alpha 2.6.3 • Comparação de imagens incorporadas e páginas renderizadas, redução de ruído e seleção da leitura principal.
+Alpha 2.6.4 • Detecta até dois documentos separados por espaço claro. Confira as posições e a leitura integral ao final.
+Alpha 2.6.5 • Categorias, observações, lentes e EAR, cópias idênticas, histórico de emissões e filiação compartilhada.

@@ -15,7 +15,12 @@ def redact(text):
     return re.sub(r'(?im)^Content from the zip file .*$', 'Conteúdo do ZIP', text)
 
 
+def normalize_heading(text):
+    return text.replace('## Transcrição bruta (auditoria)\n','## Transcrição\n',1) if 'Gerado pelo SamuelOCR' in text else text
+
+
 def useful(text):
+    text=normalize_heading(text)
     if text.startswith('# ') and '\nItens com texto — ' in text and '## Item ZIP ' in text:
         return True
     if 'Sem texto legível. Consulte o arquivo original.' in text or 'Itens com texto — 0 de ' in text:

@@ -20,3 +20,6 @@ explorer/*.exp
 explorer/*.lib
 explorer/test.exe
 windows/SamuelMenu.msix
+
+!docs/Padrao-Markdown-Inteligente.md
+!docs/Melhorias-Futuras.md

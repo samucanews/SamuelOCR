@@ -31,6 +31,7 @@ def issuer(s):
 PAT=re.compile(r'(?<![\w/])(?:[0-9]{3}(?:[ \t]*[.,][ \t]*|[ \t]+)[0-9]{3}(?:[ \t]*[.,][ \t]*|[ \t]+)[0-9]{3}[ \t]*[-–. ]?[ \t]*[0-9]{2}|[0-9]{9}[ \t]*[-–. ][ \t]*[0-9]{2}|[0-9]{11})(?![\w/])')
 label=r'\bC\.?P\.?F\.?(?:/CNPJ)?\b'
 def scan(text):
+    text=re.sub(r'(?m)^Faixa vermelha · [0-9]{11}$','',text)
     text=re.sub(r'(?<=\d)([.,–-])[ \t]*\r?\n[ \t]*(?=\d)',r'\1',text)
     text=re.sub(r'(?<=\d)[ \t]*\r?\n[ \t]*(?=[.,–-]\d)','',text)
     lines=text.splitlines()
@@ -133,6 +134,9 @@ def report(raw):
         allnums=scan(part)
         if cnhcheck.recognized(main):
             cross.extend(crosscheck(part,main,primary,allnums,page))
+            candidate=cnhcheck.contextual(main)
+            if candidate and not allnums.get(candidate):
+                allnums.pop(candidate,None)
         t=norm(main)
         explicit=[n for n in primary if primary[n]]
         if re.search(r'\bCPF\b(?!/CNPJ)',t) and not primary:

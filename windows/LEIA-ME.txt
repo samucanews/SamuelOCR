@@ -1,4 +1,4 @@
-Samuel OCR 4.1-alpha.2 • Windows 10/11 x64
+Samuel OCR 4.1-alpha.2.6.13 • Windows 10/11 x64
 Versão experimental, sem assinatura digital. Extraia a pasta inteira em disco local. Use Instalar.cmd na conta que usará o programa. Precisa de internet, WinGet e autorização para instalar dependências. Pode haver solicitação de elevação para o Tesseract. Se a instalação falhar, leia o erro antes de repetir.
 O instalador usa Python 3.12, um ambiente local separado, MarkItDown, Tesseract (por/eng), Pillow e RapidOCR opcional. Baixa modelos de idioma ausentes do repositório tessdata_fast. O segundo mecanismo pode ter precisão menor para acentos. Após a instalação, o OCR de arquivos locais funciona offline. Não use dados reais antes de testar com arquivos sem informações pessoais.
 Selecione um arquivo no Explorador. No Windows 11, abra Mostrar mais opções. Converter para Markdown salva ao lado do original e numera cópias. Copiar como Markdown substitui a área de transferência. Para lotes use Enviar para > Criar Markdown Inteligente ou a extensão do Windows 11.
@@ -24,3 +24,15 @@ Confere o CNM pelo módulo 97 e compara matrícula e livro com o cabeçalho da m
 Criar Markdown Inteligente — Ao selecionar vários arquivos, abra 00 - Markdown Inteligente.md na nova pasta junto ao primeiro arquivo. Cada conversão bem-sucedida também é salva separadamente. Confira vínculos e divergências nas fontes.
 
 4.1 Alpha 2 — O Markdown Inteligente agrupa informações por identificador, referência civil e imóvel. Pagamentos associados por valor precisam de conferência. ZIPs são lidos em pasta temporária, sem abrir ZIPs internos. Limites de 200 itens, 128 MiB por item e 512 MiB descompactados. Verifique a lista de pendências. Dados dos documentos permanecem no Markdown.
+
+4.1 Alpha 2.1 — Modelo provável da CNH por página, com evidências e confiança. Esta etapa não altera a leitura ou a validação dos números.
+
+Alpha 2.2 • Separação de possíveis identificadores administrativos da CNH na análise de CPF e registro. A transcrição permanece disponível.
+Alpha 2.3 • CNH internacional com registro provável pela MRZ e conferência de divergências.
+Alpha 2.4 • Segunda leitura das faixas vermelhas em CNHs classificadas com registro ausente ou inválido.
+Alpha 2.5 • Markdown Inteligente compara titulares com nomes completos na filiação de outras CNHs.
+Alpha 2.6.1 • Conferência de registros com rótulos incompletos, campos numerados e rodapés digitais.
+Alpha 2.6.2 • Resumo individual de CNH com filiação, naturalidade, datas, categoria e avisos de conferência.
+Alpha 2.6.3 • Comparação de imagens incorporadas e páginas renderizadas, redução de ruído e seleção da leitura principal.
+Alpha 2.6.4 • Detecta até dois documentos separados por espaço claro. Confira as posições e a leitura integral ao final.
+Alpha 2.6.5 • Categorias, observações, lentes e EAR, cópias idênticas, histórico de emissões e filiação compartilhada.
