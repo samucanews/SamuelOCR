@@ -127,6 +127,9 @@ def render(name,raw,alerts,summary=''):
     if ficha_planeja(raw):
         head[2:2] = [PLANEJA, '']
     unique=list(dict.fromkeys(alerts))
+    filename_warning = registro_civil.filename_note(Path(name).name,raw)
+    if filename_warning:
+        unique.append(filename_warning)
     if not raw.strip():unique.append('Sem texto legível. Consulte o arquivo original.')
     small=[x for x in unique if 'Conferir grafia' in x and any(a in norm(x) for a in ('GOVERNO FEDERAL','REPUBLICA FEDERATIVA DO BRASIL','ASSINATURA DO EXPEDIDOR','DIRETORA DO INSTITUTO')) and not re.search(r'\d{3}',x)]
     unique=[x for x in unique if x not in small]

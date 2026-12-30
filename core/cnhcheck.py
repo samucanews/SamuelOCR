@@ -1,5 +1,5 @@
 import modelo_cnh
-"""Conferência local do registro conforme docs/Guia-CNH-CONTRAN.md."""
+"""Conferência local do registro conforme docs/Calculos/Guia-CNH-CONTRAN.md."""
 import re
 from quality import cnh, norm
 

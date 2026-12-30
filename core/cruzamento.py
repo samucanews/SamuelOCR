@@ -91,7 +91,7 @@ def civil(body):
         return {}
     fields = {}
     for k,v in re.findall(r'(?m)^- ([^\n]+?) — (.+)$',report):
-        if k in ('Livro','Folha','Termo','Regime de bens','Data do casamento','Data do registro','Cartório','Lado da folha','Nome de solteiro(a)','Nomes após o casamento','Nomes antes do casamento','Nome adotado','Averbação de CPF') or k.startswith('Filiação de '):
+        if k in ('Cartório a conferir','Livro','Folha','Termo','Regime de bens','Data do casamento','Data do registro','Cartório','Lado da folha','Nome de solteiro(a)','Nomes após o casamento','Nomes antes do casamento','Nome adotado','Averbação de CPF') or k.startswith('Filiação de '):
             value=clean_value(v.replace('`',''))
             if k=='Livro':
                 value=re.sub(r' · número 0*(\d+)',r'-\1',value)
@@ -170,19 +170,44 @@ class Index:
         self.groups[group][field][keyval(value)].add(ref)
 
     def add(self,ref,body,summary,ids,attrs):
-        for kind,n in sorted(ids):
-            if kind in ('CPF','CNPJ'):
-                group=profile_key(kind,n)
-                self.profile_sources[group].add(ref)
-                self.groups[group]  # Manter o identificador mesmo sem nome associado.
-        for (kind,n),field,value in sorted(associations(body,summary,ids,attrs)):
-            self.put(profile_key(kind,n),norm(field),value,ref)
         fields=civil(body)
+        office_ids=set()
         if all(k in fields for k in ('Livro','Folha','Termo')):
             key='Registro civil · '+' · '.join(k+' '+fields[k][0] for k in ('Livro','Folha','Termo'))
+            numbers=set(registro_civil.extract(body))
+            offices=fields.get('Cartório',[])
+            number=next(iter(numbers)) if len(numbers)==1 else ''
+            if number and registro_civil.dv(number[:30])==number[-2:]:
+                key+=' · Matrícula '+number
+            elif len(offices)==1:
+                key+=' · '+offices[0]
+            elif offices or numbers or 'Cartório a conferir' in fields:
+                key+=' · '+refs({ref})
+            else:
+                key+=' · Coincidência numérica sem cartório identificado'
+            if fields.pop('Cartório a conferir',None):
+                self.notes.append('- '+refs({ref})+' — cabeçalho do cartório incompleto. Conferir no original.')
+            if len(offices)<=1 and (offices or ' · Matrícula ' in key):
+                nums,emails=registro_civil.office_contacts(body)
+                office_ids={('CNPJ',n) for n in nums} & ids
+                for _,n in sorted(office_ids):
+                    self.put(key,'CNPJ da serventia',identifier('CNPJ',n),ref)
+                if len(emails)==1:
+                    self.put(key,'E-mail da serventia',next(iter(emails)),ref)
+                elif emails:
+                    self.notes.append('- '+refs({ref})+' — conferir e-mail da serventia ('+' ou '.join(sorted(emails))+').')
             for k,values in fields.items():
                 for v in values:
                     self.put(key,k,v,ref)
+        remaining=ids-office_ids
+        for kind,n in sorted(remaining):
+            if kind in ('CPF','CNPJ'):
+                group=profile_key(kind,n)
+                self.profile_sources[group].add(ref)
+                self.groups[group]
+        for (kind,n),field,value in sorted(associations(body,summary,ids,attrs)):
+            if (kind,n) not in office_ids:
+                self.put(profile_key(kind,n),norm(field),value,ref)
         title,details=property_data(body)
         if title and len(set(re.findall(r'\b(?:APT[O.]?|APARTAMENTO) +(?:N[º°.]* *)?(\d+)',norm(body))))>1:
             self.notes.append('- '+refs({ref})+' — várias unidades na mesma página. Confira a associação dos valores.')
@@ -247,11 +272,14 @@ class Index:
             if group.startswith('Imóvel') and 'Matrícula' not in fields:
                 self.notes.append('- '+group+' — matrícula não vinculada no lote.')
             if group.startswith('Registro civil'):
-                rows.append('- Compare cartório e datas antes de reunir registros com a mesma numeração.')
+                if ' · Matrícula ' not in group:
+                    rows.append('- Compare cartório e datas antes de reunir registros com a mesma numeração.')
+                if len(fields.get('E-mail da serventia',{}))>1:
+                    rows.append('- Contatos distintos nas vias. Confira qual está em uso antes de enviar documentos.')
             for field,values in fields.items():
                 lines=[f'- {LABELS.get(field,field)} — {self.display[group,field,val]} ({refs(rs)})' for val,rs in values.items()]
                 rows.extend(lines)
-                if len(values)>1 and field not in ('Nome de solteiro(a)','Situação','Data de quitação','Pagamento possível por valor · confirmar guia'):
+                if len(values)>1 and field not in ('E-mail da serventia','Nome de solteiro(a)','Situação','Data de quitação','Pagamento possível por valor · confirmar guia'):
                     self.conflicts.append('- '+group+' · '+field+'\n'+'\n'.join('  '+l for l in lines))
         if any(g.startswith('Pessoa') and 'CASAMENTO' in fs for g,fs in self.groups.items()) and not any(g.startswith('Registro civil · Livro B') for g in self.groups):
             self.notes.append('- Há referência a casamento em RG. Certidão correspondente e regime de bens não confirmados no lote.')

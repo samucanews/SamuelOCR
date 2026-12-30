@@ -33,28 +33,55 @@ Na etapa 12 (4.1-alpha.2.6.25), a comparação local com Tesseract passou de 23 
 
 ## Rodada 3 — Vínculos entre pessoas e histórico documental
 
-Concluir primeiro as etapas 7 a 12 da rodada 2 de capturas e dados técnicos. Depois iniciar a etapa 3.1. As demais entregas podem ser independentes. Usar certidões de casamento como primeiro caso e manter a leitura genérica para os demais documentos. Cada conclusão deve indicar arquivo e página. Preservar a transcrição e sinalizar lacunas sem completar por suposição.
+Rodada 2 concluída. Etapa 3.1 em teste local. As demais entregas podem ser independentes. Usar certidões de casamento como primeiro caso e manter a leitura genérica para os demais documentos. Cada conclusão deve indicar arquivo e página. Preservar a transcrição e sinalizar lacunas sem completar por suposição.
 
 ### 3.1 — Vínculo documentado (prioridade alta, complexidade média a alta)
 
-- [ ] Exibir antes de Dados por pessoa um bloco com os cônjuges identificados no mesmo assento, data do casamento, regime de bens, matrícula e nomes anteriores e posteriores por pessoa. Distinguir pais e testemunhas. Não deduzir vínculo por sobrenome ou presença no mesmo arquivo.
-- [ ] Reunir vias pelo identificador do assento. Sem matrícula, comparar cartório, livro, folha, termo e pessoas. Sinalizar agrupamentos incertos. Destacar averbações sem presumir estado civil atual.
+- [x] 4.1-alpha.2.6.26 — Mostrar cônjuges, dados encontrados no assento, fontes e menções a averbações antes dos perfis. Reunir vias por matrícula compatível. Sem matrícula, sinalizar coincidências de cartório, livro, folha, termo e nomes.
+- [x] 3.1.1 · 4.1-alpha.2.6.27 — Reprocessar seis Markdown de certidões e duas CNHs. Agrupar matrículas repetidas, reconhecer cabeçalhos com CPF e associar CNHs por nome e CPF compatível.
+- [ ] Confirmar atribuição individual dos nomes quando a ordem muda. Preservar os pares impressos. Testar RG e CIN reais.
 
 ### 3.2 — Histórico de vias (prioridade alta, complexidade média)
 
-- [ ] Distinguir casamento, registro, emissão e averbação. Buscar emissão também no fechamento e em datas por extenso. Ordenar as vias do mesmo assento e destacar a mais recente confirmada. Manter vias sem data em separado.
-- [ ] Informar dias desde a emissão e data de referência. Comparar com limite de dias apenas quando informado pelo usuário ou destinatário. Não marcar a certidão como vencida por padrão.
+- [x] 4.1-alpha.2.6.28 — Distinguir casamento, registro, emissão e averbação. Buscar emissão também no fechamento e em datas por extenso. Ordenar as vias do mesmo assento e destacar a mais recente confirmada. Manter vias sem data em separado.
+- [x] Informar dias desde a emissão e data de referência. Comparar com limite de dias apenas quando informado pelo usuário ou destinatário. Não marcar a certidão como vencida por padrão.
+
+- [x] Distinguir menções a CPF, alteração de nome, divórcio, dissolução e outras anotações. O título da seção sozinho não indica um ato.
+- [x] Teste local com seis Markdown de certidões e duas CNHs. Fechamento isolado é provável. A assinatura eletrônica sozinha não define emissão.
+- [ ] Ampliar testes com certidões reais de divórcio, alteração de nome e anotações manuscritas.
+
+O prazo opcional é lido da variável de ambiente `SAMUELOCR_PRAZO_CERTIDAO_DIAS` no processo de conversão (1 a 99999 dias). Sem configuração, exibir apenas a idade das vias. A comparação usa datas expressas ou acompanhadas de assinatura com a mesma data.
 
 ### 3.3 — Cartório e limpeza de campos (prioridade média, complexidade média)
 
-- [ ] Normalizar ordinais como primeiro, 1º e 1° para comparação. Exigir CNS ou evidência adicional compatível, como município e subdistrito. Não unir cartórios de cidades diferentes. Cabeçalho truncado isolado deve gerar dúvida, sem divergência automática.
-- [ ] Vincular CNPJ e contato à serventia quando o contexto identificar o titular. Evitar duplicação em Dados por empresa. Tratar texto colado ao e-mail e resíduos de separadores na filiação sem cortar iniciais legítimas.
+- [x] 4.1-alpha.2.6.29 — Normalizar ordinais como primeiro, 1º e 1° para comparação. Exigir CNS ou evidência adicional compatível, como município e subdistrito. Não unir cartórios de cidades diferentes. Cabeçalho truncado isolado deve gerar dúvida, sem divergência automática.
+- [x] Vincular CNPJ e contato à serventia quando o contexto identificar o titular. Evitar duplicação em Dados por empresa. Tratar texto colado ao e-mail e resíduos de separadores na filiação sem cortar iniciais legítimas.
+
+- [x] Teste com seis certidões e duas CNHs. Manter contatos de vias diferentes com suas fontes. Preservar a transcrição bruta.
+- [ ] Ampliar a cobertura para outras denominações de serventia e validar com exemplos de outros estados.
 
 ### 3.4 — Nome do arquivo (prioridade média, complexidade baixa a média)
 
-- [ ] Comparar datas numéricas e por extenso do nome com a emissão confirmada. Avisar sobre diferença citando ambas. Considerar outras datas do documento antes de alertar. Nunca renomear nem substituir dados automaticamente.
+- [x] 4.1-alpha.2.6.30 — Comparar datas numéricas e com mês por extenso do nome com a emissão confirmada. Avisar sobre diferença citando ambas. Considerar outras datas do documento antes de alertar. Nunca renomear nem substituir dados automaticamente.
+
+- [x] Exibir aviso no Markdown individual e nas pendências do consolidado. Distinguir fechamento provável de emissão expressa. Ignorar ano isolado, datas inválidas e datas de outros eventos encontrados na transcrição. Conferir cópias idênticas pelo nome de cada arquivo.
+- [x] Reprocessar oito Markdown e verificar integridade. Quatro avisos, dois com emissão expressa e dois com fechamento provável.
+- [ ] Ampliar o reconhecimento de datas integralmente por extenso, inclusive dia e ano em palavras.
 
 ### Testes de aceitação
 
 - [ ] Usar cinco vias fictícias de um assento, duas com emissão apenas no fechamento. Esperar um vínculo, cinco emissões e destaque correto da última. Testar 97 dias com e sem limite de 90 dias.
 - [ ] Testar duas datas discrepantes nos nomes (dia e ano), homônimos, averbação posterior, cartórios distintos com mesmo ordinal e documentos sem vínculo. Conferir o consolidado e os individuais em Mac e Windows.
+
+## Rodada 4 — Documentos e identificadores veiculares
+
+Manter a leitura geral em caso de dúvida. Documentar cada cálculo em [Calculos](Calculos/README.md) com fonte, alcance, exceções, exemplo fictício e testes antes de ativar a validação.
+
+- [ ] 4.1 Reconhecer CRV e CRLV em papel, CRLV-e, ATPV-e e recibos de transferência. Identificar o modelo por rótulos e disposição dos campos.
+- [ ] 4.2 RENAVAM — conferir a regra de módulo 11 e os formatos históricos. Preservar zeros iniciais e a leitura original.
+- [ ] 4.3 Chassi/VIN — verificar estrutura, ano-modelo e aplicabilidade do dígito na posição 9. Evitar exigir esse dígito universalmente.
+- [ ] 4.4 Placas antigas e Mercosul — distinguir placa atual, anterior e UF. Sinalizar confusões entre letras e números.
+- [ ] 4.5 Separar número do CRV, código de segurança e motor pela posição e pelos rótulos. Distinguir formato de cálculo.
+- [ ] 4.6 Documentos antigos — comparar recortes locais, contraste e correção de perspectiva em impressos desbotados com fundos de segurança.
+- [ ] 4.7 Markdown Inteligente — cruzar veículos, proprietários anteriores e atuais, compradores e vendedores com fonte por campo. Preservar divergências.
+- [ ] 4.8 Testar fotos, cópias e PDFs digitais no Mac e Windows. Medir erros sem aviso, alertas indevidos e regressões em documentos gerais.

@@ -1,3 +1,4 @@
+import vinculos
 import cronologia
 import sobreposicao
 import rede
@@ -113,6 +114,10 @@ def evidence(body, summary):
     for field,value in FIELDS.findall(data):
         field = {'NOME COMPLETO':'NOME','DATA DE NASCIMENTO':'NASCIMENTO'}.get(norm(field),norm(field))
         value = ' '.join(value.strip(' *').split())
+        if field=='E-MAIL':
+            matches = registro_civil.EMAIL.findall(value)
+            if len(matches)==1:
+                value = matches[0]
         if field=='NOME' and re.match(r'QUE |DO |DA |DOS |DAS |COMPLETO |DE |CPF|CNPJ',norm(value)):
             continue
         value=re.split(r'(?i) +e outros\b| +data de vencimento',value)[0]
@@ -484,6 +489,14 @@ def run(paths, converter=convert):
                     text='# '+title+'\n'+text.partition('\n')[2]
             else:
                 text = path.read_bytes().decode('utf-8-sig') if path.suffix.lower() in ('.md','.markdown') else converter(path)
+            if previous and path.suffix.lower() not in ('.md','.markdown') and '## Transcrição bruta (auditoria)' in text:
+                head, sep, raw = text.partition('## Transcrição bruta (auditoria)')
+                head = re.sub(r'(?m)^- Nome do arquivo — .*\n','',head)
+                note = registro_civil.filename_note(title,raw.partition('## Resumo auxiliar')[0])
+                if note:
+                    head = head.replace('Nenhuma divergência detectada automaticamente. A exatidão e a completude não foram verificadas.','')
+                    head = head.replace('## Conferência antes de usar em contrato\n','## Conferência antes de usar em contrato\n\n- '+note+'\n',1)
+                text = head+sep+raw
             text = pacote.redact(text)
             if not pacote.useful(text.replace('\r\n','\n')) or ('## Pendências do ZIP' not in text and 'Sem texto legível. Consulte o arquivo original.' in text):
                 raise ValueError('Sem texto')
@@ -506,18 +519,35 @@ def run(paths, converter=convert):
     for i,j in copies:
         linked.update((i,j))
     events=[]
+    marriages={}
+    identities={}
     captures=[]
     network=[]
     for i,path in files:
+        content=path.read_text(encoding='utf8')
+        original = paths[i-1]
+        filename = original.name
+        if original.suffix.lower() in ('.md','.markdown') and content.startswith('# ') and 'Gerado pelo SamuelOCR' in content:
+            filename = content.splitlines()[0][2:]
+        if '## Item ZIP ' not in content and any(registro_civil.calendar_dates(filename)):
+            main = '\n'.join(body for _,body,_ in pages(content))
+            note = registro_civil.filename_note(filename,main)
+            if note:
+                alerts.append(f'- Arquivo {i:02d} — '+note)
         if i not in repeated:
-            content=path.read_text(encoding='utf8')
             screen='Provável captura de tela em modo' in content
             for page,body,summary in pages(content,keep_alternatives=True):
                 events.extend(cronologia.collect(source((i,page)),body,summary))
+                vinculos.identity(summary,source((i,page)),identities)
+                if vinculos.collect(body,source((i,page)),marriages,alerts):
+                    linked.add(i)
                 captures.extend(sobreposicao.collect(source((i,page)),body,summary,screen))
                 for row in rede.lines(body.strip(),'## Comparação de domínio e horário' in summary):
                     network.append('- '+source((i,page))+' · '+row[2:])
     links=[]
+    prazo = os.environ.get('SAMUELOCR_PRAZO_CERTIDAO_DIAS','').strip()
+    limite = int(prazo) if re.fullmatch(r'[1-9][0-9]{0,4}',prazo) else None
+    unions=vinculos.render(marriages,alerts,identities,limit=limite)
     overlaps=sobreposicao.report(captures,links)
     report = folder/'00 - Markdown Inteligente.md'
     single = len(paths)==1
@@ -535,6 +565,7 @@ def run(paths, converter=convert):
             ('Linha do tempo de logs e eventos',cronologia.render(events,links)),
             ('Dados de rede por origem',network),
             ('Cópias idênticas', [f'- Arquivo {i:02d} idêntico ao arquivo {j:02d}. Contado uma vez na análise.' for i,j in copies]),
+            ('Vínculos entre pessoas',unions),
             *profiles.items(),
             ('Validade das vias apresentadas · situação temporal',expiry_rows),
             ('Habilitações e histórico de emissões',history),
