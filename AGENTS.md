@@ -7,7 +7,7 @@ relativos à raiz do Git para que os comandos funcionem em outras máquinas.
 ## Ao iniciar
 
 1. Confira `git status -sb`, `git log -1 --oneline` e `core/versao.py`.
-2. Leia [STATUS.md](STATUS.md) e [ARQUITETURA.md](ARQUITETURA.md).
+2. Leia [CONTEXTO.md](CONTEXTO.md), [STATUS.md](STATUS.md) e [ARQUITETURA.md](ARQUITETURA.md).
 3. Consulte o [planejamento](docs/Melhorias-Futuras.md) e preserve o trabalho local.
 
 ## Ao implementar

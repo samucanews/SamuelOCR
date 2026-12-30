@@ -6,7 +6,9 @@ no commit `73729e6`. Os testes do GitHub Actions passaram em macOS e Windows.
 
 ## Próxima sessão
 
-1. Conferir a cópia de trabalho em `~/Projetos/SamuelOCR` e testar o ambiente
+O Mac mini já usa `~/Projetos/SamuelOCR`. Consulte [as decisões do projeto](CONTEXTO.md).
+
+1. Confirmar a clonagem e testar o ambiente
    do M1 antes de viajar. Ver [guia local](DESENVOLVIMENTO.md).
 2. Começar pela etapa 4.1, identificação de CRV e CRLV em papel, CRLV-e,
    ATPV-e e recibos de transferência por rótulos e disposição dos campos.
