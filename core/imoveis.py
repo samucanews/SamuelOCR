@@ -29,7 +29,7 @@ def areas(text):
     values = {}
     lines = []
     for name, pattern in FIELDS.items():
-        hits = re.findall(rf'\barea (?:{pattern})\b *(?:de |[:=\-] *)?({NUMBER}) *(m²|m2|mz|m\^2|m)\b', text)
+        hits = re.findall(rf'\barea (?:{pattern})\b *(?:de |[:=\-] *)?({NUMBER}) *(m²|m2|mz|m\^2|m3|m³|m\*|m)(?!\w)', text)
         if not hits:
             continue
         numbers = {Decimal(n.replace('.','').replace(',','.')) for n,u in hits}
@@ -37,7 +37,7 @@ def areas(text):
             lines.append(f'- {name} — mais de uma ocorrência. Confira cada unidade no original.')
             continue
         values[name] = numbers.pop()
-        units = sorted({u for n,u in hits if u in ('mz','m')})
+        units = sorted({u for n,u in hits if u in ('mz','m','m3','m³','m*')})
         note = ' (m² provável, leitura «'+'», «'.join(units)+'». Conferir no original.)' if units else ''
         lines.append(f'- {name} — {fmt(values[name])} m²{note}')
     principal, extra, private, common, total = FIELDS

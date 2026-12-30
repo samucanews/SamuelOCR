@@ -311,3 +311,46 @@ with TemporaryDirectory() as tmp:
     assert errors==1 and 'ausente.pdf' in partial.read_text(encoding='utf8')
     assert not inteligente.evidence('CPF: 123.456.789-00','')[0]
 print('Markdown Inteligente — lote, fontes, divergências, reutilização e falha parcial OK')
+
+import zipfile, pacote, cruzamento
+assert 'compatíveis' in cnm.report('CNM123456.3 0000042-28')
+assert 'Soma confere' in imoveis.report(sample.replace('mz','m*').replace('m²','m3'))
+assert not pacote.useful(pacote.redact('## Transcrição\nContent from the zip file `/Users/teste/file.zip`:\n## File: a.pdf'))
+assert not inteligente.evidence('NOME DO TRANSMITENTE CNPJ/CPF','')[1]
+assert not inteligente.evidence('NOME QUE CADA UM DOS CÔNJUGES PASSOU A UTILIZAR','')[1]
+rgtest='CARTEIRA DE IDENTIDADE\nREGISTRO MG-1.234.567 DATA DE 01/02/2000\nEXPEDIÇÃO\nPESSOA TESTE\nCAS. LV-12B FL-23V\nCPF 123.456.789-09'
+assert cruzamento.rg(rgtest)['Casamento']=='LV-12B FL-23V'
+assert '## RG' in review.render('teste',rgtest,[])
+with TemporaryDirectory() as tmp:
+    root=Path(tmp)
+    archive=root/'dados.zip'
+    with zipfile.ZipFile(archive,'w') as z:
+        z.writestr('../../fora.md','CPF: 123.456.789-09')
+        z.writestr('outro/fora.md','Outro conteúdo')
+        z.writestr('erro.md',' ')
+        z.writestr('interno.zip','')
+    result=inteligente.convert(archive)
+    assert '2 de 4' in result and 'Pendências do ZIP' in result
+    assert str(root) not in result and not (root/'fora.md').exists()
+    assert len(list(inteligente.pages(result)))==2
+    docs=[root/f'{i}.md' for i in range(3)]
+    def lote(*texts):
+        for f,t in zip(docs,texts):f.write_text(t,encoding='utf8')
+        path,fail=inteligente.run(docs[:len(texts)])
+        assert fail==0
+        return path.read_text(encoding='utf8').split('## Conteúdo do arquivo')[0]
+    bill='RUA EXEMPLO, 1 - APT 101\nValor Base de Cálculo: 100,00 Alíquota: 3,00% Valor do Imposto: 3,00'
+    paid='R$ 3,00\nvalor pago via boleto\nde\nPessoa Dos Santos\nSantos Silva\n123 banco\ncpf: 123.456.789-09'
+    multi=lote(bill,bill.replace('101','102'),paid)
+    assert 'sem associação única' in multi and 'Pagamento possível por valor' not in multi
+    single=lote(bill,paid,'CPF: 123.456.789-09\nNome: Pessoa Dos Santos Silva')
+    assert 'Pagamento possível por valor' in single and 'Campos com possíveis divergências — 1' in single
+    assert 'diverge' in lote(bill.replace('3,00%', '2,00%'))
+    civiltest=old+'\ncomunhão parcial de bens'
+    assert 'Regime de bens — Comunhão parcial (Arquivo 01, Arquivo 02)' in lote(civiltest,civiltest.replace('93 - B','B-00093'))
+print('Alpha 2 — ZIP, privacidade, RG, vínculos, impostos, ambiguidades e certidões OK')
+company = 'EXEMPLO LTDA 11.222.333/0001-81'
+assert cruzamento.associations(company,'',{('CNPJ','11222333000181')},set())
+assert not pacote.useful('## Transcrição\n\n---\n\n'+review.FOOTER)
+assert 'Users' not in pacote.redact('Content from the zip file `/Users/test/file.zip`:')
+assert not inteligente.evidence('NOME DO TRANSMITENTE CNPJ/CPF','')[1]

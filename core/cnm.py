@@ -2,7 +2,7 @@
 import re
 from collections import defaultdict
 
-LABEL = r'\b(?:CNM|C[ÓO]DIGO NACIONAL DE MATR[IÍ]CULA)\b'
+LABEL = r'\b(?:CNM|C[ÓO]DIGO NACIONAL DE MATR[IÍ]CULA)(?=\b|[0-9])'
 PREFIX = LABEL + r'[ \t:–-]*(?:N[º°O.]?\s*)?\s*'
 STRICT = r'[0-9]{6}\s*\.\s*[23]\s*\.\s*[0-9]{7}\s*[-–—]\s*[0-9]{2}'
 LOOSE = r'[0-9]{6}[.\s]*[0-9][.\s]*[0-9]{7}[\s–—-]*[0-9]{2}'

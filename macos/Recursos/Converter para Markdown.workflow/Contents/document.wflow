@@ -71,6 +71,9 @@ for f in "$@"; do
  [[ -f "$f" ]] || { echo "Selecione apenas arquivos." &gt;&amp;2; exit 1; }
  export PATH="/opt/homebrew/bin:$PATH"
  case "${f:e:l}" in
+ zip)
+ base="$HOME/Library/Application Support/Samuel OCR/v4.0-alpha.1"
+ "$base/runtime/bin/python" "$base/inteligente.py" --zip "$f" "$tmp/result" ;;
  pdf|jpg|jpeg|png|tif|tiff|webp|bmp|heic|heif)
  "$HOME/Library/Application Support/Samuel OCR/v4.0-alpha.1/runtime/bin/python" "$HOME/Library/Application Support/Samuel OCR/v4.0-alpha.1/engine.py" "$f" "$tmp/result"
  ;;

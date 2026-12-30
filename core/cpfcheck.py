@@ -58,6 +58,7 @@ def scan(text):
     return found
 def extract(t):return list(scan(t))
 def cin_uf(t):
+    if re.search(r'REGISTRO(?: GERAL)?\s+[A-Z]{1,2}[- .]?[0-9.]{5,15}',t):return None
     if not ('IDENTIDADE' in t or 'PERSONAL NUMBER' in t) or 'CPF' not in t:return None
     ufs=set(re.findall(r'\bPC[ /-]?([A-Z]{2})\b',t)) & STATES
     ufs.update(k for k,v in NAMES.items() if re.search(r'POLICIA CIVIL DO ESTADO DE '+norm(v)+r'\b',t))

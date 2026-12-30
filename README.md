@@ -14,7 +14,7 @@ Desenvolvido por **Samuel Vinicius Lustosa Chaves** com base no [Microsoft MarkI
 | Copiar como Markdown | Copia o conteúdo para a área de transferência. |
 | Criar Markdown Inteligente | Cria uma pasta com os arquivos individuais e uma análise conjunta. |
 
-### Criar Markdown Inteligente · 4.1 Alpha 1
+### Criar Markdown Inteligente · 4.1 Alpha 2
 
 1. Selecione os arquivos no Finder ou no Explorador.
 2. No Mac, clique com o botão direito e abra **Ações Rápidas**. No Windows 11 com a extensão instalada, use o menu moderno. No Windows clássico, para vários arquivos use **Enviar para → Criar Markdown Inteligente**.
@@ -23,6 +23,16 @@ Desenvolvido por **Samuel Vinicius Lustosa Chaves** com base no [Microsoft MarkI
 Com cinco arquivos processados, você recebe cinco Markdown individuais e um consolidado com o conteúdo completo. Com um arquivo, recebe apenas o Markdown analisado. O aplicativo processa um documento por vez, reutiliza arquivos Markdown existentes e registra falhas sem interromper o restante do lote.
 
 O cruzamento procura CPF, CNPJ, matrícula civil e Código Nacional de Matrícula de imóveis (CNM) com dígitos compatíveis. Campos rotulados iguais, como nome, endereço e filiação, sugerem possíveis vínculos. Quando páginas com o mesmo CPF ou CNPJ apresentam valores diferentes, o relatório destaca os campos para revisão. Um identificador comum na página não garante que todos os dados pertençam à mesma pessoa. Confira as fontes antes de usar o resultado.
+
+### O que mudou na Alpha 2
+
+- O consolidado reúne campos complementares por pessoa, empresa, referência de registro civil ou endereço e unidade. Cada valor remete à fonte. Divergências de grafia são mantidas para revisão.
+- Para certidões, compare livro, folha, termo, cartório e data. A mesma numeração pode existir em cartórios diferentes. No RG antigo, o resumo tenta identificar número, datas e referência de casamento.
+- Em guias compatíveis, o programa compara base de cálculo, alíquota impressa e imposto. Um pagamento de valor coincidente é uma hipótese para conferência. Se houver mais de uma unidade com o mesmo valor, o pagamento fica sem associação.
+- Arquivos ZIP passam por leitura sequencial. PDFs e imagens internos usam OCR. O relatório lista itens sem texto, protegidos por senha ou de formato sem suporte. Não há abertura de ZIPs aninhados. Limites por ZIP — 200 itens, 128 MiB por item e 512 MiB descompactados.
+- Para recuperar um ZIP que na versão anterior gerou apenas nomes de arquivos, selecione novamente o ZIP original. Um Markdown sem o conteúdo dos anexos não permite recuperá-los.
+
+A identificação dos campos depende da legibilidade e dos rótulos. Arquivos de origem não são alterados. O aplicativo evita incluir o caminho local do ZIP no relatório. Revise o conteúdo antes de compartilhar, inclusive dados pessoais, nomes de arquivos e caminhos que façam parte dos próprios documentos.
 
 Em um PDF com texto selecionável, o programa tenta manter os rótulos próximos dos valores. Em uma foto ou digitalização, o OCR lê a imagem. O Markdown preserva a transcrição e, quando possível, inclui leituras alternativas, resumos e avisos de conferência.
 

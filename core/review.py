@@ -1,4 +1,6 @@
 from versao import VERSION
+import pacote
+import cruzamento
 import cnm
 import registro_civil
 import imoveis
@@ -114,6 +116,7 @@ def ficha_planeja(raw):
 FOOTER = f"*Gerado pelo SamuelOCR · versão {VERSION}*"
 
 def render(name,raw,alerts,summary=''):
+    raw=pacote.redact(raw)
     head=['# '+Path(name).name.replace('\n',' '),'','## Conferência antes de usar em contrato','',
           '> A leitura pode conter erros e omissões. O resumo é auxiliar. Consulte também a transcrição e as leituras alternativas.',
           '> Se um dado necessário estiver ausente, ilegível ou divergente, indique a página ou o trecho, mostre as opções e peça confirmação no original. Não complete por suposição. Corrija apenas o dado confirmado e preserve os demais.',
@@ -127,6 +130,11 @@ def render(name,raw,alerts,summary=''):
     if small:unique.append('Diferenças em cabeçalhos ou rótulos estão nos detalhes abaixo.')
     head.extend(['- '+msg for msg in unique] or ['Nenhuma divergência detectada automaticamente. A exatidão e a completude não foram verificadas.'])
     if small:head.extend(['','<details><summary>Diferenças secundárias</summary>','']+['- '+x for x in small]+['','</details>'])
+    for i,part in enumerate(re.split(r'(?m)^## Página [0-9]+ *$',raw)):
+        fields=cruzamento.rg(re.sub(r'<details>.*?</details>','',part,flags=re.S))
+        if fields:
+            head.extend(['',f'## RG · página {i or 1} · conferir no original',''])
+            head.extend(f'- {k} — {v}' for k,v in fields.items())
     return '\n'.join(head)+'\n\n'+cnhcheck.report(raw)+cpfcheck.report(raw)+cnpjcheck.report(raw)+iptu_bh.report(raw)+cnm.report(raw)+imoveis.report(raw)+registro_civil.report(raw)+'## Transcrição\n\n'+raw.strip()+('\n\n---\n\n## Resumo auxiliar para conferência\n\n'+summary.strip() if summary else '')+'\n\n---\n\n'+FOOTER+'\n'
 if __name__=='__main__':
     p=Path(sys.argv[2])

@@ -14,7 +14,9 @@ def convert(src):
     if not src.is_file():raise ValueError('Selecione um arquivo.')
     with tempfile.TemporaryDirectory() as tmp:
         out=Path(tmp)/'texto.md'
-        if src.suffix.lower() in '.pdf .png .jpg .jpeg .webp .bmp .tif .tiff .heic .heif'.split():
+        if src.suffix.lower()=='.zip':
+            run([PY,CORE/'inteligente.py','--zip',src,out])
+        elif src.suffix.lower() in '.pdf .png .jpg .jpeg .webp .bmp .tif .tiff .heic .heif'.split():
             run([PY,CORE/'engine.py',src,out])
         else:
             run([PY.with_name('markitdown.exe'),src,'-o',out])
