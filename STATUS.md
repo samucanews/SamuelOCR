@@ -2,11 +2,13 @@
 
 ## Ordem recomendada
 
-**Versão local [4.1.0-alpha.13](VERSIONAMENTO.md) — etapa 4.4 implementada e testada no M1.** O Finder continua na Alpha 12. A instalação é manual. Sem publicação.
+**Versão local [4.1.0-alpha.13](VERSIONAMENTO.md) — etapa 4.4 implementada e testada no M1.** Alpha 13 instalada no M1 e confirmada nos oito rodapés. Sem publicação.
 
 Passaram 90 testes unitários, `verify.py`, a conferência de sintaxe do instalador e a instalação temporária. Os dois ZIPs foram verificados. Falta testar o OCR e o menu MSIX no Windows.
 
 Dois lotes com cinco PDFs e duas fotos. Na rodada final, os sete relatórios individuais e o consolidado incluíram as placas esperadas e o rodapé da Alpha 13. Seis placas antigas e uma Mercosul. Em um CRV, os recortes recuperaram uma opção comum à placa atual e à anterior com UF. Conferir as alternativas no original. Em um CRLV com placa repetida, a ocorrência corrompida gerou aviso. Os sete RENAVAM compatíveis e as duas recuperações de chassi foram preservados. Originais e Markdown anteriores intactos.
+
+Revisão pós-instalação da Alpha 13 — sete documentos sem falhas. A placa Mercosul preservou a letra entre algarismos. No CRV fotografado, o Apple Vision recuperou a mesma placa nos dois campos e a UF anterior. O Tesseract divergiu. O consolidado e os individuais mantiveram as opções para conferência.
 
 A revisão da Alpha 12 mostrou limites no reconhecimento sem título e na associação de nomes em perfis veiculares. As propostas 4.6.3 e 4.7.1 permanecem no planejamento.
 
@@ -34,7 +36,7 @@ no commit `73729e6`. Os testes do GitHub Actions passaram em macOS e Windows.
 
 O Mac mini já usa `~/Projetos/SamuelOCR`. Consulte [as decisões do projeto](CONTEXTO.md).
 
-**M1 — 4.1.0-alpha.12 instalada.** Na verificação anterior, com a Alpha 4, as três ações estavam registradas no macOS.
+**M1 — 4.1.0-alpha.13 instalada.** Na verificação anterior, com a Alpha 4, as três ações estavam registradas no macOS.
 Os scripts instalados de conversão e Markdown Inteligente processaram um PNG
 e um PDF fictícios. Os cinco Markdown novos receberam o rodapé da Alpha 4.
 O teste não incluiu o clique no Finder nem a escrita na área de transferência.
