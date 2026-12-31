@@ -6,13 +6,15 @@
 
 Passaram 51 testes unitários, `verify.py` e a verificação de sintaxe do instalador. No M1, duas fotos e dois PDFs geraram um aviso comparativo de CPF e identificaram o emissor da guia. Os originais foram preservados. A reanálise dos Markdown também passou em ordem inversa. Falta validar OCR e menu MSIX no Windows.
 
-Alpha 6 pronta para instalação manual. A última instalação confirmada no M1 é a Alpha 5. Sem publicação. Próxima etapa sugerida — 4.1, classificação de documentos veiculares. As etapas 2.4, 2.4.1 e 2.5 continuam no planejamento.
+Alpha 6 instalada manualmente no M1 e confirmada nos cinco rodapés. A revisão do lote confirmou um único alerta de CPF e o emissor da guia no individual e no consolidado. Sem publicação. Próxima etapa sugerida — 4.1, classificação de documentos veiculares. As etapas 2.4, 2.4.1 e 2.5 continuam no planejamento.
 
 | Ordem | Tarefa | Como saber que terminou |
 | --- | --- | --- |
 | 1 | [4.1 — Reconhecer documentos de veículos](docs/Melhorias-Futuras.md#rodada-4--documentos-e-identificadores-veiculares) | Identificar CRV, CRLV em papel, CRLV-e, ATPV-e e recibos. Manter leitura geral em casos ambíguos, inclusive em texto que só menciona uma placa. Conferir individuais e lote. |
 | 2 | 4.2 a 4.8 — Continuar a Rodada 4 | Seguir o checklist de RENAVAM, chassi, placas, identificadores auxiliares, imagens difíceis, cruzamento e regressão. |
 | 3 | [BH.1 a BH.8 — IPTU e ITBI](docs/Melhorias-Futuras.md#belo-horizonte--iptu-e-itbi) | Retomar pela cobertura de formatos. Avaliar os dados da PBH antes de decidir sobre a base local, o cálculo e as análises opcionais. |
+
+Consulte os [testes aleatórios](docs/Testes-Aleatorios/) ao iniciar e antes de concluir cada versão. A coleta de novos casos preserva a ordem acima.
 
 ## Ao trocar de Mac
 
@@ -30,7 +32,7 @@ no commit `73729e6`. Os testes do GitHub Actions passaram em macOS e Windows.
 
 O Mac mini já usa `~/Projetos/SamuelOCR`. Consulte [as decisões do projeto](CONTEXTO.md).
 
-**M1 — 4.1.0-alpha.4 instalada.** As três ações estão registradas no macOS.
+**M1 — 4.1.0-alpha.6 instalada.** Na verificação anterior, com a Alpha 4, as três ações estavam registradas no macOS.
 Os scripts instalados de conversão e Markdown Inteligente processaram um PNG
 e um PDF fictícios. Os cinco Markdown novos receberam o rodapé da Alpha 4.
 O teste não incluiu o clique no Finder nem a escrita na área de transferência.

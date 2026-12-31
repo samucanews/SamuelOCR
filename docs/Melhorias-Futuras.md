@@ -35,7 +35,7 @@ Prioridades recuperadas da proposta original para a Alpha 5. A numeração vale 
 ### Registro imobiliário histórico
 
 - [x] 2.3 — Separar matrícula atual, livro de notas e registro anterior. Testar a colisão de número em livros distintos e a referência comum à escritura e à ficha. [Metodologia e critérios de aceitação](Registro-Imobiliario-Historico.md).
-- [x] 2.3.1 — Alpha 6. Quando nome completo e contexto forem compatíveis, apontar CPFs que diferem em um dígito entre escritura e ficha. Mostrar posição, fontes e resultado de cada cálculo, sem unir pessoas ou substituir o original. Testar também homônimos e ausência de filiação. Contar a ocorrência uma vez.
+- [x] 2.3.1 — Alpha 6. Teste pós-instalação no M1 concluído com um único alerta comparativo. Quando nome completo e contexto forem compatíveis, apontar CPFs que diferem em um dígito entre escritura e ficha. Mostrar posição, fontes e resultado de cada cálculo, sem unir pessoas ou substituir o original. Testar também homônimos e ausência de filiação. Contar a ocorrência uma vez.
 - [ ] 2.4 — Ler atos tabulares e continuidade no verso. Separar datas e alterações da descrição do imóvel.
 - [ ] 2.4.1 — Testar R1 e R2 em colunas, inclusive confusão entre 1 e l. Conferir se a descrição de AV-3 legível no texto chega ao resumo, sem inferir situação atual.
 - [ ] 2.5 — Relacionar direitos e restrições aos atos, com fonte, limites e pendências. Manter moedas históricas e processos antigos em frentes separadas.
@@ -54,7 +54,7 @@ Prioridades recuperadas da proposta original para a Alpha 5. A numeração vale 
 #### Ordem sugerida quando a frente for retomada
 
 - [ ] **BH.1 — Leitura.** Comparar o Markdown individual e o Inteligente com exemplos fictícios. Variar espaços, zeros iniciais, letras, final `X`, município incerto e guias de outras cidades. Preservar alternativas e fontes, sem completar posições ausentes com zeros.
-- [x] **BH.1.1 — Município emissor.** Alpha 6. Reconhecer o cabeçalho da prefeitura dividido entre linhas, inclusive com sigla da guia entre os campos. Separar município emissor e endereço do contribuinte. Testar outras cidades e rótulos incompletos.
+- [x] **BH.1.1 — Município emissor.** Alpha 6. Teste pós-instalação no M1 concluído com emissor coincidente no individual e no consolidado. Reconhecer o cabeçalho da prefeitura dividido entre linhas, inclusive com sigla da guia entre os campos. Separar município emissor e endereço do contribuinte. Testar outras cidades e rótulos incompletos.
 - [ ] **BH.2 — Bases da PBH.** Avaliar Barreiro, Centro-Sul e Hipercentro. Verificar cobertura, sobreposição, datas, campos, tamanho, frequência de atualização, atribuição e permissões de redistribuição de cada conjunto.
 - [ ] **BH.3 — Consulta local opcional.** Avaliar SQLite e pacotes separados de cadastro e transações. Registrar origem, data de referência e versão. Avaliar atualizações via GitHub Actions. Manter a conversão offline sem os pacotes e sem transmitir documentos, índices ou endereços.
 - [ ] **BH.4 — Índice e endereço.** Buscar nos dois sentidos. Sugerir leituras semelhantes, como `S` e `5`, sem alterar o original. Mostrar candidatos quando houver várias unidades. Distinguir ausência de cobertura, índice não localizado e conflito entre dados.
@@ -90,6 +90,7 @@ Na etapa 12 (4.1-alpha.2.6.25), a comparação local com Tesseract passou de 23 
 
 ## Qualidade e cobertura
 
+Os [testes aleatórios](Testes-Aleatorios/) reúnem observações e propostas para avaliação. Ao incorporar uma melhoria, cite a ficha correspondente na tarefa.
 
 - [ ] Calibrar confiança por campo com amostras de referência. Medir separadamente reconhecimento, dígitos verificadores, vigência e restrições.
 - [ ] Ampliar a identificação de espelho, RENACH e código de segurança por geração e posição, sem confundir com registro ou CPF.

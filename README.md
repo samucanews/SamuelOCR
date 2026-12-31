@@ -1,78 +1,80 @@
 # SamuelOCR
 
-O **SamuelOCR** é um gerador de Markdown para macOS e Windows. Converte imagens, PDFs e outros documentos em texto organizado para leitura por pessoas e assistentes de IA.
+Transforme fotos, PDFs e outros documentos em **arquivos Markdown** pelo Finder ou pelo Explorador do Windows. O reconhecimento de texto (OCR) funciona no computador, inclusive sem internet após a instalação.
 
-Seu diferencial é o **Criar Markdown Inteligente**. Selecione vários arquivos para cruzar informações, localizar dados em comum e conferir possíveis divergências com a indicação do arquivo e da página, quando disponível. A análise funciona localmente e não exige uma conta em um serviço de IA.
+[Baixar para macOS ou Windows](https://github.com/samucanews/SamuelOCR/releases) · [Histórico de alterações](CHANGELOG.md) · [Documentação técnica](ARQUITETURA.md)
 
-Desenvolvido por **Samuel Vinicius Lustosa Chaves** com base no [Microsoft MarkItDown](https://github.com/microsoft/markitdown). O projeto combina conversão de documentos, reconhecimento óptico de caracteres (OCR) e organização de campos em português do Brasil.
+## Escolha o que fazer com os arquivos
 
-## Como usar
+| Se você quer… | Escolha | O que acontece |
+| --- | --- | --- |
+| Guardar uma transcrição | **Converter para Markdown** | Salva um arquivo `.md` ao lado do original. Se o nome já existir, numera a nova cópia. |
+| Colar o texto em outro aplicativo | **Copiar como Markdown** | Substitui o conteúdo da área de transferência pelo texto convertido. |
+| Conferir dados de um ou mais documentos | **Criar Markdown Inteligente** | Organiza os dados por fonte e destaca campos que precisam de revisão. Em lote, também gera os arquivos individuais. |
 
-| Ação | Resultado |
-|---|---|
-| Converter para Markdown | Salva o texto ao lado do original. |
-| Copiar como Markdown | Copia o conteúdo para a área de transferência. |
-| Criar Markdown Inteligente | Cria uma pasta com os arquivos individuais e uma análise conjunta. |
+Os originais são preservados. Você pode ler o Markdown em um editor de texto ou usá-lo com um assistente de IA de sua escolha. A conversão dispensa conta em serviços de IA.
 
-### Criar Markdown Inteligente · 4.1 Alpha 2
+## Instalação e primeiro uso
 
-1. Selecione os arquivos no Finder ou no Explorador.
-2. No Mac, clique com o botão direito e abra **Ações Rápidas**. No Windows 11 com a extensão instalada, use o menu moderno. No Windows clássico, para vários arquivos use **Enviar para → Criar Markdown Inteligente**.
-3. Abra a pasta **Markdown Inteligente** com data e hora ao lado do primeiro arquivo selecionado. Comece por **00 - Markdown Inteligente.md**.
+1. Em [Releases](https://github.com/samucanews/SamuelOCR/releases), escolha a versão desejada e baixe o ZIP do seu sistema em **Assets**. Os pacotes marcados como **Pre-release** são experimentais.
+2. Extraia a pasta inteira e execute o instalador com acesso à internet para baixar as dependências.
+3. Selecione um arquivo de teste, clique com o botão direito e escolha uma das ações acima.
 
-Com cinco arquivos processados, você recebe cinco Markdown individuais e um consolidado com o conteúdo completo. Com um arquivo, recebe apenas o Markdown analisado. O aplicativo processa um documento por vez, reutiliza arquivos Markdown existentes e registra falhas sem interromper o restante do lote.
+| Sistema | Requisitos e instalador | Onde encontrar as ações |
+| --- | --- | --- |
+| macOS | Apple Silicon, macOS 13 ou posterior e Homebrew. Execute `Instalar.command`. | No Finder, abra **Ações Rápidas**. Se necessário, habilite as ações em **Personalizar**. |
+| Windows | Windows 10 ou 11 x64 com WinGet. Execute `Instalar.cmd`. | No Explorador, use o menu de contexto. No Windows 11, abra **Mostrar mais opções**. Para vários arquivos, use **Enviar para → Criar Markdown Inteligente**. |
 
-O cruzamento procura CPF, CNPJ, matrícula civil e Código Nacional de Matrícula de imóveis (CNM) com dígitos compatíveis. Campos rotulados iguais, como nome, endereço e filiação, sugerem possíveis vínculos. Quando páginas com o mesmo CPF ou CNPJ apresentam valores diferentes, o relatório destaca os campos para revisão. Um identificador comum na página não garante que todos os dados pertençam à mesma pessoa. Confira as fontes antes de usar o resultado.
+O instalador do Mac faz backup das ações Markdown que substitui. O pacote para macOS ainda não é notarizado. No Windows, o pacote e a extensão opcional do menu moderno ainda não têm assinatura digital.
 
-### O que mudou na Alpha 2
+<details>
+<summary>Menu moderno do Windows 11 (opcional)</summary>
 
-- O consolidado reúne campos complementares por pessoa, empresa, referência de registro civil ou endereço e unidade. Cada valor remete à fonte. Divergências de grafia são mantidas para revisão.
-- Para certidões, compare livro, folha, termo, cartório e data. A mesma numeração pode existir em cartórios diferentes. No RG antigo, o resumo tenta identificar número, datas e referência de casamento.
-- Em guias compatíveis, o programa compara base de cálculo, alíquota impressa e imposto. Um pagamento de valor coincidente é uma hipótese para conferência. Se houver mais de uma unidade com o mesmo valor, o pagamento fica sem associação.
-- Arquivos ZIP passam por leitura sequencial. PDFs e imagens internos usam OCR. O relatório lista itens sem texto, protegidos por senha ou de formato sem suporte. Não há abertura de ZIPs aninhados. Limites por ZIP — 200 itens, 128 MiB por item e 512 MiB descompactados.
-- Para recuperar um ZIP que na versão anterior gerou apenas nomes de arquivos, selecione novamente o ZIP original. Um Markdown sem o conteúdo dos anexos não permite recuperá-los.
+O menu clássico funciona sem a extensão. Para testar o menu moderno em ambiente controlado, execute `AtivarMenu11.cmd` como administrador na mesma conta, se o arquivo estiver no pacote. A instalação pode afetar outras contas. Se o Windows bloquear a extensão, mantenha o menu clássico e preserve as políticas de segurança do sistema.
 
-A identificação dos campos depende da legibilidade e dos rótulos. Arquivos de origem não são alterados. O aplicativo evita incluir o caminho local do ZIP no relatório. Revise o conteúdo antes de compartilhar, inclusive dados pessoais, nomes de arquivos e caminhos que façam parte dos próprios documentos.
+</details>
 
-Em um PDF com texto selecionável, o programa tenta manter os rótulos próximos dos valores. Em uma foto ou digitalização, o OCR lê a imagem. O Markdown preserva a transcrição e, quando possível, inclui leituras alternativas, resumos e avisos de conferência.
+## Como conferir um lote
 
-## Documentos brasileiros
+Imagine que você tenha uma CNH e duas vias de uma certidão de casamento. Selecione os três arquivos e escolha **Criar Markdown Inteligente**. Abra a pasta com data e hora criada ao lado do primeiro arquivo selecionado.
 
-- **CNH, RG e CIN** — auxilia na leitura de nomes, datas e identificadores. A verificação matemática do CPF não confirma titularidade, autenticidade ou situação cadastral.
-- **Fichas cadastrais de locação** — em modelos reconhecidos, organiza as orientações para que a IA apresente os dados na sequência de preenchimento do seguro-fiança.
-- **Certidões, matrículas, faturas e outros documentos** — mantém a leitura geral mesmo quando não reconhece um modelo específico.
+```text
+Markdown Inteligente - …/
+├── 00 - Markdown Inteligente.md
+├── 01 - CNH.md
+├── 02 - Certidão antiga.md
+└── 03 - Certidão recente.md
+```
 
-Revise nomes, números, datas e valores no original. O OCR pode omitir informações ou confundir caracteres, especialmente em fotos desfocadas e documentos manuscritos.
+1. **Comece pelo arquivo 00.** Confira quantos arquivos foram processados e veja se há falhas, divergências ou outras pendências.
+2. **Compare as fontes.** Se houver dados suficientes, o relatório relaciona as vias do mesmo registro, distingue a data do casamento da emissão de cada via e destaca diferenças de grafia.
+3. **Revise os campos em dúvida.** Use o arquivo e a página indicados, quando disponíveis, para localizar o trecho no original. Os Markdown individuais trazem detalhes das leituras de OCR que o consolidado resume.
 
-## Instalação
+Com um único arquivo, a ação gera apenas o relatório com a análise e a transcrição. Também é possível selecionar arquivos Markdown existentes para reaproveitar leituras anteriores.
 
-Baixe o ZIP do seu sistema em [Releases](https://github.com/samucanews/SamuelOCR/releases) e extraia a pasta inteira. A instalação requer internet para obter as dependências.
+## O que o SamuelOCR reconhece
 
-### macOS
+- **Fotos, digitalizações e PDFs** — aproveita o texto selecionável e usa OCR para ler imagens. Quando o modelo é incerto, mantém a leitura geral.
+- **Documentos brasileiros** — procura campos como nomes, datas e identificadores em CNHs, RGs, CINs, certidões e matrículas de imóveis. Em fichas de locação reconhecidas, organiza os dados na ordem de preenchimento.
+- **Capturas de tela** — associa horários e domínios às linhas de tabelas e procura trechos sobrepostos entre capturas.
+- **Arquivos ZIP** — processa itens compatíveis e avisa sobre arquivos protegidos ou sem leitura. Não abre ZIPs aninhados. Os limites são 200 itens, 128 MiB por item e 512 MiB descompactados por pacote.
 
-Requer Apple Silicon, macOS 13 ou posterior e Homebrew. Execute `Instalar.command`. Se necessário, habilite as três ações no Finder em **Ações Rápidas → Personalizar**. O instalador faz backup das ações Markdown que substitui. O pacote ainda não é notarizado.
+## Revisão e privacidade
 
-### Windows 10 e 11 x64
+O OCR pode confundir caracteres ou omitir trechos. Confira nomes, números, datas e valores importantes no original. A confiança da leitura, o cálculo dos dígitos verificadores e o vencimento de um documento são avaliações separadas. **Dígitos compatíveis não comprovam autenticidade, titularidade ou situação cadastral.**
 
-Execute `Instalar.cmd` com o WinGet disponível. No Windows 11, as três ações ficam em **Mostrar mais opções**.
+O SamuelOCR não envia automaticamente a transcrição para uma IA nem consulta a Receita Federal. O Markdown e a área de transferência podem conter dados pessoais. Revise o conteúdo antes de compartilhá-lo e use exemplos fictícios ao relatar problemas no GitHub.
 
-> **Menu moderno do Windows 11 • instalação opcional**
->
-> A extensão está em fase alfa e ainda não tem assinatura digital. O menu clássico funciona sem ela. Para testar em ambiente controlado, execute `AtivarMenu11.cmd` como administrador na mesma conta, se disponível no pacote. A instalação pode afetar outras contas. Se houver bloqueio, mantenha o menu clássico e preserve as políticas de segurança do Windows.
+## Documentação
 
-## Privacidade
-
-O OCR de arquivos locais é executado no computador. O SamuelOCR não envia automaticamente a transcrição para um assistente de IA nem consulta a Receita Federal. O Markdown e a área de transferência podem conter dados pessoais. Antes de usar um serviço externo, revise o conteúdo e remova o que não for necessário. Use dados fictícios ao relatar problemas no GitHub.
-
-## Desenvolvimento
-
-O código compartilhado está em `core/`. O Mac usa Apple Vision e Tesseract. O Windows usa Tesseract e, quando disponível, RapidOCR.
-
-- No Mac, execute `python3 build.py macos`. Para recompilar o auxiliar, use `swiftc -target arm64-apple-macosx13.0 macos/Recursos/vision.swift -o macos/Recursos/vision`.
-- No Windows x64, execute `explorer\build.cmd` com MSVC e Windows SDK, depois `py -3.12 build.py windows`.
-- Os pacotes ficam em `dist/`. O GitHub Actions testa os dois sistemas. A posição dos comandos no menu moderno precisa de validação no Windows 11.
+- [Histórico de alterações](CHANGELOG.md) e [planejamento](docs/Melhorias-Futuras.md)
+- [Como interpretar o Markdown Inteligente](docs/Padrao-Markdown-Inteligente.md)
+- [Cálculos, fontes e limites das verificações](docs/Calculos/README.md)
+- [Arquitetura](ARQUITETURA.md) e [guia de desenvolvimento](DESENVOLVIMENTO.md)
 
 ## Licença e créditos
+
+Desenvolvido por **Samuel Vinicius Lustosa Chaves** com base no [Microsoft MarkItDown](https://github.com/microsoft/markitdown).
 
 Copyright © 2026 Samuel Vinicius Lustosa Chaves. O código original do SamuelOCR é distribuído sob a [licença MIT](LICENSE), a mesma licença do MarkItDown.
 

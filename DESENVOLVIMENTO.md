@@ -69,8 +69,7 @@ Teste as ações do Finder com uma imagem e um PDF fictícios, inclusive offline
 Com as dependências instaladas, rode os testes com o Python do projeto:
 
 ```bash
-py="$HOME/.local/share/uv/tools/markitdown/bin/python"
-test -x "$py" || py=python3
+py="$HOME/Library/Application Support/Samuel OCR/v4.0-alpha.1/runtime/bin/python"
 "$py" -m unittest discover -s tests -p 'test_*.py' &&
 "$py" verify.py
 ```
@@ -87,3 +86,17 @@ test -x "$py" || py=python3
   após `git fetch origin`. Evite forçar o envio.
 - Para uma pré-release, confira os dois jobs do mesmo commit, os ZIPs,
   as versões e os instaladores antes de publicar.
+
+## Compilação e distribuição
+
+O código compartilhado está em `core/`. O Mac usa Apple Vision e Tesseract. O Windows usa Tesseract e, quando disponível, RapidOCR.
+
+- No Mac, execute `python3 build.py macos`. Para recompilar o auxiliar, use `swiftc -target arm64-apple-macosx13.0 macos/Recursos/vision.swift -o macos/Recursos/vision`.
+- No Windows x64, execute `explorer\build.cmd` com MSVC e Windows SDK, depois `py -3.12 build.py windows`.
+- Os pacotes ficam em `dist/`. O GitHub Actions testa os dois sistemas. A posição dos comandos no menu moderno precisa de validação no Windows 11.
+
+## Como registrar mudanças
+
+- Durante o desenvolvimento, reúna as novidades no topo do [histórico](CHANGELOG.md), em uma seção **Ainda não publicado**. Descreva o efeito para quem usa o aplicativo e agrupe ajustes relacionados.
+- Ao publicar, substitua esse título pela versão com link para a release e a data de publicação. Inclua as etapas intermediárias na mesma entrada.
+- Revise o [README](README.md) quando mudarem os requisitos, a instalação, o uso, os resultados ou os limites do aplicativo. O link para Releases dispensa trocar o número da versão a cada publicação.

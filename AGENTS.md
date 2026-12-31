@@ -12,12 +12,39 @@ relativos à raiz do Git para que os comandos funcionem em outras máquinas.
 
 ## Ao receber novas tarefas
 
-Registre cada tarefa em [Melhorias futuras](docs/Melhorias-Futuras.md) com
+Para testes aleatórios, siga a seção abaixo. Para as demais tarefas,
+registre cada uma em [Melhorias futuras](docs/Melhorias-Futuras.md) com
 identificador, estado e critério de conclusão. Atualize [STATUS.md](STATUS.md)
 com a ordem recomendada e o próximo passo, inclusive quando a conversa for
 só de planejamento. Reutilize os dois arquivos para evitar listas conflitantes.
 Diferencie proposta, implementação, teste e publicação. Ao trocar de máquina,
 informe o que ainda está apenas local e siga [Desenvolvimento](DESENVOLVIMENTO.md).
+
+## Conversas simultâneas
+
+- Antes de editar, releia os arquivos envolvidos e confira `git status -sb`,
+  `git diff` e `git diff --cached` nos caminhos relevantes. Faça alterações
+  pontuais. Se algo mudou, releia e adapte a edição à versão atual.
+- Confira as diferenças novamente ao concluir. Preserve o trabalho alheio,
+  inclusive alterações ainda sem commit. Não restaure arquivos inteiros nem
+  inclua mudanças de outra conversa em um commit.
+
+## Testes aleatórios
+
+- Na coleta, grave apenas uma ficha em [Testes aleatórios](docs/Testes-Aleatorios/).
+  Não altere código, versão, histórico, planejamento ou STATUS.md nessa etapa.
+  A ficha substitui as atualizações gerais de início e conclusão da tarefa.
+- Consulte as fichas existentes. Crie o próximo `TA-NNN.md` em ordem numérica
+  com criação exclusiva (Python `open(caminho, "x")`). Se o número já estiver
+  ocupado, recalcule e tente novamente. Relacione casos semelhantes por link.
+- Registre data, ambiente, versão do rodapé e versão testada, objetivo,
+  método, resultado, limites e proposta com estado e critério de aceitação.
+  Anonimize os relatos. Não guarde originais, transcrições ou saídas reais no Git.
+- A conversa de desenvolvimento deve consultar a pasta ao iniciar e antes
+  de concluir cada versão, inclusive se houver fichas ainda sem commit.
+  Ao incorporar uma proposta, vincule a ficha à tarefa nova ou existente
+  no planejamento e atualize o STATUS.md conforme a prioridade definida.
+  Avise o usuário sobre regressões graves assim que identificadas.
 
 ## Versionamento
 

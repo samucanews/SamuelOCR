@@ -1,6 +1,8 @@
-# Histórico do SamuelOCR
+# Histórico de alterações do SamuelOCR
 
-Resumo das rodadas recentes. Consulte `git log --oneline` para o histórico completo.
+As mudanças estão agrupadas por versão publicada, da mais recente para a mais antiga. Cada entrada reúne também as melhorias intermediárias incluídas no pacote.
+
+[Baixar versões](https://github.com/samucanews/SamuelOCR/releases) · [Guia de uso](README.md)
 
 ## Ainda não publicado — 4.1.0-alpha.6
 
@@ -22,17 +24,30 @@ Resumo das rodadas recentes. Consulte `git log --oneline` para o histórico comp
 - O Markdown Inteligente mostra e conta o conflito entre o CNM e a matrícula ou o livro do cabeçalho na mesma página. O aviso cita a fonte e os valores divergentes. O Markdown individual também sinaliza o conflito no início.
 - Os pacotes, os instaladores e os rodapés seguem o [novo padrão de versão](VERSIONAMENTO.md). O consolidado continua reconhecendo documentos com o rodapé anterior.
 
-## 4.1-alpha.2.6.30 — 30/12/2026
+## [4.1-alpha.2.6.30](https://github.com/samucanews/SamuelOCR/releases/tag/v4.1-alpha.2.6.30) — 30/12/2026
 
-- O Markdown Inteligente relaciona pessoas e organiza a cronologia de certidões.
-- A análise distingue averbações, normaliza cartórios e sinaliza datas divergentes
-  entre nome e conteúdo do arquivo, preservando o original.
+### Certidões e vínculos entre pessoas
 
-## 4.1-alpha.2.6.25
+- **Vínculos documentados.** O Markdown Inteligente reúne vias do mesmo assento e apresenta os cônjuges, as fontes e as menções a averbações. Sem matrícula, sinaliza coincidências para revisão.
+- **Histórico das vias.** O relatório distingue casamento, registro, emissão e averbação. Destaca a emissão confirmada mais recente e separa as vias sem data. Só compara a idade da certidão com um prazo quando ele é informado.
+- **Identificação do cartório.** A comparação reconhece grafias como “primeiro” e “1º” e exige evidências adicionais para reunir serventias. Contatos e CNPJ identificados como pertencentes ao cartório ficam junto aos dados dele.
+- **Datas no nome do arquivo.** O Markdown individual e o consolidado avisam quando a data do nome diverge da emissão identificada. O aviso preserva as duas datas e o nome original.
 
-- Reconhecimento de dados técnicos em capturas e reconstrução de tabelas.
-- Detecção de sobreposições, cronologia de eventos e redução de alertas.
+## [4.1-alpha.2.6.25](https://github.com/samucanews/SamuelOCR/releases/tag/v4.1-alpha.2.6.25) — 30/12/2026
 
-## 4.1-alpha.2.6.19
+### Capturas de tela e tabelas
 
-- Comparação de leituras por campo e linha e sinalização de divergências de OCR.
+- O reconhecimento associa domínios, endereços de rede e horários às respectivas linhas, inclusive em capturas com fundo escuro.
+- O consolidado organiza eventos em ordem cronológica, identifica sobreposições entre capturas e separa registros sem posição temporal segura.
+- Avisos repetidos são agrupados por campo e linha. As alternativas e as fontes continuam disponíveis para conferência.
+
+### Melhorias intermediárias incluídas no pacote
+
+- **4.1-alpha.2.6.19** — comparação das leituras de OCR por campo e por linha, com indicação de confiança e divergências entre grafias semelhantes.
+- **4.1-alpha.2.6.13** — revisão dos resumos de CNH, das observações e das datas de validade. O consolidado organiza perfis e mantém referências aos arquivos individuais para auditoria.
+- **4.1-alpha.2** — leitura de PDFs e imagens dentro de ZIPs, com indicação de itens pendentes. O cruzamento passou a reunir dados complementares de pessoas, empresas, registros civis e imóveis.
+- **Windows** — correção das quebras de linha no Markdown individual e no texto copiado.
+
+## [4.1 Alpha 1](https://github.com/samucanews/SamuelOCR/releases/tag/v4.1.0-alpha.1) — 29/12/2026
+
+- A ação **Criar Markdown Inteligente** chegou ao Finder e ao Explorador do Windows. Ela reúne a análise do lote em um relatório, indica coincidências e divergências entre documentos e preserva as conversões individuais.
