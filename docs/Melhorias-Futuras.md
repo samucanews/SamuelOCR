@@ -152,6 +152,7 @@ Manter a leitura geral em caso de dúvida. Documentar cada cálculo em [Calculos
 - [x] 4.1.1 — Alpha 8. Corrigir a cópia dos módulos no macOS. Na atualização simulada de uma Alpha 7 incompleta, conferir todos os módulos instalados, converter PDF e imagem e gerar o consolidado sem falhas. Teste aprovado no M1.
 - [x] 4.1.2 — Alpha 10. Reconhecer o CRLV-e quando um rótulo da coluna vizinha vier junto ao título eletrônico. Conferir individual e consolidado, mantendo leitura geral em títulos ambíguos.
 - [x] 4.1.3 — Alpha 11. Reconhecer CRV quando o OCR juntar a sigla do órgão ao início do título. Exigir campos compatíveis e testar menções em texto comum, no individual e no consolidado.
+- [ ] 4.1.4 — Reconhecer sigla do órgão e UF no fim do título veicular. Testar CRLV fotografado nos dois relatórios, manter exigência de campos próximos e rejeitar frases comuns.
 - [x] 4.2 [RENAVAM](Calculos/Guia-RENAVAM.md) — Alpha 9 implementada e testada com dois PDFs no M1 — conferir a regra de módulo 11 e os formatos históricos. Preservar zeros iniciais e a leitura original. Comparar leituras divergentes do CRLV e DPVAT sem tratar o RENAVAM ou blocos de pagamento como CPF.
 - [x] 4.2.1 — Alpha 10. Evitar que um RENAVAM já identificado reapareça como possível CPF em uma leitura alternativa sem rótulo legível. Preservar CPF explícito e a transcrição.
 - [ ] 4.3 Chassi/VIN — verificar estrutura, ano-modelo e aplicabilidade do dígito na posição 9. Evitar exigir esse dígito universalmente.

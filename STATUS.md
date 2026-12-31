@@ -2,9 +2,11 @@
 
 ## Ordem recomendada
 
-**Versão local [4.1.0-alpha.11](VERSIONAMENTO.md) — etapas 4.1.3, 4.6.1 e 4.6.2 implementadas.** Alpha 11 pronta para instalação manual, sem publicação. Última instalação confirmada no M1 — Alpha 10.
+**Versão local [4.1.0-alpha.11](VERSIONAMENTO.md) — etapas 4.1.3, 4.6.1 e 4.6.2 implementadas.** Alpha 11 instalada no M1 e confirmada nos sete rodapés. Sem publicação.
 
 Passaram 77 testes unitários, `verify.py`, a conferência de sintaxe do instalador e a instalação temporária no M1. Três CRLV impressos e um eletrônico mantiveram a classificação e as duas divergências de RENAVAM. A foto de CRV foi reconhecida. Nos recortes, Apple Vision e Tesseract concordaram sobre as leituras de CPF e RENAVAM, ambas com dígitos compatíveis. O consolidado manteve duas pendências para conferir esses campos. Originais e Markdown anteriores preservados.
+
+Na revisão pós-instalação, seis documentos apresentaram um RENAVAM compatível cada. O CRV fotografado manteve as duas leituras recuperadas para conferência. Um CRLV adicional ficou sem classificação quando o OCR colocou a sigla do órgão após o título. Separar a sigla em memória confirmou a causa. Proposta 4.1.4 registrada.
 
 A releitura precisa de uma imagem e referências de posição. Não substitui a transcrição nem corrige automaticamente placa, chassi ou motor. A etapa 4.6 continua aberta para colunas, perspectiva e outros campos.
 
@@ -34,7 +36,7 @@ no commit `73729e6`. Os testes do GitHub Actions passaram em macOS e Windows.
 
 O Mac mini já usa `~/Projetos/SamuelOCR`. Consulte [as decisões do projeto](CONTEXTO.md).
 
-**M1 — 4.1.0-alpha.10 instalada.** Na verificação anterior, com a Alpha 4, as três ações estavam registradas no macOS.
+**M1 — 4.1.0-alpha.11 instalada.** Na verificação anterior, com a Alpha 4, as três ações estavam registradas no macOS.
 Os scripts instalados de conversão e Markdown Inteligente processaram um PNG
 e um PDF fictícios. Os cinco Markdown novos receberam o rodapé da Alpha 4.
 O teste não incluiu o clique no Finder nem a escrita na área de transferência.
