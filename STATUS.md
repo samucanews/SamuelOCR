@@ -4,11 +4,11 @@
 
 **Versão local [4.1.0-alpha.4](VERSIONAMENTO.md) — etapa 2.2.** O Markdown individual compara a matrícula do cabeçalho tabular com o CNM. No lote, o relatório relaciona a escritura à ficha e indica quando a leitura do cabeçalho depende de uma alternativa de OCR. A etapa 2.1 da Alpha 3 continua coberta pelos testes.
 
-No M1, o teste com dois PDFs e a reanálise dos Markdown anteriores localizaram o vínculo. Passaram 30 testes unitários e `verify.py`. A instalação do Finder foi preservada. Faltam testar o OCR no Windows, compilar o MSIX e ampliar a cobertura para outras disposições de campos. Não houve publicação.
+No M1, o teste com dois PDFs e a reanálise dos Markdown anteriores localizaram o vínculo. Passaram 30 testes unitários e `verify.py`. A Alpha 4 foi instalada no Finder do M1 e conferida pelos rodapés. Faltam testar o OCR no Windows, compilar o MSIX e ampliar a cobertura para outras disposições de campos. Não houve publicação.
 
-**Próxima etapa de desenvolvimento — 4.1**, limitada à classificação dos documentos veiculares.
+**Decisão pendente — [etapa 2.3](docs/Registro-Imobiliario-Historico.md).** Recomenda-se antecipar somente a separação entre matrícula atual e registro anterior. Motivo observado na Alpha 4 — o consolidado pode indicar zero divergências sem mostrar que há livros distintos com o mesmo número. A proposta foi documentada, sem implementação. Se adiada, retomar a etapa 4.1. As etapas 2.4 e 2.5 ficam para revisão futura.
 
-| Ordem | Tarefa | Como saber que terminou |
+| Ordem após a decisão | Tarefa | Como saber que terminou |
 | --- | --- | --- |
 | 1 | [4.1 — Reconhecer documentos de veículos](docs/Melhorias-Futuras.md#rodada-4--documentos-e-identificadores-veiculares) | Identificar CRV, CRLV em papel, CRLV-e, ATPV-e e recibos. Manter leitura geral em casos ambíguos, inclusive em texto que só menciona uma placa. Conferir individuais e lote. |
 | 2 | 4.2 a 4.8 — Continuar a Rodada 4 | Seguir o checklist de RENAVAM, chassi, placas, identificadores auxiliares, imagens difíceis, cruzamento e regressão. |
@@ -30,9 +30,10 @@ no commit `73729e6`. Os testes do GitHub Actions passaram em macOS e Windows.
 
 O Mac mini já usa `~/Projetos/SamuelOCR`. Consulte [as decisões do projeto](CONTEXTO.md).
 
-O M1 recebeu a versão 4.1-alpha.2.6.30. Passaram os 18 testes unitários e
-`verify.py`. Com a rede bloqueada para os processos de teste, Vision e
-Tesseract leram a imagem fictícia. Os scripts das ações registradas geraram
-os Markdown individuais e o consolidado de um PNG e um PDF, sem falhas.
-A saída de cópia foi conferida em arquivo. A interação pelo menu do Finder
-e a gravação na área de transferência ficaram sem teste. Ver [guia local](DESENVOLVIMENTO.md).
+**M1 — 4.1.0-alpha.4 instalada.** As três ações estão registradas no macOS.
+Os scripts instalados de conversão e Markdown Inteligente processaram um PNG
+e um PDF fictícios. Os cinco Markdown novos receberam o rodapé da Alpha 4.
+O teste não incluiu o clique no Finder nem a escrita na área de transferência.
+O teste com rede bloqueada foi feito na versão anterior, 4.1-alpha.2.6.30.
+
+A instalação é manual pelo usuário. Entregar o comando e só instalar mediante pedido expresso. Conferir a versão instalada pelos rodapés de uma nova conversão quando disponíveis. Ver [guia local](DESENVOLVIMENTO.md).
