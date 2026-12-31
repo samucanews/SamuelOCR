@@ -56,7 +56,7 @@ def report(raw):
                          unicodedata.normalize('NFC',main).lower().replace('í','i'))
     ids.update(h.replace('.','') for h in headers)
     if len(ids)>1:
-        return '## Conferência imobiliária\n\nMatrículas distintas. Confira os atos e as áreas separadamente no original.\n\n'
+        return '## Conferência imobiliária\n\nAs leituras indicam números de matrícula diferentes. Confira se há erro de OCR ou fichas distintas antes de associar atos e áreas.\n\n'
     lines = areas(fold(main))
     if not entries and not headers:
         return '\n'.join(lines)+'\n' if lines else ''

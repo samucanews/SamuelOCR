@@ -107,3 +107,7 @@ Uma distância de até dois dias tem preferência sobre a faixa de três a sete 
 O bloco de observações separa código, interpretação e confirmação. Uma letra provável não comprova uma restrição. EAR sem evidência fica como não confirmada. A transcrição bruta permanece disponível para auditoria e pode conter ruído. A lista de identificadores aponta os arquivos usados no cálculo.
 
 Consulte as [melhorias futuras](Melhorias-Futuras.md).
+
+## Matrícula, CNM e escritura
+
+Na seção de cruzamento imobiliário, identificar arquivo e página de cada referência, matrícula, CNM completo, serventia e município. Mostrar a origem alternativa do cabeçalho também nas pendências. Tratar a coincidência como evidência para revisão. Ver [critérios e limites](Calculos/Guia-CNM-CNJ.md).

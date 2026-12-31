@@ -45,6 +45,20 @@ assert int(base + calculado) % 97 == 1
 - Uma página sem cabeçalho comparável pode ter CNM compatível. A ausência de um segundo campo limita apenas a comparação.
 - Preserve o PDF original junto ao Markdown. O número isolado da matrícula não basta para executar o cálculo.
 
+## Cabeçalho tabular e escritura
+
+Nas fichas com colunas de matrícula e imóvel, a leitura pode trazer primeiro uma linha de números e depois os rótulos de lote e quadra. Exemplo fictício:
+
+```text
+MATRÍCULA   IMÓVEL   Registro anterior
+12.345      05       21      99
+            LOTE     QUADRA  SEÇÃO
+```
+
+O aplicativo compara a primeira coluna com o número local do CNM da mesma página. Uma leitura alternativa é identificada como tal e exige conferência. O número junto a “Registro anterior”, isoladamente, não identifica a matrícula atual.
+
+O consolidado procura uma escritura pública com referência explícita à matrícula, ao número do registro de imóveis e ao município. A ficha deve ter cabeçalho compatível e CNM do livro 2 com dígitos compatíveis. UFs explicitamente diferentes impedem o vínculo. Se houver vários CNMs candidatos, o relatório pede conferência. A coincidência dos campos não comprova que a transmissão foi registrada.
+
 ## Código e testes
 
-Consulte [cnm.py](../core/cnm.py), [review.py](../core/review.py) e [testes.py](../core/testes.py). Na raiz do repositório, execute `python3 verify.py` em um ambiente com as dependências do projeto. Os testes usam dados sintéticos.
+Consulte [cnm.py](../../core/cnm.py), [review.py](../../core/review.py), [testes.py](../../core/testes.py) e [testes de cruzamento](../../tests/test_cnm.py). Na raiz do repositório, execute `python3 verify.py` em um ambiente com as dependências do projeto. Os testes usam dados sintéticos.

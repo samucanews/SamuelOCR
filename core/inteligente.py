@@ -268,6 +268,7 @@ def analyze(files):
     holder_keys={}
     strong, weak = defaultdict(set),defaultdict(set)
     index = cruzamento.Index()
+    properties = cnm.PropertyLinks()
     warnings = []
     for i,path in files:
         data = path.read_text(encoding='utf8')
@@ -285,8 +286,12 @@ def analyze(files):
                             target=conflicts if conflict else warnings
                             target.append(f'- {source(ref)} · linha {number} — {item}')
                 check = cnm.check_page(raw)
+                location = (i, page or '1')
+                properties.collect(location, body, check)
+                if check.header_note:
+                    warnings.append(f'- {source(location)} — CNM · {check.header_note}')
                 if check.conflict:
-                    origin = source((i, page or '1'))
+                    origin = source(location)
                     conflicts.append(f'- {origin} — CNM · {check.status}')
                 reminder=validade.notice(raw,summary)
                 if reminder:
@@ -366,6 +371,9 @@ def analyze(files):
             row=f'- {kind} · {display} — '+', '.join(map(source,sorted(refs)))
             rows.extend(tagged([row],*labels) if labels else [row])
     profiles = index.finish()
+    property_rows = properties.render(source, linked, warnings)
+    if property_rows:
+        profiles = {'Matrícula, CNM e escritura': property_rows, **profiles}
     family = family_links(entries,linked)
     for parents,holders in shared.items():
         if len(holders)>1 and len({shared_ids[r] for r in holders.values()})==len(holders):

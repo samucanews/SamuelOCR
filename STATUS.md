@@ -2,9 +2,9 @@
 
 ## Ordem recomendada
 
-**Versão local [4.1.0-alpha.3](VERSIONAMENTO.md) — etapa 2.1 concluída em testes locais.** Sem publicação. O lote fictício de três arquivos agora conta uma divergência e identifica a matrícula 43 do arquivo 02, página 1, em conflito com 0000042 no CNM. A comparação entre páginas distintas continua em aberto.
+**Versão local [4.1.0-alpha.4](VERSIONAMENTO.md) — etapa 2.2.** O Markdown individual compara a matrícula do cabeçalho tabular com o CNM. No lote, o relatório relaciona a escritura à ficha e indica quando a leitura do cabeçalho depende de uma alternativa de OCR. A etapa 2.1 da Alpha 3 continua coberta pelos testes.
 
-Passaram 25 testes unitários e `verify.py`. O instalador do Mac passou em pasta temporária com PNG e PDF fictícios, Tesseract e Apple Vision, sem substituir as ações do Finder. O manifesto gerado indica MSIX 4.1.0.38. A compilação e o teste do menu no Windows ainda estão pendentes.
+No M1, o teste com dois PDFs e a reanálise dos Markdown anteriores localizaram o vínculo. Passaram 30 testes unitários e `verify.py`. A instalação do Finder foi preservada. Faltam testar o OCR no Windows, compilar o MSIX e ampliar a cobertura para outras disposições de campos. Não houve publicação.
 
 **Próxima etapa de desenvolvimento — 4.1**, limitada à classificação dos documentos veiculares.
 

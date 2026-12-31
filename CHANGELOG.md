@@ -2,6 +2,11 @@
 
 Resumo das rodadas recentes. Consulte `git log --oneline` para o histórico completo.
 
+## Ainda não publicado — 4.1.0-alpha.4
+
+- O SamuelOCR compara o campo de matrícula de fichas tabulares com o CNM e informa quando o número depende de uma leitura alternativa.
+- O Markdown Inteligente relaciona a ficha à escritura pelo número de matrícula, registro de imóveis e município. Mostra as duas fontes e pede conferência quando há mais de um CNM candidato.
+
 ## Ainda não publicado — 4.1.0-alpha.3
 
 - O Markdown Inteligente mostra e conta o conflito entre o CNM e a matrícula ou o livro do cabeçalho na mesma página. O aviso cita a fonte e os valores divergentes. O Markdown individual também sinaliza o conflito no início.

@@ -13,6 +13,7 @@ Prioridades recuperadas da proposta original para a Alpha 5. A numeração vale 
 | 1 | CNM de matrículas imobiliárias | Implementado. [Cálculo e limites](Calculos/Guia-CNM-CNJ.md) |
 | 2 | Cruzamento entre CNM e matrícula | Parcial. Compara matrícula e livro, quando legíveis, no cabeçalho da mesma página. |
 | 2.1 | Divergências do CNM no Markdown Inteligente | Corrigido e testado localmente em `4.1.0-alpha.3`. |
+| 2.2 | Cabeçalho tabular, CNM e escritura | Testado localmente em `4.1.0-alpha.4`. |
 | 3 | Processos judiciais CNJ | Pendente |
 | 4 | Boletos bancários | Pendente |
 | 5 | Contas de consumo e arrecadação | Pendente |
@@ -27,7 +28,8 @@ Prioridades recuperadas da proposta original para a Alpha 5. A numeração vale 
 
 - [x] Reproduzido em teste manual com texto fictício. Usou-se o caso do CNM `123456.3.0000042-28` em três arquivos. No primeiro, o cabeçalho indica matrícula 42 e livro 3. No segundo, matrícula 43 e livro 3. No terceiro, o CNM e o cabeçalho ficam em páginas distintas.
 - [x] 2.1 — [Teste automatizado](../tests/test_cnm.py) com uma divergência no segundo arquivo. O resumo preserva a coincidência dos códigos e mostra o conflito de matrícula ou livro uma vez por ficha, com arquivo e página.
-- [ ] Em etapa separada, avaliar o cruzamento entre páginas e arquivos quando houver evidência de que pertencem à mesma ficha. Se faltar vínculo seguro, explicitar a dúvida. Testar matrículas de mesmo número em serventias distintas.
+- [x] 2.2 — Reconhecer a matrícula na primeira coluna da ficha antiga. Relacionar a escritura pela matrícula, número do registro de imóveis e município. Conferir origem da leitura e páginas. Testar homônimos de outras serventias e CNMs incompatíveis.
+- [ ] Ampliar a cobertura de modelos e comparar CNM e cabeçalho em páginas distintas somente com evidência de continuidade da ficha. Conferir divergências de OCR nos atos sem presumir que indicam imóveis diferentes.
 
 ### Belo Horizonte — IPTU e ITBI
 
