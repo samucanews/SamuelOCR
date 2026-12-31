@@ -3,10 +3,12 @@ from collections import defaultdict
 from pathlib import Path
 import re
 
-from PIL import ImageFilter, ImageOps
+from PIL import Image, ImageFilter, ImageOps
 
+import numpy as np
 import forms
 import veiculos
+from evidencia_veicular import Evidence,quality
 
 SECTION = 'Identificadores auxiliares do veículo'
 LIMIT = ('Conferência de leitura, sem validação de dígitos ou autenticidade. '
@@ -96,21 +98,41 @@ def check(raw,location):
     paper = veiculos.classify(main)
     fields = labels(main)
     data = defaultdict(lambda:defaultdict(list))
-    parts = [('principal',main)]
+    evidence = defaultdict(Evidence)
+    parts = [('principal',main,'')]
     for i,(title,body) in enumerate(_ALT.findall(raw),1):
         crop = title.startswith(_CROP)
-        parts.append(('recorte' if crop else f'alternativa {i}',body))
-    for source,body in parts:
+        parts.append(('recorte' if crop else f'alternativa {i}',body,title))
+    for source,body,title in parts:
         for field,value in scan(body,bool(paper and paper[0]==veiculos.CRV)):
             if source!='principal' and field not in fields and source!='recorte':
                 continue
+            if source=='recorte':
+                evidence[field].add(value,title)
             if source not in data[field][value]:
                 data[field][value].append(source)
     rows,alerts = [],[]
+    # Confrontar potência apenas com unidade explícita, sem inferir pelo modelo.
+    cv = re.compile(r'(?<![\d.,])([0-9]{2,4})[ ]*CV\b',re.I)
+    original = cv.findall(main)
+    if len(original)==1:
+        alternatives = sorted({n for _,body in _ALT.findall(raw) for n in cv.findall(body)
+                               if int(n)!=int(original[0])})
+        if alternatives:
+            alerts.append(f'- {location} · Potência — {original[0]} CV na leitura principal e '+
+                          ' / '.join(alternatives)+' CV em alternativas. Confira no original.')
     for field in sorted(fields|data.keys()):
         options = data[field]
         prefix = f'- {location} · {field}'
-        for value,sources in options.items():
+        best,why = evidence[field].choose(options)
+        partial = field==MOTOR and any(len(v)<9 and 'principal' in src for v,src in options.items())
+        if partial:
+            best,why = None,''
+        hidden = 0
+        for value,sources in sorted(options.items(),key=lambda pair:pair[0]!=best):
+            if ((best and best!=value) or partial) and 'principal' not in sources:
+                hidden += 1
+                continue
             if field.startswith(SEC):
                 note = '11 dígitos · valor reservado à auditoria'
                 if len(options)>1:
@@ -119,18 +141,22 @@ def check(raw,location):
                 note = 'mascarado no documento'
             else:
                 note = '`'+value+'`'
-            entry = prefix+' — '+note+' · '+', '.join(sources)+'.'
+            if best==value and field.startswith(SEC):
+                note += ' · ver '+', '.join(sorted({t for _,t in evidence[field].votes[value]}))
+            entry = prefix+' — '+note+' · '+', '.join(sources)+(why if best==value else '')+'.'
             if entry not in rows:
                 rows.append(entry)
+        if hidden:
+            rows.append(f'- {location} · Outras leituras de {field[:1].lower()+field[1:]} na auditoria individual — {hidden}.')
         reason = None
         if not options:
             reason = 'sem leitura segura'
+        elif partial:
+            reason = 'leitura possivelmente parcial'
         elif len(options)>1:
             reason = 'leituras divergentes'
         elif not any('principal' in s for s in options.values()):
             reason = 'somente em leitura alternativa'
-        elif field==MOTOR and len(next(iter(options)))<9:
-            reason = 'leitura possivelmente parcial'
         if reason:
             alerts.append(prefix+' — '+reason+'. Confira no original.')
     return rows,alerts
@@ -157,14 +183,14 @@ def regions(reading,image,paper):
             if not 7<=h<=.09*image.height:
                 continue
             def crop(left,top,right,bottom):
-                return image.crop((x+left*h,y+top*h,x+right*h,y+bottom*h)).convert('L')
+                return image.crop((x+left*h,y+top*h,x+right*h,y+bottom*h))
             # Linhas sobrepostas no canto superior de um CRV em papel.
             if (paper and i<6 and f.x>.45 and f.y<.30 and re.match(r'N[º°O]',f.text,re.I)
                     and sum(c.isdigit() for c in f.text)>=9 and
                     any(g is not f and g.x>f.x and 0<g.y-f.y<f.h and g.text.isdigit()
                         and len(g.text)>=5 for g in line)):
                 yield CRV,crop(.55,-.58,6.1,.02),h,False
-                yield SEC+'CRV',crop(.53,-.12,5.9,.6),h,False
+                yield SEC+'CRV',crop(.53,-.12,5.9,.6),h,'sobreposto'
             security_label = veiculos.SECURITY_LABEL.search(f.text)
             field = (security(security_label['kind']) if security_label else
                      CRV if _CRV.search(f.text) else MOTOR if _MOTOR.search(f.text) else None)
@@ -185,8 +211,33 @@ def regions(reading,image,paper):
                     break
 
 
+def treatments(field,pic,h,layout):
+    from campos_veiculares import enhance
+    gray = pic.convert('L')
+    if field==MOTOR:
+        for k in (6,8):
+            yield f'{k}%',enhance(gray,k)
+        # Atenuar tinta colorida em carimbos e assinaturas. O traço
+        # original permanece disponível mesmo se o filtro apagar detalhes.
+        rgb = np.asarray(pic.convert('RGB'),dtype=float)
+        high = rgb.max(axis=2)
+        clean = Image.fromarray(np.clip(high+1.5*(high-rgb.min(axis=2)),0,255).astype('uint8'))
+        for name,layer in [('tinta',clean),('canal azul',pic.convert('RGB').getchannel('B'))]:
+            yield name,ImageOps.autocontrast(layer.filter(ImageFilter.GaussianBlur(.025*h)),cutoff=(13,18))
+        # Limitar o efeito de rubricas e bordas na parte inferior da linha.
+        if layout is True:
+            strip = gray.crop((round(.15*h),round(.22*h),gray.width-round(.4*h),gray.height-round(.26*h)))
+            yield 'faixa central',ImageOps.autocontrast(strip,cutoff=(4,7))
+        return
+    for label,layer in [('',gray),('linha inferior ',gray.crop((0,round(.06*h),gray.width,gray.height)))]:
+        if label and layout!='sobreposto':
+            continue
+        yield label+'cinza',layer
+        yield label+'contraste',ImageOps.autocontrast(layer.filter(ImageFilter.GaussianBlur(.035*h)),cutoff=(15,18))
+
+
 def recover(raw,images,folder,helper):
-    from campos_veiculares import enhance,read_crop
+    from campos_veiculares import read_crop
     model = veiculos.classify(raw)
     if not model:
         return ''
@@ -196,7 +247,7 @@ def recover(raw,images,folder,helper):
     needed = labels(main)-known.keys()
     if paper:
         needed.update({CRV,SEC+'CRV'}-known.keys())
-    if _MOTOR.search(main) and (paper or len(known.get(MOTOR,''))<9):
+    if _MOTOR.search(main) and (paper or model[0]==veiculos.PARTIAL or len(known.get(MOTOR,''))<9):
         needed.add(MOTOR)
     if not needed:
         return ''
@@ -207,10 +258,8 @@ def recover(raw,images,folder,helper):
             if field not in needed:
                 continue
             needed.remove(field)
-            variants = [('6%',enhance(gray,6)),('8%',enhance(gray,8))] if field==MOTOR else [
-                ('cinza',gray),('contraste',ImageOps.autocontrast(
-                    gray.filter(ImageFilter.GaussianBlur(.035*h)),cutoff=(15,18)))]
-            for variant,pic in variants:
+            for variant,pic in treatments(field,gray,h,inline):
+                variant += quality(gray)
                 ImageOps.expand(pic,12,255).save(path)
                 for engine,text in read_crop(path,helper,vin=field==MOTOR):
                     value = text.strip()

@@ -3,6 +3,7 @@ import re
 from quality import norm
 
 SECTION = 'Documentos veiculares'
+PARTIAL = 'Possível fragmento veicular'
 CRV = 'CRV (padrão em papel)'
 CRLV = 'CRLV (padrão em papel)'
 DIGITAL = 'CRLV-e'
@@ -70,9 +71,35 @@ def classify(raw):
     if result:
         for alternative in parts[1::2]:
             other = _reading(alternative)
-            if other and other[0] != result[0]:
+            if other and PARTIAL not in (result[0],other[0]) and other[0] != result[0]:
                 return None
     return result
+
+
+def _fragment(lines):
+    # Evitar promover listas, narrativas, formulários conflitantes ou uma
+    # placa solta. Usar apenas a leitura principal da própria página.
+    text = '\n'.join(lines)
+    if re.search(r'\b(?:CRLV|CRV|CERTIFICADO|ATPV|MULTA|NOTIFICACAO|INFRACAO|CONTRATO|APRESENTAR)\b',text):
+        return None
+    if not re.search(r'\b(?:PLACA|CHASSIS?|RENAVAM)\b',text):
+        return None
+    for start,line in enumerate(lines):
+        if not any(_LABELS[k].search(line) for k in _IDS):
+            continue
+        block = lines[start:start+24]
+        rows = [{k for k,p in _LABELS.items() if p.search(line)}
+                for line in block if len(line)<=110]
+        ids = set().union(*rows) & _IDS
+        if len(ids)<2 or sum(bool(row & _IDS) for row in rows)<2:
+            continue
+        local = '\n'.join(block)
+        if not re.search(r'\b(?:ANO (?:FAB|MOD)\w*|CPF CNPJ|PLACA ANT\w*|ESPECIE TIPO|EXERCICIO)\b',local):
+            continue
+        if not re.search(r'\b(?:[A-Z]{3} ?\d[A-Z0-9]\d{2}|\d{9,11}|[A-Z0-9]{17})\b',local):
+            continue
+        found = set().union(*rows)
+        return PARTIAL,[k for k in _FIELDS if k in found]
 
 
 def _reading(main):
@@ -83,7 +110,9 @@ def _reading(main):
     # Um título digital pode ocupar duas linhas e conter o título antigo completo.
     hits = [(kind,m) for kind,m in hits if not any(
         other.start() <= m.start() and other.end() > m.end() for _,other in hits)]
-    if not hits or len({kind for kind,_ in hits})!=1:
+    if not hits:
+        return _fragment(lines)
+    if len({kind for kind,_ in hits})!=1:
         return None
     kind,match = hits[0]
     start = header.count('\n',0,match.end())+1
@@ -125,6 +154,11 @@ def row(raw, location):
     result = classify(raw)
     if result:
         kind, fields = result
+        if kind==PARTIAL:
+            missing = sorted(_IDS-set(fields))
+            note = ' Rótulos ausentes — '+', '.join(missing)+'.' if missing else ''
+            return (f'- {location} · [CONFERIR] {PARTIAL}. Título não identificado. '
+                    'Modelo indeterminado. Rótulos encontrados — '+', '.join(fields)+'.'+note)
         return f'- {location} · Modelo provável — {kind}. Rótulos encontrados — '+', '.join(fields)+'.'
 
 

@@ -48,7 +48,13 @@ As contagens da etapa 1 referem-se aos itens das listas, independentemente de qu
 
 ## Documentos veiculares
 
-Mostrar o modelo provável, os rótulos encontrados e a página. No consolidado, incluir o arquivo de origem. Avaliar cada página separadamente. Exigir um título e campos próximos coerentes na leitura principal. Se outra leitura completa apontar modelo diferente, manter a transcrição geral. O modelo impresso descreve o padrão do formulário, sem inferir o suporte original pelo tipo de arquivo.
+Mostrar o modelo provável, os rótulos encontrados e a página. No consolidado, incluir o arquivo de origem. Avaliar cada página separadamente. Para atribuir um modelo, exigir um título e campos próximos coerentes na leitura principal. Se outra leitura completa apontar modelo diferente, manter a transcrição geral. O modelo impresso descreve o padrão do formulário, sem inferir o suporte original pelo tipo de arquivo.
+
+Sem título reconhecido, admitir **Possível fragmento veicular** apenas com dois identificadores entre placa, RENAVAM e chassi em linhas próximas, sinais de formulário e valor compatível com o contexto. Mostrar rótulos ausentes e manter o modelo indeterminado. Uma placa isolada ou uma menção em multa não basta.
+
+Para placas, motor, número do CRV e códigos de segurança, ordenar releituras pelo número de mecanismos independentes, pela coincidência entre os campos de placa e pelo número de tratamentos distintos. Não contar o mesmo mecanismo e tratamento duas vezes. Um recorte pequeno, com pouco contraste ou pouco detalhe não contribui para a preferência. Exigir duas releituras e não escolher em empate. Uma repetição do mesmo mecanismo é evidência mais fraca que a concordância entre mecanismos. A marca [PROVÁVEL] não é uma probabilidade estatística.
+
+Conservar a leitura principal, os avisos e as alternativas no individual. Indicar quantas alternativas ficaram só na auditoria. Para a segurança, mencionar os tratamentos que coincidiram sem reproduzir o código. Se o motor parecer parcial, manter a dúvida mesmo com uma opção mais longa. Sinalizar potências diferentes com unidade CV na mesma página.
 
 Aceitar rótulos conhecidos da coluna vizinha ao fim do título eletrônico. Na identificação do modelo, citar apenas o rótulo do código de segurança. Preservar o valor na transcrição. Na mesma página, excluir das sugestões de CPF as repetições exatas de RENAVAM e de códigos de segurança identificados, salvo quando houver um rótulo explícito de CPF. No resumo de rede, desconsiderar a combinação de rótulo e código veicular confundida com domínio e porta.
 

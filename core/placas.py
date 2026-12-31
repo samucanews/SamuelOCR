@@ -9,6 +9,7 @@ import campos_veiculares
 import cpfcheck
 import forms
 import veiculos
+from evidencia_veicular import Evidence,quality
 
 SECTION = 'Conferência de placas'
 LIMIT = 'O formato não confirma a leitura nem a titularidade. Confira as alternativas no original.'
@@ -54,15 +55,15 @@ def scan(text):
                     break
 
 
-def readings(raw):
+def readings(raw,evidence=None):
     codes = {field:defaultdict(list) for field in _FIELDS}
     issues = defaultdict(list)
     main = raw.split('<details>')[0]
-    parts = [('principal',main)]
+    parts = [('principal',main,'')]
     for n,(title,body) in enumerate(_ALT.findall(raw),1):
         source = 'recorte' if title.startswith('Recorte veicular · placa') else f'alternativa {n}'
-        parts.append((source,body))
-    for source,body in parts:
+        parts.append((source,body,title))
+    for source,body,source_title in parts:
         for field,code,uf in scan(body):
             if not code:
                 if source=='principal':
@@ -74,23 +75,33 @@ def readings(raw):
                 if source=='principal':
                     issues[field].append('UF '+uf)
                 uf = ''
+            if source=='recorte' and evidence is not None:
+                evidence[field].add((code,uf),source_title)
             if source not in codes[field][code,uf]:
                 codes[field][code,uf].append(source)
     return codes,issues
 
 
 def check(raw,location):
-    codes,issues = readings(raw)
+    evidence = {field:Evidence() for field in _FIELDS}
+    codes,issues = readings(raw,evidence)
     rows,alerts = [],[]
     common = {c for c,u in codes['atual']} & {c for c,u in codes['anterior']}
     for field,values in codes.items():
         prefix = f'- {location} · Placa {field}'
         distinct = {c for c,u in values}
         states = {u for c,u in values if u}
-        for (code,uf),sources in values.items():
+        best,why = evidence[field].choose(values,{k for k in values if k[0] in common})
+        hidden = 0
+        for (code,uf),sources in sorted(values.items(),key=lambda pair:pair[0]!=best):
+            if best and (code,uf)!=best and 'principal' not in sources and code not in common:
+                hidden += 1
+                continue
             style = 'antiga' if code[4].isdigit() else 'Mercosul'
             state = ' · UF '+uf if uf else ''
-            rows.append(f"{prefix} `{display(code)}` · {style}{state} · {', '.join(sources)}.")
+            rows.append(f"{prefix} `{display(code)}` · {style}{state} · {', '.join(sources)}{why if (code,uf)==best else ''}.")
+        if hidden:
+            rows.append(f'- {location} · Outras leituras de placa {field} na auditoria individual — {hidden}.')
         reasons = []
         if issues[field]:
             reasons.append('leitura fora do padrão ('+', '.join(dict.fromkeys(issues[field]))+')')
@@ -147,10 +158,10 @@ def crops(reading,image,field):
                 span = 7.5 if field=='anterior' else 5.8
                 gray = image.crop((x-.3*h,y-.75*h,x+span*h,y+.75*h)).convert('L')
                 for k in (7,9):
-                    yield f'{k}%',ImageOps.expand(campos_veiculares.enhance(gray,k),12,255)
+                    yield f'{k}%'+quality(gray),ImageOps.expand(campos_veiculares.enhance(gray,k),12,255)
                 if field=='atual':
                     blur = gray.filter(ImageFilter.GaussianBlur(.04*h))
-                    yield 'contraste',ImageOps.expand(ImageOps.autocontrast(blur,cutoff=(15,18)),12,255)
+                    yield 'contraste'+quality(gray),ImageOps.expand(ImageOps.autocontrast(blur,cutoff=(15,18)),12,255)
                 return
 
 

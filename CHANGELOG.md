@@ -4,6 +4,13 @@ As mudanças estão agrupadas por versão publicada, da mais recente para a mais
 
 [Baixar versões](https://github.com/samucanews/SamuelOCR/releases) · [Guia de uso](README.md)
 
+## Ainda não publicado — 4.1.0-alpha.15
+
+- Identifica possíveis fragmentos veiculares quando faltam os títulos e há campos suficientes na mesma página.
+- Relê a linha inferior de números sobrepostos e testa filtros de cor e recortes menores em campos de motor atravessados por assinaturas ou carimbos.
+- Ordena candidatos de placas e identificadores auxiliares pela qualidade do recorte, repetição e concordância entre mecanismos. Resume alternativas mais fracas e preserva a auditoria individual e os alertas.
+- Avisa quando leituras da potência em CV divergem.
+
 ## Ainda não publicado — 4.1.0-alpha.14
 
 - Separa número do CRV, códigos de segurança e motor por página nos dois relatórios. Indica campos mascarados, leituras parciais e divergências. Mantém os códigos completos na auditoria individual.

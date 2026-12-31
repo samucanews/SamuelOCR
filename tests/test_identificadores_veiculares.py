@@ -64,7 +64,7 @@ class Identifiers(unittest.TestCase):
             dict(text='123456',x=.65,y=.156,h=.02)],size)
         samples=[(reading,Image.new('L',size,255))]
         with tempfile.TemporaryDirectory() as tmp,patch('campos_veiculares.read_crop') as reader:
-            reader.side_effect=[[('Teste',n)] for n in (SERIAL,SERIAL,CODE,'00123456788')]
+            reader.side_effect=[[('Teste',n)] for n in (SERIAL,SERIAL,CODE,'00123456788',CODE,CODE)]
             self.assertFalse(aux.recover(DOC,samples,tmp,None))
             extra=aux.recover(PAPER,samples,tmp,None)
             self.assertIn(SERIAL,extra)
