@@ -119,10 +119,10 @@ def enhance(crop,percent):
     return ImageOps.expand(joined,16,255)
 
 
-def read_crop(path,helper):
+def read_crop(path,helper,*,vin=False):
     try:
-        text = subprocess.check_output(['tesseract',path,'stdout','-l','eng','--psm','13',
-            '-c','tessedit_char_whitelist=0123456789'],text=True,stderr=subprocess.DEVNULL,timeout=8)
+        text = subprocess.check_output(['tesseract',path,'stdout','-l','eng','--psm','7' if vin else '13',
+            '-c','tessedit_char_whitelist=0123456789'+('ABCDEFGHIJKLMNOPQRSTUVWXYZ/' if vin else '')],text=True,stderr=subprocess.DEVNULL,timeout=8)
         yield 'Tesseract',text
     except (OSError,subprocess.SubprocessError):
         pass

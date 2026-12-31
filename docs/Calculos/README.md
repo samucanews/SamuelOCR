@@ -4,6 +4,7 @@ Os guias descrevem métodos e exemplos. O resultado matemático indica compatibi
 
 | Guia | Implementação em core |
 |---|---|
+| [Chassi e VIN](Guia-VIN.md) | vin.py |
 | [RENAVAM](Guia-RENAVAM.md) | renavam.py |
 | [CPF](Guia-CPF-Receita-Federal.md) | cpfcheck.py |
 | [CNPJ](Guia-CNPJ-Receita-Federal.md) | cnpjcheck.py |

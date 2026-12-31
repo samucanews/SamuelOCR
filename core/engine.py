@@ -1,3 +1,4 @@
+import vin
 import campos_veiculares
 import origem_imovel
 import tabelas
@@ -173,7 +174,9 @@ def read_image(im,photo=False,segment=False,scan_page=False):
             if fields:
                 main += forms.fold('\n'.join(fields), 'Colunas da ficha · '+reading.engine+' · '+reading.variant)
         try:
-            main+=campos_veiculares.recover(main,[(native,im),(first,gray)],folder,helper)
+            images = [(native,im),(first,gray)]
+            main+=campos_veiculares.recover(main,images,folder,helper)
+            main+=vin.recover(main,images,folder,helper)
         except (OSError,ValueError,RuntimeError,subprocess.SubprocessError):
             notes.append('Releitura veicular indisponível. Confira os campos no original.')
         if photo and forms.birth(main):

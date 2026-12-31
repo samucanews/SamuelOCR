@@ -1,7 +1,7 @@
 """Fonte única da versão do SamuelOCR. Ver VERSIONAMENTO.md."""
 import re
 
-VERSION = "4.1.0-alpha.11"
+VERSION = "4.1.0-alpha.12"
 
 
 def labels(version):

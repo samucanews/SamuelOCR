@@ -24,17 +24,17 @@ _TITLES = {
 # A extração horizontal de um formulário em colunas pode anexar o rótulo vizinho.
 _NEIGHBOR = (r'(?: (?:CATEGORIA|POTENCIA CILINDRADA|PESO BRUTO TOTAL|CAPACIDADE|'
              r'CARROCERIA|CODIGO RENAVAM|ESPECIE TIPO|MARCA MODELO VERSAO|PLACA|EXERCICIO)){1,4}')
-# Siglas laterais podem entrar no começo da linha do título.
-_AGENCY = r'(?:(?:DENATRAN|SENATRAN|DETRAN(?: [A-Z]{2})?) )?'
+# Siglas laterais podem entrar antes ou depois do título.
+_AGENCY = r'(?:DENATRAN|SENATRAN|DETRAN(?: [A-Z]{2})?)'
 _HEADERS = {
-    kind: re.compile(r'^'+_AGENCY+'(?:'+pattern.replace(' ',r'\s')+')'+
-                     ('(?:'+_NEIGHBOR+')?' if kind==DIGITAL else '')+r'$',re.M)
+    kind: re.compile(r'^(?:'+_AGENCY+' )?(?:'+pattern.replace(' ',r'\s')+')'+
+                     ('(?:'+_NEIGHBOR+')?' if kind==DIGITAL else '')+'(?: '+_AGENCY+')?$',re.M)
     for kind,pattern in _TITLES.items()
 }
 _FIELDS = {
     'RENAVAM': r'(?:CODIGO )?RENAVAM',
     'placa': r'PLACA(?: ATUAL| ANTERIOR)?',
-    'chassi': r'CHASSIS?',
+    'chassi': r'CHASS(?:IS?)?|VIN',
     'marca/modelo': r'MARCA (?:MODELO|MOD)',
     'ano de fabricação': r'ANO (?:DE )?FABRICACAO',
     'exercício': r'EXERCICIO',

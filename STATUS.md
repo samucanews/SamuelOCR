@@ -2,20 +2,16 @@
 
 ## Ordem recomendada
 
-**Versão local [4.1.0-alpha.11](VERSIONAMENTO.md) — etapas 4.1.3, 4.6.1 e 4.6.2 implementadas.** Alpha 11 instalada no M1 e confirmada nos sete rodapés. Sem publicação.
+**Versão local [4.1.0-alpha.12](VERSIONAMENTO.md) — etapas 4.1.4 e 4.3 implementadas e testadas no M1.** O Finder continua na Alpha 11. A instalação da Alpha 12 é manual. Sem publicação.
 
-Passaram 77 testes unitários, `verify.py`, a conferência de sintaxe do instalador e a instalação temporária no M1. Três CRLV impressos e um eletrônico mantiveram a classificação e as duas divergências de RENAVAM. A foto de CRV foi reconhecida. Nos recortes, Apple Vision e Tesseract concordaram sobre as leituras de CPF e RENAVAM, ambas com dígitos compatíveis. O consolidado manteve duas pendências para conferir esses campos. Originais e Markdown anteriores preservados.
+Passaram 83 testes unitários, `verify.py`, a verificação de sintaxe do instalador e a instalação temporária. Os dois ZIPs foram conferidos. O lote gerou seis relatórios individuais e um consolidado com os novos rodapés. Quatro PDFs tiveram chassi e ano-modelo compatíveis na leitura principal. As duas fotos tiveram candidatos compatíveis somente nos recortes, incluindo o CRLV com sigla após o título. Conferir os dois chassis no original.
 
-Na revisão pós-instalação, seis documentos apresentaram um RENAVAM compatível cada. O CRV fotografado manteve as duas leituras recuperadas para conferência. Um CRLV adicional ficou sem classificação quando o OCR colocou a sigla do órgão após o título. Separar a sigla em memória confirmou a causa. Proposta 4.1.4 registrada.
-
-A releitura precisa de uma imagem e referências de posição. Não substitui a transcrição nem corrige automaticamente placa, chassi ou motor. A etapa 4.6 continua aberta para colunas, perspectiva e outros campos.
-
-Próxima etapa — 4.3, chassi e VIN. A etapa 4.5 ainda inclui a separação do número do CRV e do motor. Faltam testes reais de outros modelos, OCR no Windows e menu MSIX.
+Foram mantidos os seis RENAVAM compatíveis, as duas divergências de RENAVAM e as pendências de CPF e RENAVAM do CRV. Os originais e os Markdown anteriores permaneceram intactos. Faltam validar o Finder após a instalação, o OCR no Windows e o menu MSIX.
 
 | Ordem | Tarefa | Como saber que terminou |
 | --- | --- | --- |
-| 1 | [4.3 — Chassi e VIN](docs/Melhorias-Futuras.md#rodada-4--documentos-e-identificadores-veiculares) | Conferir estrutura e ano-modelo, documentar quando o dígito da posição 9 se aplica e preservar as leituras incertas. |
-| 2 | 4.4 a 4.8 — Continuar a Rodada 4 | Seguir o checklist de placas, identificadores auxiliares, imagens difíceis, cruzamento e regressão. |
+| 1 | [4.4 — Placas antigas e Mercosul](docs/Melhorias-Futuras.md#rodada-4--documentos-e-identificadores-veiculares) | Separar placa atual, anterior e UF. Testar confusões entre letras e números. |
+| 2 | 4.5 a 4.8 — Continuar a Rodada 4 | Seguir o checklist de identificadores auxiliares, imagens difíceis, cruzamento e regressão. |
 | 3 | [BH.1 a BH.8 — IPTU e ITBI](docs/Melhorias-Futuras.md#belo-horizonte--iptu-e-itbi) | Retomar pela cobertura de formatos. Avaliar os dados da PBH antes de decidir sobre a base local, o cálculo e as análises opcionais. |
 
 Consulte os [testes aleatórios](docs/Testes-Aleatorios/) ao iniciar e antes de concluir cada versão. A coleta de novos casos preserva a ordem acima.

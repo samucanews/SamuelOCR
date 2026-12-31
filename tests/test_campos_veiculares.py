@@ -45,7 +45,8 @@ class FieldTests(unittest.TestCase):
             p=Path(tmp)/'doc.md'
             p.write_text(md,encoding='utf8')
             warnings=inteligente.analyze([(3,p)])[3]
-            self.assertEqual(len(warnings),2)
+            self.assertEqual(len(warnings),3)
+            self.assertEqual(sum('Chassi sem leitura' in w for w in warnings),1)
             self.assertTrue(all('Arquivo 03, página 4' in w for w in warnings))
 
     def test_regions(self):
@@ -83,6 +84,7 @@ class FieldTests(unittest.TestCase):
             p=Path(tmp)/'teste.md'
             p.write_text(md,encoding='utf8')
             result=inteligente.analyze([(1,p)])
-            self.assertEqual(len(result[3]),2)
+            self.assertEqual(len(result[3]),3)
+            self.assertEqual(sum('Chassi sem leitura' in w for w in result[3]),1)
             self.assertNotIn('123.456.789-09',str(result[0]))
             self.assertIn('CPF no recorte',str(result[5]))

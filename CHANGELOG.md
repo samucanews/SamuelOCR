@@ -4,6 +4,12 @@ As mudanças estão agrupadas por versão publicada, da mais recente para a mais
 
 [Baixar versões](https://github.com/samucanews/SamuelOCR/releases) · [Guia de uso](README.md)
 
+## Ainda não publicado — 4.1.0-alpha.12
+
+- Reconhece a sigla do órgão e a UF após o título veicular quando os campos próximos confirmam o modelo.
+- Confere o chassi e o ano-modelo nos dois relatórios. Calcula a posição 9 somente com referência explícita à regra americana.
+- Tenta reler o chassi em recortes locais e preserva as leituras conflitantes para conferência.
+
 ## Ainda não publicado — 4.1.0-alpha.11
 
 - Reconhece títulos veiculares precedidos por DENATRAN, SENATRAN ou DETRAN, inclusive com UF, quando os campos próximos sustentam a classificação.
