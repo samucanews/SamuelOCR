@@ -177,3 +177,107 @@ def report(raw):
         items+=['','### Números de 11 dígitos sem identificação segura','', 'Podem ser outros identificadores. Só use como CPF após conferir a origem.']+possible
     if not items:return ''
     return '## Conferência de CPF\n\n'+'\n'.join(items)+'\n\n> Validação matemática local. A região indica o cadastro inicial e pode diferir da UF de emissão. Não comprova leitura exata, autenticidade, titularidade ou situação cadastral. Receita Federal não consultada.\n\n'
+
+
+# A comparação de documentos é independente da validação e da criação de perfis.
+CPF_WARNING = 'CPF ambíguo ou com dígitos divergentes'
+_DIRECT = re.compile(label+r'\s*(?:N[Oº°.]*\s*)?[:#|.\-– ]*\s*$')
+_NAME = r"[A-Z][A-Z'\-]*(?:[ \t]+[A-Z][A-Z'\-]*){1,10}"
+_NAMED = re.compile(r'(?:^|[|\n;])\s*(?:NOME(?: COMPLETO)?|TITULAR|CONTRIBUINTE|'
+                    r'PROPRIETARI[OA]|REQUERENTE|RESPONSAVEL)\s*[:\-|]\s*('+_NAME+r')\s*[,;|\n\-]*\s*$')
+_QUALIFIED = re.compile(r'(?:^|[:;\n])\s*('+_NAME+r'),\s*([^:;]{0,135})$')
+_EXCLUDE = re.compile(r'\b(?:CPF|CNPJ|CARTORIO|ENDERECO|RUA|FILIA[CÇ]AO|NOME|'
+                      r'REGISTRO|DOCUMENTO|TELEFONE|TESTEMUNHA|PROCURADOR|PREFEITURA|'
+                      r'PROPRIETARIO|NASCIMENTO|CERTIDAO|TITULAR|INSCRICAO|MUNICIPIO)\b')
+_QUALIFIER = re.compile(r'\b(?:BRASILEIR[OA]|SOLTEIR[OA]|CASAD[OA]|DIVORCIAD[OA]|VIUV[OA]|'
+                        r'DESQUITAD[OA]|SEPARAD[OA]|INSCRIT[OA]|PORTADOR[A]?)\b')
+_PERSON_FIELD = re.compile(r'(?m)^[ \t]*(DATA DE NASCIMENTO|NASCIMENTO|MAE|PAI|FILIACAO) *[:\-] *([^\n|;]+)')
+
+
+def _bindings(text):
+    """Só associa nome e CPF explícito no mesmo bloco curto de qualificação."""
+    text = norm(text.replace('**',''))
+    for token in PAT.finditer(text):
+        before = text[max(0,token.start()-260):token.start()]
+        direct = _DIRECT.search(before)
+        if not direct:
+            continue
+        context = before[:direct.start()].rstrip()
+        field = _NAMED.search(context)
+        if not field:
+            field = _QUALIFIED.search(context)
+            if not field:
+                continue
+            rest = field[2]
+            if rest and (not _QUALIFIER.search(rest) or re.search(
+                    r'[;:\d]|\b(?:CPF|CNPJ|CONJUGE|REPRESENTAD[OA]|FILH[OA]|MAE|PAI|POR)\b',rest)):
+                continue
+        name = ' '.join(field[1].split())
+        words = name.split()
+        if (_EXCLUDE.search(name) or len([w for w in words if len(w)>1 and w not in
+                {'DA','DE','DO','DAS','DOS'}]) < 2 or any(len(w)==1 and w!='E' for w in words[1:])):
+            continue
+        yield re.sub(r'\D','',token[0]),name
+
+
+def named_cpfs(raw):
+    """Exige confirmação na mesma página para uma inicial separada pelo OCR."""
+    parts = re.split(r'<details\b[^>]*>(.*?)</details>',raw,flags=re.I|re.S)
+    main = '\n'.join(parts[::2])
+    pairs = set(_bindings(main))
+    if not pairs:
+        return
+    alternatives = {pair for part in parts[1::2] for pair in _bindings(part)}
+    context = {}
+    if len(scan(main)) == 1:
+        for field in _PERSON_FIELD.finditer(norm(main)):
+            key = field[1].removeprefix('DATA DE ')
+            context[key] = ' '.join(field[2].split())
+    for number,name in sorted(pairs):
+        split = name[1:2]==' '
+        if split:
+            joined = name[0]+name[2:]
+            if (number,joined) not in alternatives:
+                continue
+            name = joined
+        if len(set(number))>1:
+            yield number,name,context,split
+
+
+def compare_names(records, source):
+    """Um aviso por par de leituras, sem fundir titulares ou escolher um CPF."""
+    groups = {}
+    for ref,number,name,context,split in records:
+        groups.setdefault(name,{}).setdefault(number,[]).append((ref,context,split))
+    conflicts = []
+    covered = set()
+    for name,values in sorted(groups.items()):
+        if len(values)!=2:
+            continue
+        a,b = sorted(values)
+        positions = [i for i in range(11) if a[i]!=b[i]]
+        if len(positions)!=1:
+            continue
+        left,right = values[a],values[b]
+        # Se os dois valores já pertencem ao mesmo documento, pode haver homônimos.
+        def doc(ref):
+            return ref[0],ref[1].partition(' · ZIP ')[2]
+        if {doc(r) for r,_,_ in left} & {doc(r) for r,_,_ in right}:
+            continue
+        fields = {}
+        for _,context,_ in left+right:
+            for key,value in context.items():
+                fields.setdefault(key,set()).add(value)
+        if any(len(options)>1 for options in fields.values()):
+            continue
+        pos = positions[0]
+        descriptions = []
+        for number,items in ((a,left),(b,right)):
+            refs = sorted({r for r,_,_ in items})
+            calculation = 'compatíveis' if valid(number) else 'incompatíveis'
+            descriptions.append(', '.join(map(source,refs))+f' — algarismo {number[pos]}, dígitos {calculation}')
+            covered.update((r,number) for r in refs)
+        note = ' Espaçamento do nome conferido em leitura alternativa.' if any(s for _,_,s in left+right) else ''
+        conflicts.append(f'- CPF · {name} · diferença no {pos+1}º algarismo. '+
+                         '. '.join(descriptions)+'.'+note+' Confira os originais e descarte homônimos. A identidade não foi confirmada.')
+    return conflicts,covered

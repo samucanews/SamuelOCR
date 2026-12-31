@@ -2,11 +2,11 @@
 
 ## Ordem recomendada
 
-**Versão local [4.1.0-alpha.5](VERSIONAMENTO.md) — [etapa 2.3](docs/Registro-Imobiliario-Historico.md) implementada.** O consolidado separa matrícula atual, registro anterior e referências de escrituras de diferentes naturezas. Mostra candidatos, ressalvas e fontes.
+**Versão local [4.1.0-alpha.6](VERSIONAMENTO.md) — etapas 2.3.1 e BH.1.1 implementadas.** O consolidado compara CPFs por nome e contexto, sem unir pessoas. A conferência individual e o consolidado distinguem o município emissor do endereço do contribuinte.
 
-Passaram 41 testes unitários, `verify.py` e a verificação de sintaxe do instalador. No M1, o OCR das duas fotos e dos dois PDFs preservou os originais, identificou a colisão entre livros e sinalizou a numeração do IPTU e o ofício anterior incerto. A reanálise dos quatro Markdown também passou em ordem inversa. O lote anterior de dois PDFs manteve a associação direta. Falta validar o OCR e o menu MSIX em Windows.
+Passaram 51 testes unitários, `verify.py` e a verificação de sintaxe do instalador. No M1, duas fotos e dois PDFs geraram um aviso comparativo de CPF e identificaram o emissor da guia. Os originais foram preservados. A reanálise dos Markdown também passou em ordem inversa. Falta validar OCR e menu MSIX no Windows.
 
-O pacote da Alpha 5 está pronto para instalação manual. A Alpha 4 segue instalada no Finder. Sem publicação. Próxima etapa sugerida — 4.1, classificação de documentos veiculares. As etapas 2.4 e 2.5 permanecem no planejamento.
+Alpha 6 pronta para instalação manual. A última instalação confirmada no M1 é a Alpha 5. Sem publicação. Próxima etapa sugerida — 4.1, classificação de documentos veiculares. As etapas 2.4, 2.4.1 e 2.5 continuam no planejamento.
 
 | Ordem | Tarefa | Como saber que terminou |
 | --- | --- | --- |

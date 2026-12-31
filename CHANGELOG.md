@@ -2,6 +2,11 @@
 
 Resumo das rodadas recentes. Consulte `git log --oneline` para o histórico completo.
 
+## Ainda não publicado — 4.1.0-alpha.6
+
+- O Markdown Inteligente sinaliza uma diferença de um algarismo entre dois CPFs associados ao mesmo nome completo em documentos distintos. Mostra a posição, as fontes e o resultado de cada cálculo. Mantém as leituras originais e pede conferência de possíveis homônimos.
+- O Markdown individual e o consolidado identificam o município emissor em cabeçalhos de prefeitura, inclusive quando há uma sigla da guia entre linhas. O endereço do contribuinte fica separado. O cálculo do DV municipal continua pendente.
+
 ## Ainda não publicado — 4.1.0-alpha.5
 
 - O Markdown individual distingue livro e folha de notas, matrícula atual e registro anterior. Indica quando a informação veio de uma leitura alternativa e separa a data do ato da possível emissão da certidão em formatos reconhecidos.

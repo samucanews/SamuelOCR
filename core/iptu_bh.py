@@ -16,6 +16,54 @@ PAIRS = ('O0','I1','S5','B8','G6','T7')
 DETAIL = re.compile(r'<details>\s*<summary>(.*?)</summary>(.*?)</details>', re.S)
 
 
+_HEADER = re.compile(r'^(?:PREFEITURA(?: MUNICIPAL)?|MUNICIPIO)\b')
+_STOP = re.compile(r'\b(?:CONTRIBUINTE|CPF|CEP|ENDERECO|RUA|AVENIDA|BAIRRO|PROPRIETARIO|DESTINATARIO|NASCIMENTO|NATURALIDADE|RESIDENCIA|DOMICILIO|NOME|LOGRADOURO|RESPONSAVEL)\b')
+_FISCAL = re.compile(r'^(?:RECEITA MUNICIPAL|IPTU|ISSQN|ITBI|SECRETARIA|FAZENDA MUNICIPAL|ARRECADACAO MUNICIPAL)\b')
+_GUIDE = re.compile(r'^(?:DRAM|DAM|DUAM|DAMM|DAE|DUA|GUIA)\b[ –—|:-]*')
+
+
+def issuer(text):
+    """Examina só o timbre da leitura principal, antes dos dados pessoais."""
+    lines = []
+    for line in DETAIL.sub('',text).splitlines():
+        line = ' '.join(line.strip(' #*\t|').split())
+        if not line:
+            continue
+        if len(lines)>=10 or _STOP.search(norm(line)):
+            break
+        lines.append(line)
+    fiscal = any(_FISCAL.match(norm(row)) or LABEL.search(norm(row)) for row in lines)
+    cities = {}
+    for i,line in enumerate(lines):
+        match = _HEADER.match(norm(line))
+        if not match or (match[0]=="MUNICIPIO" and not fiscal):
+            continue
+        explicit = False
+        for j in range(i,min(i+4,len(lines))):
+            name = (line[match.end():] if j==i else lines[j]).strip(' –—|:-')
+            guide = _GUIDE.match(norm(name))
+            if guide:
+                name = name[guide.end():]
+            prefix = re.match(r'^(?:DE|DA|DO|DAS|DOS)\b\s*',norm(name))
+            if prefix:
+                explicit = True
+                name = name[prefix.end():]
+            if not name:
+                continue
+            name = re.sub(r'\s*[-/–]\s*[A-Za-z]{2}$','',name).strip()
+            key = norm(name)
+            adjacent = j+1<len(lines) and (_FISCAL.match(norm(lines[j+1])) or LABEL.search(norm(lines[j+1])))
+            if (not explicit and not adjacent) or _FISCAL.match(key) or LABEL.search(key):
+                break
+            if re.fullmatch(r"[A-Z][A-Z' -]{1,64}",key) and not re.search(
+                    r'\b(?:MUNICIPAL|PREFEITURA|MUNICIPIO|GUIA|DOCUMENTO|IMOVEL|ESTADO|CNPJ|CADASTRO|PAGAMENTO|VENCIMENTO|ARRECADACAO|RECEITA|EXERCICIO|VALOR|IPTU|SECRETARIA|DO$|DA$|DE$)\b',key):
+                display = ' '.join(w.lower() if norm(w) in ('DE','DO','DA','DOS','DAS') else w.title()
+                                   for w in name.split())
+                cities[key] = 'Belo Horizonte' if key=='BH' else display
+            break
+    return next(iter(cities.values())) if len(cities)==1 else ''
+
+
 def municipality(text):
     cities = set('BELO HORIZONTE' if c=='BH' else c for c in CITY.findall(text))
     if len(cities)>1:
@@ -83,7 +131,19 @@ def report(raw):
         if not page.strip():
             continue
         main=DETAIL.sub('',page)
+        emitter=issuer(main)
         city=municipality(norm(main))
+        if emitter:
+            rows.append(f'- Página {i or 1} · Município emissor — {emitter}')
+            # A cidade do contribuinte não define o formato do índice.
+            property_cities = re.findall(
+                r'\b(?:MUNICIPIO DO IMOVEL|CIDADE DO IMOVEL|IMOVEL (?:SITUADO|LOCALIZADO) EM)'
+                r'\s*[:=-]?\s*([A-Z][A-Z -]*)',norm(main))
+            city=norm(emitter)
+            if any(place.strip() not in (city, 'BH' if city=='BELO HORIZONTE' else city)
+                   for place in property_cities):
+                city='INCERTO'
+                rows.append('  - Confira o município indicado para o imóvel e o emissor da guia.')
         groups=defaultdict(list)
         readings=[('principal',main)]
         for title,body in DETAIL.findall(page):
@@ -98,6 +158,8 @@ def report(raw):
         for (value,where,unit),items in groups.items():
             source,original,parts,bad=items[0]
             location='Município não confirmado' if where=='INCERTO' else ('Sabará' if where=='SABARA' else where.title())
+            if emitter and where==norm(emitter):
+                location=emitter
             rows.append(f'- Página {i or 1} · {location}'+(' · '+unit if unit else '')+f' · `{original}`')
             if not parts:
                 rows.append('  - Confira o índice no original. Sem decomposição pelo padrão de BH.')

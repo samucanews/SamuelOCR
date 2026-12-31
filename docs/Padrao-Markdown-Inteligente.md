@@ -48,6 +48,10 @@ As contagens da etapa 1 referem-se aos itens das listas, independentemente de qu
 
 ## Etapa 3 — organização por pessoas e entidades
 
+Na Alpha 6, comparar dois CPFs explícitos quando houver nome completo coincidente após normalização, em documentos distintos, e apenas um algarismo diferente. Exigir confirmação por outra leitura da página para juntar uma inicial separada. Descartar o cruzamento se houver conflito de nascimento ou filiação identificado em campos comparáveis. A ausência desses campos não exclui homônimos. Mostrar a posição, o algarismo, o cálculo e a fonte de cada leitura em uma única divergência. Preservar avisos independentes e manter os perfis separados.
+
+Em **Cabeçalhos municipais**, indicar arquivo, página e município emissor lido no timbre. Não completar o emissor pelo endereço do contribuinte. O reconhecimento do cabeçalho não valida o índice cadastral nem seu dígito.
+
 Desde a versão 4.1-alpha.2.6.9, os perfis de pessoas usam o CPF e os de empresas e demais pessoas jurídicas usam o CNPJ com dígitos compatíveis. Os números aparecem com pontuação. A associação é documental e precisa de conferência. Um identificador válido pode pertencer a um terceiro citado.
 
 - Um nome único ou uma razão social única dá título ao perfil. Homônimos com identificadores diferentes têm títulos distintos. Nomes conflitantes para o mesmo identificador permanecem visíveis com as respectivas fontes.

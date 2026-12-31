@@ -1,3 +1,4 @@
+import iptu_bh
 import origem_imovel
 import vinculos
 import cronologia
@@ -79,7 +80,7 @@ def pages(text, keep_alternatives=False):
         yield ref,body,summaries.get(number,'')
 
 
-def evidence(body, summary):
+def evidence(body, summary, cpf_issues=None):
     ids, warnings = set(), set()
     body,_ = cnh_admin.prepare(body)
     data = body+'\n'+summary
@@ -90,7 +91,9 @@ def evidence(body, summary):
         if not marked:
             continue
         if n in regs or not cpfcheck.valid(n):
-            warnings.add('CPF ambíguo ou com dígitos divergentes')
+            warnings.add(cpfcheck.CPF_WARNING)
+            if cpf_issues is not None:
+                cpf_issues.add(n)
         elif cnhcheck.valid(n) and n not in set(cpfcheck.cpf_fields(clean)):
             warnings.add('Número compatível com CPF e CNH sem rótulo seguro')
         else:
@@ -271,6 +274,9 @@ def analyze(files):
     index = cruzamento.Index()
     properties = cnm.PropertyLinks()
     land_pages = []
+    issuer_rows = []
+    cpf_records = []
+    pending_cpfs = []
     warnings = []
     for i,path in files:
         data = path.read_text(encoding='utf8')
@@ -289,6 +295,9 @@ def analyze(files):
                             target.append(f'- {source(ref)} · linha {number} — {item}')
                 check = cnm.check_page(raw)
                 location = (i, page or '1')
+                issuer = iptu_bh.issuer(body)
+                if issuer:
+                    issuer_rows.append(f'- {source(location)} · Município emissor — {issuer}')
                 land = origem_imovel.parse(location, raw, check)
                 land_pages.append(land)
                 properties.collect(location, body, check, deed=land.title)
@@ -305,7 +314,14 @@ def analyze(files):
                     if 'inconclusiva' in short:
                         marker+='[CONFERIR] '
                     expiry_rows.append('- '+marker+source(ref)+' — '+short)
-                ids,attrs,issues = evidence(body,summary)
+                invalid = set()
+                ids,attrs,issues = evidence(body,summary,invalid)
+                for number,name,context,split in cpfcheck.named_cpfs(raw):
+                    if number in invalid or ('CPF',number) in ids:
+                        cpf_records.append((location,number,name,context,split))
+                if invalid:
+                    pending_cpfs.append((location,invalid))
+                    issues.discard(cpfcheck.CPF_WARNING)
                 if cnhcheck.recognized(body) or 'CNH — resumo' in summary:
                     # Também aceita os MDs gerados antes da interpretação dos códigos.
                     rebuilt=resumo_cnh.summarize(body)
@@ -374,7 +390,14 @@ def analyze(files):
             display=cruzamento.identifier(kind,value) if mapping is strong else value
             row=f'- {kind} · {display} — '+', '.join(map(source,sorted(refs)))
             rows.extend(tagged([row],*labels) if labels else [row])
+    cpf_conflicts,covered = cpfcheck.compare_names(cpf_records,source)
+    conflicts.extend(cpf_conflicts)
+    for ref,numbers in pending_cpfs:
+        if any((ref,n) not in covered for n in numbers):
+            warnings.append(f'- {source(ref)} — {cpfcheck.CPF_WARNING}.')
     profiles = index.finish()
+    if issuer_rows:
+        profiles['Cabeçalhos municipais'] = issuer_rows
     property_rows = properties.render(source, linked, warnings)
     if property_rows:
         profiles = {'Matrícula, CNM e escritura': property_rows, **profiles}
