@@ -1,6 +1,57 @@
 # SamuelOCR — melhorias futuras
 
-Itens para avaliar após a rodada 4.1-alpha.2.6.19. Só retomar com exemplos de uso ou falhas reproduzíveis. Usar amostras fictícias ou anonimizadas nos testes versionados.
+Retomar com exemplos de uso ou falhas reproduzíveis. Usar amostras fictícias ou anonimizadas nos testes versionados.
+
+Consulte a [ordem de trabalho e o ponto de retomada](../STATUS.md). Os números de cada frente identificam tarefas dentro dela.
+
+## Validações matemáticas e conferência documental
+
+Prioridades recuperadas da proposta original para a Alpha 5. A numeração vale para esta lista e preserva a ordem da proposta. A Rodada 4 de documentos veiculares segue com seu próprio planejamento.
+
+| Prioridade | Implementação | Situação |
+| --- | --- | --- |
+| 1 | CNM de matrículas imobiliárias | Implementado. [Cálculo e limites](Calculos/Guia-CNM-CNJ.md) |
+| 2 | Cruzamento entre CNM e matrícula | Parcial. Compara matrícula e livro, quando legíveis, no cabeçalho da mesma página. |
+| 2.1 | Divergências do CNM no Markdown Inteligente | Pendente. Levar o conflito ao resumo e conferir o contador. |
+| 3 | Processos judiciais CNJ | Pendente |
+| 4 | Boletos bancários | Pendente |
+| 5 | Contas de consumo e arrecadação | Pendente |
+| 6 | Cadastro Imobiliário Brasileiro (CIB) | Pendente |
+| 7 | Inscrição estadual de Minas Gerais | Pendente |
+| 8 | Chaves de notas fiscais | Pendente |
+| 9 | Matrículas de certidões civis | Implementado. [Cálculo e limites](Calculos/Guia-Registro-Civil-CNJ.md) |
+| 10 | Composição financeira de contratos | Pendente |
+| 11 | Valores numéricos e por extenso | Pendente |
+
+### 2 e 2.1 — Cruzamento imobiliário
+
+- [x] Reproduzido em teste manual com texto fictício. Usou-se o caso do CNM `123456.3.0000042-28` em três arquivos. No primeiro, o cabeçalho indica matrícula 42 e livro 3. No segundo, matrícula 43 e livro 3. No terceiro, o CNM e o cabeçalho ficam em páginas distintas.
+- [ ] 2.1 — Transformar o caso em teste automatizado. Corrigir o resumo, que hoje mostra zero divergências apesar do conflito no segundo arquivo. Exibir o conflito uma vez, com arquivo e página, e contar uma divergência. Preservar tanto a coincidência dos códigos quanto a diferença de matrícula.
+- [ ] Em etapa separada, avaliar o cruzamento entre páginas e arquivos quando houver evidência de que pertencem à mesma ficha. Se faltar vínculo seguro, explicitar a dúvida. Testar matrículas de mesmo número em serventias distintas.
+
+### Belo Horizonte — IPTU e ITBI
+
+**Planejamento futuro.** O [leitor de índices](../core/iptu_bh.py) já separa os campos, preserva o DV impresso e aponta algumas dúvidas de OCR. Não calcula o DV nem consulta a Prefeitura. O índice municipal é distinto do Cadastro Imobiliário Brasileiro da prioridade 6.
+
+#### O que foi possível verificar
+
+- **Estrutura oficial.** O [art. 2º do Decreto municipal 17.115/2019](https://fazenda.pbh.gov.br/internet/legislacao/formkey.asp?key=931) define 15 posições alfanuméricas. São 3 para zona fiscal, 4 para quarteirão, 4 para lote, 3 para inscrição e 1 para o dígito verificador. O artigo não apresenta o cálculo. Verificar como os espaços dos sufixos aparecem no impresso, no CSV e no OCR.
+- **Cálculo ainda em pesquisa.** Uma [calculadora independente](https://www.digitoverificador.com/pt/brasil/digito-verificador-indice-cadastral-belo-horizonte) descreve letras opcionais e final `X`. O autor relata coincidência em 332.683 índices de Centro-Sul, Barreiro e Norte. Não reproduzimos o teste nem localizamos fórmula oficial nas fontes consultadas. Evitar enviar dados de clientes à calculadora.
+- **Dados primários.** O [cadastro do Barreiro de janeiro de 2026](https://dados.pbh.gov.br/dataset/cadastro-imobiliario/resource/367684a4-6b87-468b-a9bc-0489d3c53923) documenta índice e logradouro. O [relatório de ITBI de abril de 2026](https://dados.pbh.gov.br/dataset/itbi-relatorios/resource/9739d3c2-0f38-4aff-9c68-877df748f2ae) separa valor declarado e base de cálculo. A pesquisa conferiu metadados públicos, sem importar ou validar registros dos CSVs.
+- **Descoberta de fontes.** O [catálogo da Base dos Dados](https://basedosdados.org/dataset/9b27a7d8-c310-42d8-a312-631588ad4ba0) indica cobertura de junho de 2022 a maio de 2024. Priorizar as publicações municipais. Avaliar o [MCP](https://github.com/basedosdados/mcp) e o [SDK Python](https://github.com/basedosdados/sdk/blob/master/python-package/README.md) apenas para pesquisa, conferindo credenciais e custos antes de usar BigQuery.
+
+#### Ordem sugerida quando a frente for retomada
+
+- [ ] **BH.1 — Leitura.** Comparar o Markdown individual e o Inteligente com exemplos fictícios. Variar espaços, zeros iniciais, letras, final `X`, município incerto e guias de outras cidades. Preservar alternativas e fontes, sem completar posições ausentes com zeros.
+- [ ] **BH.2 — Bases da PBH.** Avaliar Barreiro, Centro-Sul e Hipercentro. Verificar cobertura, sobreposição, datas, campos, tamanho, frequência de atualização, atribuição e permissões de redistribuição de cada conjunto.
+- [ ] **BH.3 — Consulta local opcional.** Avaliar SQLite e pacotes separados de cadastro e transações. Registrar origem, data de referência e versão. Avaliar atualizações via GitHub Actions. Manter a conversão offline sem os pacotes e sem transmitir documentos, índices ou endereços.
+- [ ] **BH.4 — Índice e endereço.** Buscar nos dois sentidos. Sugerir leituras semelhantes, como `S` e `5`, sem alterar o original. Mostrar candidatos quando houver várias unidades. Distinguir ausência de cobertura, índice não localizado e conflito entre dados.
+- [ ] **BH.5 — Dígito verificador.** Procurar documentação municipal e conferir a hipótese independente em amostras de outras regionais e períodos. Registrar exceções, inclusive letras e `X`. Só ativar regra confirmada, com [guia de cálculo](Calculos/README.md), limites, exemplos fictícios e testes compartilhados. A pesquisa do DV não bloqueia a comparação cadastral.
+- [ ] **BH.6 — Cruzamento.** Comparar matrícula, IPTU, certidão de quitação, contrato e ficha cadastral com a base local. Mostrar por campo o valor de cada fonte, arquivo, página, data da base e dúvida. Conferir endereço, CEP, áreas equivalentes, fração ideal e vagas. Separar apartamento e garagem, testar repetições e conferir os totais do consolidado.
+- [ ] **BH.7 — Histórico de ITBI.** Estudar período, localização, área adquirida, fração, padrão construtivo e data de quitação. Separar preço declarado de base tributária. Identificar aquisições parciais, transações atípicas e vendas de várias unidades.
+- [ ] **BH.8 — Comparáveis.** Avaliar referência complementar por mediana do valor declarado por m². Mostrar período, filtros, tamanho da amostra e limitações. Omitir estimativa sem comparáveis suficientes. Não apresentar o resultado como laudo.
+
+Uma leitura confiável, um DV compatível e uma coincidência com uma base datada respondem a perguntas distintas. Nenhum desses resultados comprova titularidade, autenticidade ou quitação.
 
 ## Automação e integrações
 

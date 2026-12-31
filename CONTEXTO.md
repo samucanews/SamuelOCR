@@ -47,9 +47,9 @@ os campos necessários que ficaram duvidosos e informa apenas as correções.
 
 Ver o [padrão do consolidado](docs/Padrao-Markdown-Inteligente.md).
 
-## Próxima frente aprovada para planejamento
+## Escopo da Rodada 4
 
-A Rodada 4 começa pela classificação de documentos veiculares. Quando o
+A ordem entre frentes fica em [STATUS.md](STATUS.md). A Rodada 4 começa pela classificação de documentos veiculares. Quando o
 usuário pedir a etapa 4.1, limitar a mudança ao reconhecimento e à leitura
 genérica em caso de dúvida. Testar CRV antigo com impressão fraca, CRLV,
 CRLV-e, ATPV-e e recibo. Incluir um documento genérico que mencione uma

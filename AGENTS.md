@@ -10,6 +10,15 @@ relativos à raiz do Git para que os comandos funcionem em outras máquinas.
 2. Leia [CONTEXTO.md](CONTEXTO.md), [STATUS.md](STATUS.md) e [ARQUITETURA.md](ARQUITETURA.md).
 3. Consulte o [planejamento](docs/Melhorias-Futuras.md) e preserve o trabalho local.
 
+## Ao receber novas tarefas
+
+Registre cada tarefa em [Melhorias futuras](docs/Melhorias-Futuras.md) com
+identificador, estado e critério de conclusão. Atualize [STATUS.md](STATUS.md)
+com a ordem recomendada e o próximo passo, inclusive quando a conversa for
+só de planejamento. Reutilize os dois arquivos para evitar listas conflitantes.
+Diferencie proposta, implementação, teste e publicação. Ao trocar de máquina,
+informe o que ainda está apenas local e siga [Desenvolvimento](DESENVOLVIMENTO.md).
+
 ## Ao implementar
 
 - Mantenha o processamento local e a leitura genérica quando o tipo for incerto.
