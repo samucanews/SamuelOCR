@@ -1,3 +1,4 @@
+import campos_veiculares
 import origem_imovel
 import tabelas
 import rede
@@ -171,6 +172,10 @@ def read_image(im,photo=False,segment=False,scan_page=False):
             fields = list(origem_imovel.positional(reading))
             if fields:
                 main += forms.fold('\n'.join(fields), 'Colunas da ficha · '+reading.engine+' · '+reading.variant)
+        try:
+            main+=campos_veiculares.recover(main,[(native,im),(first,gray)],folder,helper)
+        except (OSError,ValueError,RuntimeError,subprocess.SubprocessError):
+            notes.append('Releitura veicular indisponível. Confira os campos no original.')
         if photo and forms.birth(main):
             try:main+=forms.fold(forms.extra(original),'Segunda leitura do formulário')
             except (subprocess.SubprocessError,OSError):notes.append('Falha na leitura complementar.')

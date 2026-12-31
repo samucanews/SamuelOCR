@@ -24,8 +24,10 @@ _TITLES = {
 # A extração horizontal de um formulário em colunas pode anexar o rótulo vizinho.
 _NEIGHBOR = (r'(?: (?:CATEGORIA|POTENCIA CILINDRADA|PESO BRUTO TOTAL|CAPACIDADE|'
              r'CARROCERIA|CODIGO RENAVAM|ESPECIE TIPO|MARCA MODELO VERSAO|PLACA|EXERCICIO)){1,4}')
+# Siglas laterais podem entrar no começo da linha do título.
+_AGENCY = r'(?:(?:DENATRAN|SENATRAN|DETRAN(?: [A-Z]{2})?) )?'
 _HEADERS = {
-    kind: re.compile(r'^(?:'+pattern.replace(' ',r'\s')+')'+
+    kind: re.compile(r'^'+_AGENCY+'(?:'+pattern.replace(' ',r'\s')+')'+
                      ('(?:'+_NEIGHBOR+')?' if kind==DIGITAL else '')+r'$',re.M)
     for kind,pattern in _TITLES.items()
 }

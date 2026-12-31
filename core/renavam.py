@@ -97,6 +97,8 @@ def readings(raw):
     parts = [('principal',_ALT.sub('',raw))]
     for i,(title,text) in enumerate(_ALT.findall(raw),1):
         name = next((s for s in ('Tesseract','Apple Vision','RapidOCR','PDF') if s in title),'OCR')
+        if title.startswith('Recorte veicular · RENAVAM · '):
+            name='recorte veicular · '+title.split(' · ',2)[-1]
         parts.append((f'alternativa {i} ({name})',text))
     for source,text in parts:
         if not _LABEL.search(text):

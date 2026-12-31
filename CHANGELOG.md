@@ -4,6 +4,11 @@ As mudanças estão agrupadas por versão publicada, da mais recente para a mais
 
 [Baixar versões](https://github.com/samucanews/SamuelOCR/releases) · [Guia de uso](README.md)
 
+## Ainda não publicado — 4.1.0-alpha.11
+
+- Reconhece títulos veiculares precedidos por DENATRAN, SENATRAN ou DETRAN, inclusive com UF, quando os campos próximos sustentam a classificação.
+- Os relatórios individual e consolidado indicam campos de CPF e RENAVAM sem leitura confiável. O aplicativo tenta reler os campos em recortes com contraste ajustado, preserva a transcrição e identifica os candidatos para conferência.
+
 ## Ainda não publicado — 4.1.0-alpha.10
 
 - Reconhece o CRLV-e quando o OCR junta o título eletrônico a rótulos conhecidos da coluna vizinha.

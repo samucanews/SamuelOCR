@@ -2,11 +2,11 @@
 
 ## Ordem recomendada
 
-**Versão local [4.1.0-alpha.10](VERSIONAMENTO.md) — etapas 4.1.2, 4.2.1 e parte da 4.5 concluídas.** Alpha 10 instalada no M1 e confirmada nos seis rodapés. Sem publicação.
+**Versão local [4.1.0-alpha.11](VERSIONAMENTO.md) — etapas 4.1.3, 4.6.1 e 4.6.2 implementadas.** Alpha 11 pronta para instalação manual, sem publicação. Última instalação confirmada no M1 — Alpha 10.
 
-Passaram 72 testes unitários, `verify.py`, a conferência da sintaxe do instalador e a instalação temporária no M1. O processamento de quatro PDFs reconheceu três CRLV de padrão impresso e um CRLV-e, manteve os CPFs explícitos e as duas divergências de RENAVAM. Nenhum falso candidato a CPF ou alerta de rede ligado aos códigos de segurança no lote. Originais e Markdown anteriores preservados.
+Passaram 77 testes unitários, `verify.py`, a conferência de sintaxe do instalador e a instalação temporária no M1. Três CRLV impressos e um eletrônico mantiveram a classificação e as duas divergências de RENAVAM. A foto de CRV foi reconhecida. Nos recortes, Apple Vision e Tesseract concordaram sobre as leituras de CPF e RENAVAM, ambas com dígitos compatíveis. O consolidado manteve duas pendências para conferir esses campos. Originais e Markdown anteriores preservados.
 
-Na revisão pós-instalação, os quatro PDFs passaram nas três correções. Uma foto adicional de CRV ficou sem classificação e sem RENAVAM legível. O alerta do CPF corresponde a uma troca de algarismo pelo OCR. Reanálise estável em ordem inversa. Pendências anotadas em 4.1.3 e 4.6.
+A releitura precisa de uma imagem e referências de posição. Não substitui a transcrição nem corrige automaticamente placa, chassi ou motor. A etapa 4.6 continua aberta para colunas, perspectiva e outros campos.
 
 Próxima etapa — 4.3, chassi e VIN. A etapa 4.5 ainda inclui a separação do número do CRV e do motor. Faltam testes reais de outros modelos, OCR no Windows e menu MSIX.
 

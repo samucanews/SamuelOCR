@@ -52,6 +52,10 @@ Mostrar o modelo provável, os rótulos encontrados e a página. No consolidado,
 
 Aceitar rótulos conhecidos da coluna vizinha ao fim do título eletrônico. Na identificação do modelo, citar apenas o rótulo do código de segurança. Preservar o valor na transcrição. Na mesma página, excluir das sugestões de CPF as repetições exatas de RENAVAM e de códigos de segurança identificados, salvo quando houver um rótulo explícito de CPF. No resumo de rede, desconsiderar a combinação de rótulo e código veicular confundida com domínio e porta.
 
+Aceitar siglas de órgãos de trânsito no início do título quando os demais campos confirmarem o modelo. Em documento veicular reconhecido, avisar sobre CPF ou RENAVAM identificado sem leitura numérica confiável. Quando houver imagem e posição suficiente, testar duas intensidades de contraste em recortes temporários. As porcentagens na fonte indicam o percentil de intensidade usado no tratamento da imagem, não a confiança do OCR.
+
+Manter o texto inicial, as leituras alternativas e a indicação do motor. Um CPF obtido apenas do recorte deve aparecer para conferência, sem criar vínculo entre pessoas. A coincidência entre motores e o cálculo dos dígitos não garantem a grafia exata. Se já houver um Markdown, reprocessar a imagem ou o PDF original para gerar novas leituras.
+
 Em **Conferência de RENAVAM**, mostrar cada leitura, a página, a fonte e o resultado do [cálculo local](Calculos/Guia-RENAVAM.md). Manter a divergência mesmo se uma única opção passar no cálculo. No lote, destacar repetições compatíveis sem atribuir titularidade. Preservar originais e zeros iniciais.
 
 ## Etapa 3 — organização por pessoas e entidades

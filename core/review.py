@@ -1,3 +1,4 @@
+import campos_veiculares
 import renavam
 import veiculos
 import origem_imovel
@@ -130,6 +131,7 @@ def render(name,raw,alerts,summary=''):
     if ficha_planeja(raw):
         head[2:2] = [PLANEJA, '']
     unique=list(dict.fromkeys(alerts))
+    unique.extend(campos_veiculares.report(raw))
     cnm_report = cnm.report(raw, unique)
     filename_warning = registro_civil.filename_note(Path(name).name,raw)
     if filename_warning:

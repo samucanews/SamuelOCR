@@ -1,3 +1,4 @@
+import campos_veiculares
 import renavam
 import veiculos
 import iptu_bh
@@ -311,6 +312,8 @@ def analyze(files):
                 vehicle = veiculos.row(raw,source(location))
                 if vehicle:
                     vehicle_rows.append(vehicle)
+                    vehicle_rows.extend(campos_veiculares.cpf_rows(raw,source(location)))
+                    warnings.extend('- '+msg for msg in campos_veiculares.missing(raw,source(location)))
                 issuer = iptu_bh.issuer(body)
                 if issuer:
                     issuer_rows.append(f'- {source(location)} · Município emissor — {issuer}')
