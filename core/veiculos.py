@@ -50,9 +50,11 @@ _IDS = {'RENAVAM','placa','chassi'}
 
 # Restringir o reconhecimento a um rótulo veicular explícito. Nunca expor
 # o valor no resumo nem completar um campo ilegível.
-_SECURITY = re.compile(
+SECURITY_LABEL = re.compile(
     r'\bC[ÓO]D(?:IGO)?[ .]*(?:DE[ ]+)?SEG(?:URAN[ÇC]A)?[ .]*(?:D[OA][ ]+)?'
-    r'(?P<kind>CRLV(?:[ -]?E)?|CLA|CRV)\b[ \t:|.=-]*'
+    r'(?P<kind>CRLV(?:[ -]?E)?|CLA|CRV)\b',re.I)
+_SECURITY = re.compile(SECURITY_LABEL.pattern+
+    r'[ \t:|.=-]*'
     r'(?:(?:(?:CAT|LOCAL|DATA|UF)\b[ \t.|]*){0,4}\r?\n[ \t|]*)?'
     r'(?P<code>[0-9]{11})(?![\w/])',re.I)
 

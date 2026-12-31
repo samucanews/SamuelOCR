@@ -4,6 +4,12 @@ As mudanças estão agrupadas por versão publicada, da mais recente para a mais
 
 [Baixar versões](https://github.com/samucanews/SamuelOCR/releases) · [Guia de uso](README.md)
 
+## Ainda não publicado — 4.1.0-alpha.14
+
+- Separa número do CRV, códigos de segurança e motor por página nos dois relatórios. Indica campos mascarados, leituras parciais e divergências. Mantém os códigos completos na auditoria individual.
+- Tenta reler os campos por recortes locais, inclusive em cabeçalhos sobrepostos de CRV em papel.
+- Evita atribuir códigos de segurança ao RENAVAM ausente e confundir números de motor com CPF ou CNPJ.
+
 ## Ainda não publicado — 4.1.0-alpha.13
 
 - Distingue placas antigas e Mercosul em formulários veiculares. Separa os campos atual e anterior e indica a UF quando legível.

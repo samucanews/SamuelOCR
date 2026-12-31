@@ -56,6 +56,8 @@ Aceitar siglas de órgãos de trânsito antes ou depois do título quando os dem
 
 Manter o texto inicial, as leituras alternativas e a indicação do motor. Um CPF obtido apenas do recorte deve aparecer para conferência, sem criar vínculo entre pessoas. A coincidência entre motores e o cálculo dos dígitos não garantem a grafia exata. Se já houver um Markdown, reprocessar a imagem ou o PDF original para gerar novas leituras.
 
+Em **Identificadores auxiliares do veículo**, separar número do CRV, segurança do CRV, CRLV-e ou CLA e motor. Mostrar arquivo, página, origem e divergências. Reservar os códigos completos à transcrição individual. Preservar máscaras e zeros. Ver [limites e exemplos](Calculos/Guia-Identificadores-Veiculares.md).
+
 Em **Conferência de placas**, separar placa atual e anterior, formato, UF, arquivo, página e origem da leitura. Indicar posições divergentes e destacar candidatos comuns aos dois campos sem substituir a leitura original. Ver [limites das placas](Calculos/Guia-Placas.md).
 
 Em **Conferência de chassi e VIN**, indicar arquivo, página, origem, estrutura, ano-modelo e se a posição 9 foi verificada. Destacar leituras recuperadas e alternativas divergentes. Preservar a transcrição e aplicar os [limites do VIN](Calculos/Guia-VIN.md).

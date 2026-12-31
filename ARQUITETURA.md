@@ -13,6 +13,7 @@ O aplicativo gera Markdown de documentos e imagens. O núcleo em Python
 | CNH | `core/modelo_cnh.py`, `core/cnhcheck.py`, `core/resumo_cnh.py` |
 | Identificadores | `core/cpfcheck.py`, `core/cnpjcheck.py`, `core/cnm.py` |
 | Classificação, recortes veiculares, RENAVAM, VIN e placas | `core/veiculos.py`, `core/campos_veiculares.py`, `core/renavam.py`, `core/vin.py`, `core/placas.py` |
+| Número do CRV, códigos de segurança e motor | `core/identificadores_veiculares.py` |
 | Capturas | `core/rede.py`, `core/tabelas.py`, `core/sobreposicao.py`, `core/cronologia.py` |
 | Integrações | `macos/` para Finder e Vision, `windows/` e `explorer/` para Windows |
 | Versão e pacotes | `core/versao.py`, `build.py`, `.github/workflows/build.yml` |

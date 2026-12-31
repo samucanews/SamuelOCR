@@ -2,20 +2,20 @@
 
 ## Ordem recomendada
 
-**Versão local [4.1.0-alpha.13](VERSIONAMENTO.md) — etapa 4.4 implementada e testada no M1.** Alpha 13 instalada no M1 e confirmada nos oito rodapés. Sem publicação.
+**Versão local [4.1.0-alpha.14](VERSIONAMENTO.md) — etapa 4.5 implementada e testada no M1.** Alpha 13 instalada no M1 e confirmada nos oito rodapés. Sem publicação.
 
-Passaram 90 testes unitários, `verify.py`, a conferência de sintaxe do instalador e a instalação temporária. Os dois ZIPs foram verificados. Falta testar o OCR e o menu MSIX no Windows.
+Passaram 95 testes unitários, `verify.py`, a conferência de sintaxe do instalador e a instalação temporária. Os dois ZIPs foram verificados. Falta testar o OCR e o menu MSIX no Windows.
 
-Dois lotes com cinco PDFs e duas fotos. Na rodada final, os sete relatórios individuais e o consolidado incluíram as placas esperadas e o rodapé da Alpha 13. Seis placas antigas e uma Mercosul. Em um CRV, os recortes recuperaram uma opção comum à placa atual e à anterior com UF. Conferir as alternativas no original. Em um CRLV com placa repetida, a ocorrência corrompida gerou aviso. Os sete RENAVAM compatíveis e as duas recuperações de chassi foram preservados. Originais e Markdown anteriores intactos.
+Duas rodadas com cinco PDFs e duas fotos em instalação temporária. Sete relatórios individuais e um consolidado com rodapé da Alpha 14. A rodada final preservou as leituras esperadas de placas, RENAVAM e chassi. Originais e Markdown anteriores intactos.
 
-Revisão pós-instalação da Alpha 13 — sete documentos sem falhas. A placa Mercosul preservou a letra entre algarismos. No CRV fotografado, o Apple Vision recuperou a mesma placa nos dois campos e a UF anterior. O Tesseract divergiu. O consolidado e os individuais mantiveram as opções para conferência.
+Nos documentos digitais, um número do CRV estava legível e o outro mascarado. Os códigos de segurança ficaram na auditoria individual. Nos impressos, um motor ficou parcial. No CRV fotografado, o recorte recuperou o número com zero inicial. Conferir no original as alternativas de motor e de código de segurança. Retomar essas duas fotos na etapa 4.6.
 
 A revisão da Alpha 12 mostrou limites no reconhecimento sem título e na associação de nomes em perfis veiculares. As propostas 4.6.3 e 4.7.1 permanecem no planejamento.
 
 | Ordem | Tarefa | Como saber que terminou |
 | --- | --- | --- |
-| 1 | [4.5 — Identificadores auxiliares](docs/Melhorias-Futuras.md#rodada-4--documentos-e-identificadores-veiculares) | Separar número do CRV, código de segurança e motor pelos rótulos e pela posição. |
-| 2 | 4.6 a 4.8 — Continuar a Rodada 4 | Seguir o checklist de imagens difíceis, cruzamento e regressão. |
+| 1 | [4.6 — Imagens difíceis e documentos parciais](docs/Melhorias-Futuras.md#rodada-4--documentos-e-identificadores-veiculares) | Testar fundos de segurança, campos sobrepostos, cortes, colunas e perspectiva. |
+| 2 | 4.7 e 4.8 — Continuar a Rodada 4 | Seguir o checklist de cruzamento e regressão. |
 | 3 | [BH.1 a BH.8 — IPTU e ITBI](docs/Melhorias-Futuras.md#belo-horizonte--iptu-e-itbi) | Retomar pela cobertura de formatos. Avaliar os dados da PBH antes de decidir sobre a base local, o cálculo e as análises opcionais. |
 
 Consulte os [testes aleatórios](docs/Testes-Aleatorios/) ao iniciar e antes de concluir cada versão. A coleta de novos casos preserva a ordem acima.

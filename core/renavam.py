@@ -2,6 +2,7 @@
 from collections import defaultdict
 from dataclasses import dataclass
 import re
+import veiculos
 from quality import norm
 
 SECTION = 'Conferência de RENAVAM'
@@ -46,7 +47,10 @@ def _scan(text):
             end = label.start() if label else len(clean)
             if remaining:
                 segment = clean[start:end]
-                other = _OTHER.search(norm(segment))
+                # Um código de segurança pode ter o mesmo comprimento do RENAVAM.
+                other = min(filter(None,(_OTHER.search(norm(segment)),
+                                         veiculos.SECURITY_LABEL.search(segment))),
+                            key=lambda m:m.start(),default=None)
                 if other:
                     segment = segment[:other.start()]
                 token = _NUMBER.search(segment)

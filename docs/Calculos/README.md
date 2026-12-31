@@ -4,6 +4,7 @@ Os guias descrevem métodos e exemplos. O resultado matemático indica compatibi
 
 | Guia | Implementação em core |
 |---|---|
+| [CRV, códigos e motor](Guia-Identificadores-Veiculares.md) | identificadores_veiculares.py |
 | [Placas brasileiras](Guia-Placas.md) | placas.py |
 | [Chassi e VIN](Guia-VIN.md) | vin.py |
 | [RENAVAM](Guia-RENAVAM.md) | renavam.py |

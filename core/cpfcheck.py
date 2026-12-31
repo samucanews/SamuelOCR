@@ -3,6 +3,7 @@ import renavam
 import cnhcheck
 """Referência: https://www.gov.br/receitafederal/pt-br/assuntos/educacao-fiscal/educacao-fiscal/publicacoes/folhetos/cpf.pdf"""
 import re
+import identificadores_veiculares as auxiliares
 from quality import norm
 REGIONS=['RS','DF GO MT MS TO','AC AM AP PA RO RR','CE MA PI','AL PB PE RN','BA SE','MG','ES RJ','SP','PR SC']
 STATES=set(' '.join(REGIONS).split())
@@ -42,6 +43,7 @@ def scan(text):
         return combined
     # Cruzar apenas repetições exatas na mesma página, inclusive nas alternativas.
     vehicle_numbers = {match['code'] for match in veiculos.security_codes(text)}
+    vehicle_numbers.update(auxiliares.numeric_engines(text))
     if re.search(r'\bRENAVAM\b',text,re.I):
         vehicle_numbers.update(item.number for item in renavam.readings(text))
     text=renavam.for_cpf(text)

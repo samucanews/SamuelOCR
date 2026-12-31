@@ -1,5 +1,6 @@
 import vin
 import placas
+import identificadores_veiculares as auxiliares
 import campos_veiculares
 import origem_imovel
 import tabelas
@@ -179,6 +180,7 @@ def read_image(im,photo=False,segment=False,scan_page=False):
             main+=campos_veiculares.recover(main,images,folder,helper)
             main+=vin.recover(main,images,folder,helper)
             main+=placas.recover(main,images,folder,helper)
+            main+=auxiliares.recover(main,images,folder,helper)
         except (OSError,ValueError,RuntimeError,subprocess.SubprocessError):
             notes.append('Releitura veicular indisponível. Confira os campos no original.')
         if photo and forms.birth(main):

@@ -1,5 +1,6 @@
 """Conferência local de CNPJ numérico e alfanumérico, sem consulta externa."""
 import re
+import identificadores_veiculares as auxiliares
 
 WEIGHTS = (6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2)
 LABEL = re.compile(r'\bC\.?N\.?P\.?J\.?(?:/CPF)?(?:\s*N[°ºO.]*)?[\s:#|.-]*$', re.I)
@@ -27,12 +28,15 @@ def valid(value):
 def scan(text):
     # Reunir partes separadas pelo OCR apenas junto à pontuação.
     text = re.sub(r'(?<=[A-Za-z0-9])\s*([./-])\s*(?=[A-Za-z0-9])', r'\1', text)
+    motors = auxiliares.numeric_engines(text)
     found = {}
     for match in TOKEN.finditer(text):
         raw = match[0]
         num = normalize(raw)
         prefix = text[max(0, match.start()-60):match.start()]
         labeled = bool(LABEL.search(prefix))
+        if not labeled and raw in motors:
+            continue
         if not labeled and re.search(r'\b(?:processo|protocolo)\s*(?:n[º°o.]*)?[\s:#.-]*$', prefix, re.I):
             continue
         if not labeled and '/' not in raw and not num.isdigit():
