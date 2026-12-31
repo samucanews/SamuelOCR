@@ -2,11 +2,11 @@
 
 ## Ordem recomendada
 
-**Versão local [4.1.0-alpha.9](VERSIONAMENTO.md) — [etapa 4.2](docs/Calculos/Guia-RENAVAM.md) implementada.** Alpha 9 instalada no M1, confirmada nos cinco rodapés do lote. Sem publicação.
+**Versão local [4.1.0-alpha.10](VERSIONAMENTO.md) — etapas 4.1.2, 4.2.1 e parte da 4.5 concluídas.** Alpha 10 pronta para instalação manual, sem publicação. A última versão instalada pelo usuário no M1 é a Alpha 9.
 
-Passaram 66 testes unitários, `verify.py` e a instalação temporária no M1. Dois PDFs reais e os Markdown anteriores foram conferidos. O lote indicou uma divergência de RENAVAM em cada documento e manteve os CPFs explícitos. Os originais foram preservados. O cálculo usa referência técnica pública. Faltam testes reais de outros modelos, OCR no Windows e menu MSIX.
+Passaram 72 testes unitários, `verify.py`, a conferência da sintaxe do instalador e a instalação temporária no M1. O processamento de quatro PDFs reconheceu três CRLV de padrão impresso e um CRLV-e, manteve os CPFs explícitos e as duas divergências de RENAVAM. Nenhum falso candidato a CPF ou alerta de rede ligado aos códigos de segurança no lote. Originais e Markdown anteriores preservados.
 
-Na revisão pós-instalação, os quatro PDFs apresentaram um RENAVAM compatível por documento, confirmado visualmente. Duas divergências de leitura foram sinalizadas também em ordem inversa. O modelo eletrônico ficou sem classificação e houve candidatos indevidos a CPF e dados de rede. Propostas 4.1.2, 4.2.1 e 4.5 registradas sem mudar a próxima etapa.
+Próxima etapa — 4.3, chassi e VIN. A etapa 4.5 ainda inclui a separação do número do CRV e do motor. Faltam testes reais de outros modelos, OCR no Windows e menu MSIX.
 
 | Ordem | Tarefa | Como saber que terminou |
 | --- | --- | --- |

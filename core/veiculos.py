@@ -1,4 +1,4 @@
-"""Classificação por página. Não extrai nem valida identificadores veiculares."""
+"""Classificação por página e contexto de campos veiculares, sem validar códigos."""
 import re
 from quality import norm
 
@@ -21,8 +21,12 @@ _TITLES = {
     ATPV: _TRANSFER+r' (?:(?:DIGITAL|ELETRONICA)(?: ATPV ?E)?|ATPV ?E)|ATPV ?E',
     RECEIPT: _TRANSFER+r'(?: ATPV)?|RECIBO DE (?:TRANSFERENCIA|COMPRA E VENDA)(?: DE PROPRIEDADE)?(?: '+_AUTO+r')?|DUT',
 }
+# A extração horizontal de um formulário em colunas pode anexar o rótulo vizinho.
+_NEIGHBOR = (r'(?: (?:CATEGORIA|POTENCIA CILINDRADA|PESO BRUTO TOTAL|CAPACIDADE|'
+             r'CARROCERIA|CODIGO RENAVAM|ESPECIE TIPO|MARCA MODELO VERSAO|PLACA|EXERCICIO)){1,4}')
 _HEADERS = {
-    kind: re.compile(r'^(?:'+pattern.replace(' ',r'\s')+r')$',re.M)
+    kind: re.compile(r'^(?:'+pattern.replace(' ',r'\s')+')'+
+                     ('(?:'+_NEIGHBOR+')?' if kind==DIGITAL else '')+r'$',re.M)
     for kind,pattern in _TITLES.items()
 }
 _FIELDS = {
@@ -40,6 +44,19 @@ _FIELDS = {
 }
 _LABELS = {name: re.compile(r'\b(?:'+pattern+r')\b') for name,pattern in _FIELDS.items()}
 _IDS = {'RENAVAM','placa','chassi'}
+
+
+# Restringir o reconhecimento a um rótulo veicular explícito. Nunca expor
+# o valor no resumo nem completar um campo ilegível.
+_SECURITY = re.compile(
+    r'\bC[ÓO]D(?:IGO)?[ .]*(?:DE[ ]+)?SEG(?:URAN[ÇC]A)?[ .]*(?:D[OA][ ]+)?'
+    r'(?P<kind>CRLV(?:[ -]?E)?|CLA|CRV)\b[ \t:|.=-]*'
+    r'(?:(?:(?:CAT|LOCAL|DATA|UF)\b[ \t.|]*){0,4}\r?\n[ \t|]*)?'
+    r'(?P<code>[0-9]{11})(?![\w/])',re.I)
+
+
+def security_codes(text):
+    return _SECURITY.finditer(text)
 
 
 def classify(raw):
@@ -91,7 +108,13 @@ def _reading(main):
             return None
         if kind==CRV and 'exercício' in labels:
             return None
-    return kind, [name for name in _FIELDS if name in labels]
+    fields = [name for name in _FIELDS if name in labels]
+    for match in security_codes(main):
+        document = match['kind'].upper().replace(' ','').replace('-','')
+        title = 'código de segurança do '+('CRLV-e' if document=='CRLVE' else document)
+        if title not in fields:
+            fields.append(title)
+    return kind,fields
 
 
 def row(raw, location):

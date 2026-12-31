@@ -3,6 +3,7 @@ import ipaddress
 import re
 from urllib.parse import urlsplit
 import cnhcheck
+import veiculos
 
 TOKEN = re.compile(r"""
     (?<![\w@.])
@@ -37,7 +38,10 @@ def valid_host(host):
 
 
 def extract(text, table=False):
+    codes = {match.span('code') for match in veiculos.security_codes(text)}
     for m in TOKEN.finditer(text):
+        if m['host'] and m.span('hport') in codes:
+            continue
         value=m[0].rstrip('.,;!')
         if m['url']:
             while value.endswith(')') and value.count(')')>value.count('('):

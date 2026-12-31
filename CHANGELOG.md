@@ -4,6 +4,12 @@ As mudanças estão agrupadas por versão publicada, da mais recente para a mais
 
 [Baixar versões](https://github.com/samucanews/SamuelOCR/releases) · [Guia de uso](README.md)
 
+## Ainda não publicado — 4.1.0-alpha.10
+
+- Reconhece o CRLV-e quando o OCR junta o título eletrônico a rótulos conhecidos da coluna vizinha.
+- Evita sugerir como CPF as repetições de RENAVAM ou código de segurança identificados na mesma página. Mantém os CPFs explícitos e as leituras originais.
+- Identifica rótulos de segurança veiculares e evita interpretar o código como domínio e porta de rede.
+
 ## Ainda não publicado — 4.1.0-alpha.9
 
 - Os dois Markdown mostram a origem das leituras de RENAVAM, conferem o dígito dos formatos de 9 e 11 algarismos e apontam diferenças sem substituir o texto. O consolidado sinaliza coincidências matematicamente compatíveis.

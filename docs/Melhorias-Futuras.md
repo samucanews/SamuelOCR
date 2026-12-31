@@ -150,12 +150,13 @@ Manter a leitura geral em caso de dúvida. Documentar cada cálculo em [Calculos
 
 - [x] 4.1 — Alpha 7. Testes sintéticos no M1 concluídos nos individuais e no consolidado. Alpha 8 confirmada com CRLV impresso digitalizado ao lado do DPVAT. Manter a leitura geral em casos ambíguos ou de mera menção a uma placa. Reconhecer CRV e CRLV em papel, CRLV-e, ATPV-e e recibos de transferência. Identificar o modelo por rótulos e disposição dos campos.
 - [x] 4.1.1 — Alpha 8. Corrigir a cópia dos módulos no macOS. Na atualização simulada de uma Alpha 7 incompleta, conferir todos os módulos instalados, converter PDF e imagem e gerar o consolidado sem falhas. Teste aprovado no M1.
-- [ ] 4.1.2 — Reconhecer o CRLV-e quando um rótulo da coluna vizinha vier junto ao título eletrônico. Conferir individual e consolidado, mantendo leitura geral em títulos ambíguos.
+- [x] 4.1.2 — Alpha 10. Reconhecer o CRLV-e quando um rótulo da coluna vizinha vier junto ao título eletrônico. Conferir individual e consolidado, mantendo leitura geral em títulos ambíguos.
 - [x] 4.2 [RENAVAM](Calculos/Guia-RENAVAM.md) — Alpha 9 implementada e testada com dois PDFs no M1 — conferir a regra de módulo 11 e os formatos históricos. Preservar zeros iniciais e a leitura original. Comparar leituras divergentes do CRLV e DPVAT sem tratar o RENAVAM ou blocos de pagamento como CPF.
-- [ ] 4.2.1 — Evitar que um RENAVAM já identificado reapareça como possível CPF em uma leitura alternativa sem rótulo legível. Preservar CPF explícito e a transcrição.
+- [x] 4.2.1 — Alpha 10. Evitar que um RENAVAM já identificado reapareça como possível CPF em uma leitura alternativa sem rótulo legível. Preservar CPF explícito e a transcrição.
 - [ ] 4.3 Chassi/VIN — verificar estrutura, ano-modelo e aplicabilidade do dígito na posição 9. Evitar exigir esse dígito universalmente.
 - [ ] 4.4 Placas antigas e Mercosul — distinguir placa atual, anterior e UF. Sinalizar confusões entre letras e números. Testar placa repetida com uma leitura corrompida.
-- [ ] 4.5 Separar número do CRV, código de segurança e motor pela posição e pelos rótulos. Distinguir formato de cálculo. Testar códigos de segurança do CLA e CRLV-e sem gerar candidatos a CPF, domínio ou porta de rede.
+- [ ] 4.5 Separar número do CRV, código de segurança e motor pela posição e pelos rótulos. Distinguir formato de cálculo. A triagem de códigos de segurança foi antecipada na 4.5.1.
+- [x] 4.5.1 — Alpha 10. Identificar códigos de segurança com rótulo veicular sem gerar candidatos a CPF, domínio ou porta de rede. Preservar CPFs explícitos e endereços reais.
 - [ ] 4.6 Documentos antigos — comparar recortes locais, contraste e correção de perspectiva em impressos desbotados com fundos de segurança. Testar a separação das colunas do CRLV e DPVAT e divergências de potência entre motores de OCR.
 - [ ] 4.7 Markdown Inteligente — cruzar veículos, proprietários anteriores e atuais, compradores e vendedores com fonte por campo. Preservar divergências.
 - [ ] 4.8 Testar fotos, cópias e PDFs digitais no Mac e Windows. Medir erros sem aviso, alertas indevidos e regressões em documentos gerais.

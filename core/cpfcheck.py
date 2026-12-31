@@ -1,3 +1,4 @@
+import veiculos
 import renavam
 import cnhcheck
 """Referência: https://www.gov.br/receitafederal/pt-br/assuntos/educacao-fiscal/educacao-fiscal/publicacoes/folhetos/cpf.pdf"""
@@ -32,6 +33,17 @@ def issuer(s):
 PAT=re.compile(r'(?<![\w/])(?:[0-9]{3}(?:[ \t]*[.,][ \t]*|[ \t]+)[0-9]{3}(?:[ \t]*[.,][ \t]*|[ \t]+)[0-9]{3}[ \t]*[-–. ]?[ \t]*[0-9]{2}|[0-9]{9}[ \t]*[-–. ][ \t]*[0-9]{2}|[0-9]{11})(?![\w/])')
 label=r'\bC\.?P\.?F\.?(?:/CNPJ)?\b'
 def scan(text):
+    pages = re.split(r'(?m)^## Página [0-9]+[ \t]*$',text)
+    if len(pages)>1:
+        combined = {}
+        for page in pages:
+            for number,marked in scan(page).items():
+                combined[number] = combined.get(number,False) or marked
+        return combined
+    # Cruzar apenas repetições exatas na mesma página, inclusive nas alternativas.
+    vehicle_numbers = {match['code'] for match in veiculos.security_codes(text)}
+    if re.search(r'\bRENAVAM\b',text,re.I):
+        vehicle_numbers.update(item.number for item in renavam.readings(text))
     text=renavam.for_cpf(text)
     text=re.sub(r'(?m)^Faixa vermelha · [0-9]{11}$','',text)
     text=re.sub(r'(?<=\d)([.,–-])[ \t]*\r?\n[ \t]*(?=\d)',r'\1',text)
@@ -50,6 +62,10 @@ def scan(text):
             num=re.sub(r'\D','',v)
             context=before if before.strip(' |(:-') or not i else norm(lines[i-1])
             explicit=re.search(label+r'(?:\s*(?:N[Oº°.]*)?\s*[:#|.()\-]*)\s*$',context)
+            if num in vehicle_numbers:
+                explicit = explicit or re.search(r'\bCPF\s*/\s*CNPJ[ :.|-]*$',context)
+                if not explicit:
+                    continue
             other=re.search(r'\b(?:TEL|TELEFONE|CELULAR|WHATSAPP|FONE|REGISTRO|PROTOCOLO|MATRICULA|CNPJ|RENAVAM|CONTA|CODIGO|CNH)\b[ .:º°|#-]*$',context)
             if i and v.isdigit() and not before.strip() and not explicit:
                 header=norm(lines[i-1])

@@ -50,6 +50,8 @@ As contagens da etapa 1 referem-se aos itens das listas, independentemente de qu
 
 Mostrar o modelo provável, os rótulos encontrados e a página. No consolidado, incluir o arquivo de origem. Avaliar cada página separadamente. Exigir um título e campos próximos coerentes na leitura principal. Se outra leitura completa apontar modelo diferente, manter a transcrição geral. O modelo impresso descreve o padrão do formulário, sem inferir o suporte original pelo tipo de arquivo.
 
+Aceitar rótulos conhecidos da coluna vizinha ao fim do título eletrônico. Na identificação do modelo, citar apenas o rótulo do código de segurança. Preservar o valor na transcrição. Na mesma página, excluir das sugestões de CPF as repetições exatas de RENAVAM e de códigos de segurança identificados, salvo quando houver um rótulo explícito de CPF. No resumo de rede, desconsiderar a combinação de rótulo e código veicular confundida com domínio e porta.
+
 Em **Conferência de RENAVAM**, mostrar cada leitura, a página, a fonte e o resultado do [cálculo local](Calculos/Guia-RENAVAM.md). Manter a divergência mesmo se uma única opção passar no cálculo. No lote, destacar repetições compatíveis sem atribuir titularidade. Preservar originais e zeros iniciais.
 
 ## Etapa 3 — organização por pessoas e entidades
