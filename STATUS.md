@@ -2,13 +2,15 @@
 
 ## Ordem recomendada
 
-**Versão local [4.1.0-alpha.15](VERSIONAMENTO.md) — etapas 4.6 e 4.6.3 implementadas e testadas no M1.** O Finder permanece na Alpha 14 até a instalação manual. Sem publicação.
+**Versão local [4.1.0-alpha.15](VERSIONAMENTO.md) — etapas 4.6 e 4.6.3 implementadas e testadas no M1.** Instalação da Alpha 15 confirmada pelos oito rodapés no M1. Sem publicação.
 
 Passaram 102 testes unitários, `verify.py`, a conferência de sintaxe do instalador e a instalação temporária. Os dois ZIPs foram verificados. Faltam o OCR e o menu MSIX no Windows.
 
 Em duas rodadas, cinco PDFs e duas fotos foram processados sem falhas. Na rodada final, os sete individuais e o consolidado preservaram os resultados de placas, chassi e RENAVAM. Um CRLV ao lado do DPVAT gerou alerta de potência divergente. Duas cópias sem cabeçalho foram reconhecidas como fragmentos, com placa e chassi e sem modelo atribuído. Originais e Markdown anteriores intactos.
 
 No CRV fotografado, dois mecanismos coincidiram no número. O código de segurança e o motor apresentaram candidatos preferenciais por repetição do mesmo OCR, ainda com divergências. Na outra foto, o fim do motor continuou incerto sob a assinatura. Manter esses casos na regressão. Próxima etapa — cruzamento veicular e perfis por papel documental.
+
+Revisão pós-instalação — sete documentos processados sem falhas. Leituras preferenciais e alertas de placas, chassi e identificadores auxiliares coerentes entre individuais e consolidado. Na foto com assinatura, o motor manteve a leitura parcial da Alpha 14, sem nova alternativa utilizável. Manter o alerta e incluir o caso na regressão da etapa 4.8.
 
 | Ordem | Tarefa | Como saber que terminou |
 | --- | --- | --- |
@@ -34,7 +36,7 @@ no commit `73729e6`. Os testes do GitHub Actions passaram em macOS e Windows.
 
 O Mac mini já usa `~/Projetos/SamuelOCR`. Consulte [as decisões do projeto](CONTEXTO.md).
 
-**M1 — 4.1.0-alpha.14 instalada.** Na verificação anterior, com a Alpha 4, as três ações estavam registradas no macOS.
+**M1 — 4.1.0-alpha.15 instalada.** Na verificação anterior, com a Alpha 4, as três ações estavam registradas no macOS.
 Os scripts instalados de conversão e Markdown Inteligente processaram um PNG
 e um PDF fictícios. Os cinco Markdown novos receberam o rodapé da Alpha 4.
 O teste não incluiu o clique no Finder nem a escrita na área de transferência.
