@@ -138,9 +138,30 @@ def parties(raw,model):
         yield Party(role,name,line_no,None if issue else key,documents.get(key,0),issue)
 
 
-def describe(p):
+def name_notes(raw,name):
+    # Exibir só variantes próximas repetidas, sem substituir o nome do perfil.
+    pattern = (r'<details><summary>Recorte veicular · Nome · ([^<]+)</summary>\s*'
+               r'~~~~text\s*([^\n]+)\n([^\n]+)\s*~~~~\s*</details>')
+    choices = []
+    for sources,original,other in re.findall(pattern,raw):
+        if original!=name or not name_value(other):
+            continue
+        if len(set(sources.split(' / ')))>=2:
+            choices.append(other)
+    if choices:
+        return ' · [CONFERIR] Outra grafia repetida no recorte — '+' / '.join(dict.fromkeys(choices))
+    return ''
+
+
+def describe(p,raw):
     note = p.issue if not p.key else p.key[0]+' '+cruzamento.identifier(*p.key)
-    return f'{p.role} · {p.name} (linha {p.line}) · '+note+(f' (linha {p.id_line})' if p.id_line else '')
+    if p.id_line:
+        note += f' (linha {p.id_line})'
+    if p.issue=='CPF divergente no recorte':
+        preferred = campos_veiculares.preferred_cpf(raw)
+        if preferred:
+            note += ' · [PROVÁVEL] '+cruzamento.identifier('CPF',preferred)+' pelo cálculo, sem vínculo automático'
+    return f'{p.role} · {p.name} (linha {p.line}) · '+note+name_notes(raw,p.name)
 
 
 def report(raw):
@@ -150,7 +171,7 @@ def report(raw):
     for page,text in pages:
         model = veiculos.classify(text)
         if model:
-            rows.extend(f'- Página {page} · [CONFERIR] '+describe(p) for p in parties(text,model[0]))
+            rows.extend(f'- Página {page} · [CONFERIR] '+describe(p,text) for p in parties(text,model[0]))
     return '## '+SECTION+'\n\n'+'\n'.join(rows)+'\n\n' if rows else ''
 
 
@@ -188,8 +209,9 @@ class Links:
         self.pages = {}
         self.names = defaultdict(set)
         self.rows = []
+        self.partial = {}
 
-    def collect(self,raw,ref,ids,index,source):
+    def collect(self,raw,ref,ids,index,source,warnings):
         model = veiculos.classify(raw)[0]
         participants = list(parties(raw,model))
         keys,label = vehicle(raw)
@@ -197,7 +219,9 @@ class Links:
         for p in participants:
             if p.key and p.key not in ids:
                 p = replace(p,key=None,issue='identificador a conferir')
-            self.rows.append(f'- {source(ref)} · {label} · [CONFERIR] '+describe(p))
+            if name_notes(raw,p.name):
+                warnings.append(f'- {source(ref)} · {p.role} — grafias diferentes. Confira Pessoas e veículos.')
+            self.rows.append(f'- {source(ref)} · {label} · [CONFERIR] '+describe(p,raw))
             if p.key:
                 group = cruzamento.profile_key(*p.key)
                 index.put(group,'NOME' if p.key[0]=='CPF' else 'RAZAO SOCIAL',p.name,ref)
@@ -205,7 +229,15 @@ class Links:
             if (not p.key or p.key[0]=='CPF') and not COMPANY.search(norm(p.name)):
                 self.names[p.name,p.key].add(ref)
 
+        if keys and participants and not any(p.key and p.key in ids for p in participants):
+            self.partial[ref] = label
+
     def finish(self,profiles,source,conflicts,linked):
+        if self.partial:
+            profiles['Vínculo documental parcial'] = [
+                f'- {source(ref)} · {label} · nome e veículo no documento, sem associação segura por CPF ou CNPJ.'
+                for ref,label in self.partial.items()]
+            linked.update(i for i,page in self.partial)
         groups = defaultdict(list)
         for ref,keys in self.pages.items():
             for k,v in keys.items():

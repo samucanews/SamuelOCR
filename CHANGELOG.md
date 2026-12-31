@@ -4,6 +4,12 @@ As mudanças estão agrupadas por versão publicada, da mais recente para a mais
 
 [Baixar versões](https://github.com/samucanews/SamuelOCR/releases) · [Guia de uso](README.md)
 
+## Ainda não publicado — 4.1.0-alpha.17
+
+- Relê nomes e razões sociais com grafia incerta e mostra alternativas repetidas ao lado da leitura original.
+- Separa vínculos documentais parciais de arquivos sem vínculo. Destaca o CPF alternativo preferencial pelo cálculo sem associá-lo automaticamente a uma pessoa.
+- Avisa quando há grafias divergentes e quando uma placa com formato compatível acompanha uma leitura fora do padrão.
+
 ## Ainda não publicado — 4.1.0-alpha.16
 
 - Distingue proprietário indicado, proprietário anterior, comprador e vendedor com referências à página e às linhas da transcrição.

@@ -105,6 +105,8 @@ def check(raw,location):
         reasons = []
         if issues[field]:
             reasons.append('leitura fora do padrão ('+', '.join(dict.fromkeys(issues[field]))+')')
+            if len(distinct)==1:
+                reasons.append('há uma placa com formato compatível no mesmo campo')
         if field=='atual' and not values and not reasons and re.search(
                 r'(?im)\bPLACA(?![ .:/-]+ANT)\b[ :.-]*(?:\n[ \t]*)?(?:\?+|ILEG[IÍ]VEL)',raw.split('<details>')[0]):
             reasons.append('sem leitura confiável')

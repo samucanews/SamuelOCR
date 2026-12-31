@@ -2,17 +2,15 @@
 
 ## Ordem recomendada
 
-**Versão local [4.1.0-alpha.16](VERSIONAMENTO.md) — etapas 4.7 e 4.7.1 implementadas e testadas no M1.** Finder ainda na Alpha 15. Instalação da Alpha 16 pelo usuário pendente. Sem publicação.
+**Versão local [4.1.0-alpha.17](VERSIONAMENTO.md) — etapa 4.8 implementada e testada no M1.** Alpha 16 confirmada nos oito rodapés. Instalação manual da Alpha 17 pendente. Commit local, sem publicação.
 
-Passaram 110 testes unitários, `verify.py`, a conferência de sintaxe do instalador e a instalação temporária. Os dois ZIPs foram verificados. Faltam o OCR e o menu MSIX no Windows.
+Passaram 116 testes unitários, `verify.py`, a conferência de sintaxe do instalador e a instalação temporária. Os dois ZIPs foram verificados. A regressão incluiu documentos gerais e lotes mistos.
 
-Cinco PDFs e duas fotos processados sem falhas, com originais e Markdown anteriores intactos. O consolidado separou sete proprietários indicados e uma empresa anterior. Seis nomes associados por CPF e um mantido para revisão por divergência no recorte. Três coincidências de sobrenomes com fontes separadas. Transferências, homônimos e CPF repetido em veículos distintos foram testados com casos fictícios.
-
-Na regressão, conferir grafias nas fotos, motor encoberto por assinatura, alertas de potência e leituras preferenciais dos identificadores auxiliares. Testar também fragmentos sem cabeçalho e formulários de transferência.
+Duas rodadas com cinco PDFs e duas fotos, sem falhas. Conferidos os sete individuais e o consolidado. Duas grafias alternativas recuperadas, um vínculo parcial com CPF preferencial, seis perfis e três coincidências de sobrenomes preservados. Permanecem duas divergências de RENAVAM e 14 pendências, incluindo as duas grafias e um motor parcialmente encoberto. Originais e Markdown anteriores intactos.
 
 | Ordem | Tarefa | Como saber que terminou |
 | --- | --- | --- |
-| 1 | [4.8 — Regressão da Rodada 4](docs/Melhorias-Futuras.md#rodada-4--documentos-e-identificadores-veiculares) | Conferir fotos, PDFs e documentos gerais no Mac e Windows. |
+| 1 | [4.8 — Conferência pós-instalação](docs/Melhorias-Futuras.md#rodada-4--documentos-e-identificadores-veiculares) | Conferir os rodapés, grafias, vínculos e alertas no Finder. Repetir a regressão 4.8-W ao acessar Windows. |
 | 2 | [BH.1 a BH.8 — IPTU e ITBI](docs/Melhorias-Futuras.md#belo-horizonte--iptu-e-itbi) | Retomar pela cobertura de formatos. Avaliar os dados da PBH antes de decidir sobre a base local, o cálculo e as análises opcionais. |
 
 Consulte os [testes aleatórios](docs/Testes-Aleatorios/) ao iniciar e antes de concluir cada versão. A coleta de novos casos preserva a ordem acima.
@@ -33,7 +31,7 @@ no commit `73729e6`. Os testes do GitHub Actions passaram em macOS e Windows.
 
 O Mac mini já usa `~/Projetos/SamuelOCR`. Consulte [as decisões do projeto](CONTEXTO.md).
 
-**M1 — 4.1.0-alpha.15 instalada.** Na verificação anterior, com a Alpha 4, as três ações estavam registradas no macOS.
+**M1 — 4.1.0-alpha.16 instalada.** Na verificação anterior, com a Alpha 4, as três ações estavam registradas no macOS.
 Os scripts instalados de conversão e Markdown Inteligente processaram um PNG
 e um PDF fictícios. Os cinco Markdown novos receberam o rodapé da Alpha 4.
 O teste não incluiu o clique no Finder nem a escrita na área de transferência.

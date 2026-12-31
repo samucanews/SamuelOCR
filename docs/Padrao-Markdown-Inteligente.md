@@ -76,6 +76,10 @@ Usar o rótulo e as linhas próximas da mesma página na transcrição principal
 
 No consolidado, associar o papel ao perfil somente com CPF ou CNPJ único no bloco, com dígitos compatíveis e presente nas evidências da página. CPF divergente no recorte impede essa associação. Um perfil pode ter vários veículos e papéis. A indicação vale para o documento consultado e não comprova a titularidade atual.
 
+Se a página tem nome e identificador veicular, mas nenhuma associação pessoal segura, listar em **Vínculo documental parcial**. O arquivo sai da lista de documentos sem vínculo. Para um único CPF principal com dígitos incompatíveis, destacar como preferencial o único CPF compatível nos recortes se houver diferença de um algarismo. Preservar a divergência. A preferência pelo cálculo não confirma identidade.
+
+Reler até quatro nomes ou razões sociais por página em regiões únicas com confiança ausente ou abaixo de 85 na escala do mecanismo. Testar quatro contrastes. Manter na auditoria variantes com uma letra diferente e destacar as repetidas em pelo menos duas tentativas, inclusive do mesmo mecanismo. Usar a leitura principal nos perfis e na comparação de sobrenomes.
+
 Comparar RENAVAM e chassi entre arquivos e sinalizar conflitos. A placa repetida sozinha não une veículos. Para coincidências nominais, comparar até os dois últimos termos elegíveis depois do primeiro nome, ignorando acentos, partículas e sufixos de geração. Excluir empresas identificadas. Manter as fontes separadas e não inferir identidade ou parentesco.
 
 ## Etapa 3 — organização por pessoas e entidades

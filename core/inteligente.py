@@ -357,7 +357,8 @@ def analyze(files):
                     if number in invalid or ('CPF',number) in ids:
                         cpf_records.append((location,number,name,context,split))
                 if invalid:
-                    pending_cpfs.append((location,invalid))
+                    preferred = vehicle and campos_veiculares.preferred_cpf(raw)
+                    pending_cpfs.append((location,invalid,preferred))
                     issues.discard(cpfcheck.CPF_WARNING)
                 if cnhcheck.recognized(body) or 'CNH — resumo' in summary:
                     # Também aceita os MDs gerados antes da interpretação dos códigos.
@@ -393,7 +394,7 @@ def analyze(files):
                                     shared[key].setdefault(norm(holder),ref)
                 index.add(ref,body,summary,ids,attrs,vehicle=bool(vehicle))
                 if vehicle:
-                    vehicles.collect(raw,location,ids,index,source)
+                    vehicles.collect(raw,location,ids,index,source,warnings)
                 entry = family_entry(body,summary)
                 if entry:
                     key=tuple(sorted(ids))
@@ -431,9 +432,10 @@ def analyze(files):
             rows.extend(tagged([row],*labels) if labels else [row])
     cpf_conflicts,covered = cpfcheck.compare_names(cpf_records,source)
     conflicts.extend(cpf_conflicts)
-    for ref,numbers in pending_cpfs:
+    for ref,numbers,preferred in pending_cpfs:
         if any((ref,n) not in covered for n in numbers):
-            warnings.append(f'- {source(ref)} — {cpfcheck.CPF_WARNING}.')
+            note = ' Veja o candidato preferencial em Documentos veiculares.' if preferred else ''
+            warnings.append(f'- {source(ref)} — {cpfcheck.CPF_WARNING}.'+note)
     profiles = index.finish()
     vehicles.finish(profiles,source,conflicts,linked)
     if vehicle_rows:

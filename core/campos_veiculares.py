@@ -45,6 +45,18 @@ def missing(raw, location):
         yield f'{location} · CPF sem número completo na leitura principal. Confira o original.'
 
 
+def preferred_cpf(raw):
+    """Apenas leituras observadas. O cálculo não cria nem corrige algarismos."""
+    main = [n for n,marked in cpfcheck.scan(forms.plain(raw)).items() if marked]
+    if len(main)!=1 or cpfcheck.valid(main[0]):
+        return None
+    valid = {n for _,n in CROP.findall(raw) if cpfcheck.valid(n)}
+    if len(valid)==1:
+        candidate = valid.pop()
+        if sum(a!=b for a,b in zip(main[0],candidate))==1:
+            return candidate
+
+
 def cpf_rows(raw, location):
     if 'Recorte veicular · CPF' not in raw:
         return
@@ -52,6 +64,7 @@ def cpf_rows(raw, location):
     candidates = {}
     for source,number in CROP.findall(raw):
         candidates.setdefault(number,[]).append(source)
+    preferred = preferred_cpf(raw)
     for number,sources in candidates.items():
         status = 'compatíveis' if cpfcheck.valid(number) else 'incompatíveis'
         display = f'{number[:3]}.{number[3:6]}.{number[6:9]}-{number[9:]}'
@@ -60,6 +73,8 @@ def cpf_rows(raw, location):
             positions = [i for i,(a,b) in enumerate(zip(main[0],number),1) if a!=b]
             if len(positions)==1:
                 note = f' Diferença no {positions[0]}º algarismo em relação à leitura principal.'
+        if number==preferred:
+            note += ' [PROVÁVEL] Candidato preferencial pelo cálculo, sem vínculo automático.'
         yield (f'- {location} · CPF no recorte `{display}` — dígitos {status}. '
                +' / '.join(sources)+'.'+note+' Confira no original antes de usar.')
 
