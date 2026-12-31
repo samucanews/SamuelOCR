@@ -1,7 +1,7 @@
 """Valida a distribuição sem depender do Explorador ou do Finder."""
 import zipfile,sys,tempfile,subprocess
 from pathlib import Path
-from build import BASE,build,VERSION
+from build import BASE,build,VERSION,APP_TITLE
 sys.path.insert(0,str(BASE/'windows'))
 from launch import save
 with tempfile.TemporaryDirectory() as temp:
@@ -15,6 +15,7 @@ for platform in ('windows','macos'):
     file=BASE/'dist'/(f'SamuelOCR-{VERSION}-'+platform+'.zip')
     with zipfile.ZipFile(file) as z:
         assert not z.testzip()
+        assert z.read(file.stem+'/LEIA-ME.txt').decode('utf8').startswith(APP_TITLE+' • ')
         for doc in ('LICENSE','THIRD_PARTY_NOTICES.txt'):
             assert z.read(file.stem+'/'+doc)==(BASE/doc).read_bytes()
         for name in z.namelist():

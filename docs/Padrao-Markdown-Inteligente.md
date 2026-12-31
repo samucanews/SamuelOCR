@@ -10,7 +10,7 @@ Desde a versão 4.1-alpha.2.6.7, o início do consolidado apresenta os totais e,
 |---|---|
 | Processados e falhas | Resultado da conversão por arquivo de entrada |
 | ZIPs com pendências | Pacotes com itens incompletos. O aviso do pacote também pode constar na lista de conferência |
-| Campos com possíveis divergências | Conflitos do cruzamento, divergências explícitas no resumo estruturado da CNH e datas de validade plausíveis incompatíveis |
+| Campos com possíveis divergências | Conflitos do cruzamento, inclusive CNM e cabeçalho da mesma ficha (um item por comparação), divergências explícitas no resumo estruturado da CNH e datas de validade plausíveis incompatíveis |
 | Outras pendências | Campos inconclusivos, problemas de validação e associações a revisar |
 | Leituras descartadas | Campos de validade com leitura principal possível e alternativa impossível pelo calendário, sem conflito pendente |
 

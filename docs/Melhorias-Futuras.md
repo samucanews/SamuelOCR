@@ -12,7 +12,7 @@ Prioridades recuperadas da proposta original para a Alpha 5. A numeração vale 
 | --- | --- | --- |
 | 1 | CNM de matrículas imobiliárias | Implementado. [Cálculo e limites](Calculos/Guia-CNM-CNJ.md) |
 | 2 | Cruzamento entre CNM e matrícula | Parcial. Compara matrícula e livro, quando legíveis, no cabeçalho da mesma página. |
-| 2.1 | Divergências do CNM no Markdown Inteligente | Pendente. Levar o conflito ao resumo e conferir o contador. |
+| 2.1 | Divergências do CNM no Markdown Inteligente | Corrigido e testado localmente em `4.1.0-alpha.3`. |
 | 3 | Processos judiciais CNJ | Pendente |
 | 4 | Boletos bancários | Pendente |
 | 5 | Contas de consumo e arrecadação | Pendente |
@@ -26,7 +26,7 @@ Prioridades recuperadas da proposta original para a Alpha 5. A numeração vale 
 ### 2 e 2.1 — Cruzamento imobiliário
 
 - [x] Reproduzido em teste manual com texto fictício. Usou-se o caso do CNM `123456.3.0000042-28` em três arquivos. No primeiro, o cabeçalho indica matrícula 42 e livro 3. No segundo, matrícula 43 e livro 3. No terceiro, o CNM e o cabeçalho ficam em páginas distintas.
-- [ ] 2.1 — Transformar o caso em teste automatizado. Corrigir o resumo, que hoje mostra zero divergências apesar do conflito no segundo arquivo. Exibir o conflito uma vez, com arquivo e página, e contar uma divergência. Preservar tanto a coincidência dos códigos quanto a diferença de matrícula.
+- [x] 2.1 — [Teste automatizado](../tests/test_cnm.py) com uma divergência no segundo arquivo. O resumo preserva a coincidência dos códigos e mostra o conflito de matrícula ou livro uma vez por ficha, com arquivo e página.
 - [ ] Em etapa separada, avaliar o cruzamento entre páginas e arquivos quando houver evidência de que pertencem à mesma ficha. Se faltar vínculo seguro, explicitar a dúvida. Testar matrículas de mesmo número em serventias distintas.
 
 ### Belo Horizonte — IPTU e ITBI
@@ -52,6 +52,11 @@ Prioridades recuperadas da proposta original para a Alpha 5. A numeração vale 
 - [ ] **BH.8 — Comparáveis.** Avaliar referência complementar por mediana do valor declarado por m². Mostrar período, filtros, tamanho da amostra e limitações. Omitir estimativa sem comparáveis suficientes. Não apresentar o resultado como laudo.
 
 Uma leitura confiável, um DV compatível e uma coincidência com uma base datada respondem a perguntas distintas. Nenhum desses resultados comprova titularidade, autenticidade ou quitação.
+
+## Distribuição e versão
+
+- [x] V.1 — Adotado o [padrão de versionamento](../VERSIONAMENTO.md) com identificação centralizada e leitura de rodapés antigos.
+- [ ] V.2 — Validar o MSIX no Windows e confirmar a atualização do menu da versão anterior para a nova.
 
 ## Automação e integrações
 

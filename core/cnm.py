@@ -1,6 +1,7 @@
 """CNJ, Código Nacional de Normas, art. 330. Conferência local por página."""
 import re
 from collections import defaultdict
+from dataclasses import dataclass
 
 LABEL = r'\b(?:CNM|C[ÓO]DIGO NACIONAL DE MATR[IÍ]CULA)(?=\b|[0-9])'
 PREFIX = LABEL + r'[ \t:–-]*(?:N[º°O.]?\s*)?\s*'
@@ -17,38 +18,64 @@ def dv(base):
         raise ValueError('Base do CNM deve conter 14 dígitos')
     return f'{98 - int(base+"00") % 97:02d}'
 
-def report(raw):
+@dataclass
+class PageCheck:
+    codes: dict
+    warnings: list
+    status: str = 'Sem cruzamento seguro com o cabeçalho nesta página.'
+    conflict: bool = False
+
+
+def check_page(body):
+    """Retorna códigos, avisos, comparação e eventual conflito com a ficha."""
+    parts = re.split(r'<details\b[^>]*>(.*?)</details>',body,flags=re.I|re.S)
+    main = '\n'.join(parts[::2])
+    codes = defaultdict(set)
+    for i,part in enumerate(parts):
+        for match in CODE.finditer(part):
+            codes[re.sub('[^0-9]','',match[0])].add(i%2)
+    warnings = []
+    if re.search(PREFIX+r'(?=[0-9])',CODE.sub(' ',main),re.I):
+        warnings.append('CNM incompleto ou fora do padrão. Confira o original.')
+    if len(codes)>1:
+        warnings.append('CNMs distintos ou leituras divergentes. Confira cada ficha separadamente.')
+    for code, sources in codes.items():
+        if 0 not in sources:
+            warnings.append('CNM '+code+' somente em leitura alternativa. Conferir.')
+
+    if len(codes) != 1:
+        return PageCheck(codes, warnings)
+    code = next(iter(codes))
+    headers = {(int(n.replace('.', '')), book) for n, book in HEADER.findall(main)}
+    if 0 not in codes[code] or not headers:
+        return PageCheck(codes, warnings)
+    numbers = {n for n, _ in headers}
+    books = {b for _, b in headers if b}
+    if len(numbers)>1 or len(books)>1:
+        return PageCheck(codes, warnings, 'Cabeçalhos divergentes. Confira a matrícula e o livro.')
+    differences = []
+    if int(code[7:14]) not in numbers:
+        differences.append(f'matrícula {code[7:14]} no CNM e {next(iter(numbers))} no cabeçalho')
+    if books and code[6] not in books:
+        differences.append(f'livro {code[6]} no CNM e {next(iter(books))} no cabeçalho')
+    if differences:
+        status = 'Divergência com o cabeçalho impresso — ' + ' e '.join(differences) + '. Confira a ficha.'
+        return PageCheck(codes, warnings, status, conflict=True)
+    status = ('Matrícula e livro conferem' if books else 'Matrícula confere')+' com o cabeçalho impresso.'
+    return PageCheck(codes, warnings, status)
+
+
+def report(raw, alerts=None):
     pages = re.split(r'(?m)^## Página ([0-9]+)[ \t]*$',raw)
     grouped = defaultdict(list)
     warnings = []
     for page,body in [('1',pages[0]),*zip(pages[1::2],pages[2::2])]:
-        parts = re.split(r'<details\b[^>]*>(.*?)</details>',body,flags=re.I|re.S)
-        main = '\n'.join(parts[::2])
-        codes = defaultdict(set)
-        for i,part in enumerate(parts):
-            for match in CODE.finditer(part):
-                codes[re.sub('[^0-9]','',match[0])].add(i%2)
-        prefix = f'- Página {page} — '
-        if re.search(PREFIX+r'(?=[0-9])',CODE.sub(' ',main),re.I):
-            warnings.append(prefix+'CNM incompleto ou fora do padrão. Confira o original.')
-        headers = {(int(n.replace('.','')),book) for n,book in HEADER.findall(main)}
-        if len(codes)>1:
-            warnings.append(prefix+'CNMs distintos ou leituras divergentes. Confira cada ficha separadamente.')
-        for code, sources in codes.items():
-            if 0 not in sources:
-                warnings.append(prefix+'CNM '+code+' somente em leitura alternativa. Conferir.')
-            if len(codes)==1 and 0 in sources and headers:
-                numbers = {n for n,_ in headers}
-                books = {b for _,b in headers if b}
-                if len(numbers)>1 or len(books)>1:
-                    status = 'Cabeçalhos divergentes. Confira a matrícula e o livro.'
-                elif int(code[7:14]) not in numbers or (books and code[6] not in books):
-                    status = 'Divergência com o cabeçalho impresso. Confira a matrícula e o livro.'
-                else:
-                    status = ('Matrícula e livro conferem' if books else 'Matrícula confere')+' com o cabeçalho impresso.'
-            else:
-                status = 'Sem cruzamento seguro com o cabeçalho nesta página.'
-            grouped[code].append((page,status))
+        check = check_page(body)
+        warnings.extend(f'- Página {page} — {note}' for note in check.warnings)
+        if check.conflict and alerts is not None:
+            alerts.append(f'CNM · página {page} — confira a divergência com o cabeçalho na seção do CNM.')
+        for code in check.codes:
+            grouped[code].append((page,check.status))
     if not grouped and not warnings:
         return ''
     lines = ['## Código Nacional de Matrícula (CNM)','']

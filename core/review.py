@@ -1,7 +1,7 @@
 import validade
 import cnh_admin
 import modelo_cnh
-from versao import VERSION
+from versao import APP_TITLE
 import pacote
 import cruzamento
 import cnm
@@ -116,7 +116,7 @@ def ficha_planeja(raw):
             return True
     return False
 
-FOOTER = f"*Gerado pelo SamuelOCR · versão {VERSION}*"
+FOOTER = f"*Gerado pelo {APP_TITLE}*"
 
 def render(name,raw,alerts,summary=''):
     raw=pacote.redact(raw)
@@ -127,6 +127,7 @@ def render(name,raw,alerts,summary=''):
     if ficha_planeja(raw):
         head[2:2] = [PLANEJA, '']
     unique=list(dict.fromkeys(alerts))
+    cnm_report = cnm.report(raw, unique)
     filename_warning = registro_civil.filename_note(Path(name).name,raw)
     if filename_warning:
         unique.append(filename_warning)
@@ -144,7 +145,7 @@ def render(name,raw,alerts,summary=''):
     for note in validade.page_notes(raw,summary):
         head.extend(['',note])
     analysis,notes = cnh_admin.prepare(raw)
-    return '\n'.join(head)+'\n\n'+modelo_cnh.report(raw)+notes+cnhcheck.report(analysis)+cpfcheck.report(analysis)+cnpjcheck.report(raw)+iptu_bh.report(raw)+cnm.report(raw)+imoveis.report(raw)+registro_civil.report(raw)+'## Transcrição bruta (auditoria)\n\n'+raw.strip()+('\n\n---\n\n## Resumo auxiliar para conferência\n\n'+summary.strip() if summary else '')+'\n\n---\n\n'+FOOTER+'\n'
+    return '\n'.join(head)+'\n\n'+modelo_cnh.report(raw)+notes+cnhcheck.report(analysis)+cpfcheck.report(analysis)+cnpjcheck.report(raw)+iptu_bh.report(raw)+cnm_report+imoveis.report(raw)+registro_civil.report(raw)+'## Transcrição bruta (auditoria)\n\n'+raw.strip()+('\n\n---\n\n## Resumo auxiliar para conferência\n\n'+summary.strip() if summary else '')+'\n\n---\n\n'+FOOTER+'\n'
 if __name__=='__main__':
     p=Path(sys.argv[2])
     raw=p.read_text(encoding='utf8')

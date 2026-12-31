@@ -19,6 +19,12 @@ só de planejamento. Reutilize os dois arquivos para evitar listas conflitantes.
 Diferencie proposta, implementação, teste e publicação. Ao trocar de máquina,
 informe o que ainda está apenas local e siga [Desenvolvimento](DESENVOLVIMENTO.md).
 
+## Versionamento
+
+Siga [VERSIONAMENTO.md](VERSIONAMENTO.md) ao preparar entregas. Defina a
+versão apenas em [core/versao.py](core/versao.py). Mantenha os números das
+tarefas separados da versão. Verifique os pacotes e os rodapés gerados.
+
 ## Ao implementar
 
 - Mantenha o processamento local e a leitura genérica quando o tipo for incerto.

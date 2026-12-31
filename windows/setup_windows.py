@@ -72,7 +72,8 @@ def install():
     run(PY,core/'testes.py')
     run(PY,SRC/'smoke.py',ROOT)
     menus()
-    print('Samuel OCR instalado. Menu clássico em Mostrar mais opções.')
+    from Recursos.versao import APP_TITLE
+    print(f'{APP_TITLE} instalado. Menu clássico em Mostrar mais opções.')
     if sys.getwindowsversion().build>=22000 and (SRC/'SamuelMenu.msix').exists():
         print('Opcional: menu moderno em fase alfa, sem assinatura digital. Para testar, execute AtivarMenu11.cmd como administrador.')
 if __name__=='__main__':

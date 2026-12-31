@@ -60,4 +60,5 @@ for f in *.workflow; do
  touch "$services/$f"
 done
 /System/Library/CoreServices/pbs -update
-echo 'Samuel OCR 4.1-alpha.2.6.30 instalado. No Finder, ative as três ações em Ações Rápidas > Personalizar, se necessário.'
+title=$("$py" "$base/versao.py")
+echo "$title instalado. No Finder, ative as três ações em Ações Rápidas > Personalizar, se necessário."

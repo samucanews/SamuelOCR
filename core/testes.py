@@ -164,11 +164,11 @@ print('Índice BH — padrão, municípios, leituras e imóveis OK')
 sab=bh.report('Prefeitura Municipal de\nSabará\nInscrição cadastral\nExercício\n01.0002.0003-004')
 assert '01.0002.0003-004' in sab and 'Zona ' not in sab
 
-from versao import VERSION
+from versao import APP_TITLE
 for summary in ('', 'Resumo de teste'):
     md = review.render('teste.pdf', 'Texto original', [], summary)
     assert md.count(review.FOOTER)==1
-    assert md.rstrip().endswith(f'*Gerado pelo SamuelOCR · versão {VERSION}*')
+    assert md.rstrip().endswith(f'*Gerado pelo {APP_TITLE}*')
     assert md.index('Texto original') < md.index(review.FOOTER)
     if summary:assert md.index(summary) < md.index(review.FOOTER)
 print('Rodapé com versão OK')

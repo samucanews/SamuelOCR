@@ -284,6 +284,10 @@ def analyze(files):
                         for conflict,item in technical_alerts(status):
                             target=conflicts if conflict else warnings
                             target.append(f'- {source(ref)} · linha {number} — {item}')
+                check = cnm.check_page(raw)
+                if check.conflict:
+                    origin = source((i, page or '1'))
+                    conflicts.append(f'- {origin} — CNM · {check.status}')
                 reminder=validade.notice(raw,summary)
                 if reminder:
                     short,sep,_=reminder.partition(' O vencimento por si só')
@@ -388,7 +392,7 @@ def source(ref):
 OCR_ATTEMPT = re.compile(
     r'^<details><summary>(?:Leitura alternativa \([^\n]+\)|Tesseract [^\n]+)'
     r'</summary>\n\n~~~~text\n.*?\n~~~~\n\n</details>[ \t]*$', re.M|re.S)
-STAMP = re.compile(r'\n---\n\n\*Gerado pelo SamuelOCR · versão [^\n]+\*\s*\Z')
+STAMP = re.compile(r'\n---\n\n\*Gerado pelo SamuelOCR (?:· versão |(?=[0-9]))[^\n]+\*\s*\Z')
 
 
 def compact_source(text):
