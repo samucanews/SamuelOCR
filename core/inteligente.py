@@ -1,3 +1,4 @@
+import veiculos
 import iptu_bh
 import origem_imovel
 import vinculos
@@ -274,6 +275,7 @@ def analyze(files):
     index = cruzamento.Index()
     properties = cnm.PropertyLinks()
     land_pages = []
+    vehicle_rows = []
     issuer_rows = []
     cpf_records = []
     pending_cpfs = []
@@ -295,6 +297,9 @@ def analyze(files):
                             target.append(f'- {source(ref)} · linha {number} — {item}')
                 check = cnm.check_page(raw)
                 location = (i, page or '1')
+                vehicle = veiculos.row(raw,source(location))
+                if vehicle:
+                    vehicle_rows.append(vehicle)
                 issuer = iptu_bh.issuer(body)
                 if issuer:
                     issuer_rows.append(f'- {source(location)} · Município emissor — {issuer}')
@@ -396,6 +401,8 @@ def analyze(files):
         if any((ref,n) not in covered for n in numbers):
             warnings.append(f'- {source(ref)} — {cpfcheck.CPF_WARNING}.')
     profiles = index.finish()
+    if vehicle_rows:
+        profiles[veiculos.SECTION] = vehicle_rows
     if issuer_rows:
         profiles['Cabeçalhos municipais'] = issuer_rows
     property_rows = properties.render(source, linked, warnings)

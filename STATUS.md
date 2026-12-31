@@ -2,16 +2,14 @@
 
 ## Ordem recomendada
 
-**Versão local [4.1.0-alpha.6](VERSIONAMENTO.md) — etapas 2.3.1 e BH.1.1 implementadas.** O consolidado compara CPFs por nome e contexto, sem unir pessoas. A conferência individual e o consolidado distinguem o município emissor do endereço do contribuinte.
+**Versão local [4.1.0-alpha.7](VERSIONAMENTO.md) — etapa 4.1 implementada e testada com exemplos fictícios.** A Alpha 6 foi encerrada após a conferência do alerta único de CPF e do município emissor. Ela continua sendo a última instalação confirmada no M1. Alpha 7 pronta para instalação manual, sem publicação.
 
-Passaram 51 testes unitários, `verify.py` e a verificação de sintaxe do instalador. No M1, duas fotos e dois PDFs geraram um aviso comparativo de CPF e identificaram o emissor da guia. Os originais foram preservados. A reanálise dos Markdown também passou em ordem inversa. Falta validar OCR e menu MSIX no Windows.
-
-Alpha 6 instalada manualmente no M1 e confirmada nos cinco rodapés. A revisão do lote confirmou um único alerta de CPF e o emissor da guia no individual e no consolidado. Sem publicação. Próxima etapa sugerida — 4.1, classificação de documentos veiculares. As etapas 2.4, 2.4.1 e 2.5 continuam no planejamento.
+Passaram 58 testes unitários, `verify.py` e a verificação de sintaxe do instalador. No M1, o pacote classificou cinco modelos e manteve um orçamento de oficina na leitura geral. O lote sintético incluiu quatro PNGs, um deles de baixo contraste, e dois PDFs. Conferidos os seis individuais e o consolidado. Falta avaliar documentos veiculares reais, OCR no Windows e menu MSIX.
 
 | Ordem | Tarefa | Como saber que terminou |
 | --- | --- | --- |
-| 1 | [4.1 — Reconhecer documentos de veículos](docs/Melhorias-Futuras.md#rodada-4--documentos-e-identificadores-veiculares) | Identificar CRV, CRLV em papel, CRLV-e, ATPV-e e recibos. Manter leitura geral em casos ambíguos, inclusive em texto que só menciona uma placa. Conferir individuais e lote. |
-| 2 | 4.2 a 4.8 — Continuar a Rodada 4 | Seguir o checklist de RENAVAM, chassi, placas, identificadores auxiliares, imagens difíceis, cruzamento e regressão. |
+| 1 | [4.2 — RENAVAM](docs/Melhorias-Futuras.md#rodada-4--documentos-e-identificadores-veiculares) | Conferir fontes, formatos históricos, zeros iniciais e exemplos de teste antes de ativar o cálculo. |
+| 2 | 4.3 a 4.8 — Continuar a Rodada 4 | Seguir o checklist de chassi, placas, identificadores auxiliares, imagens difíceis, cruzamento e regressão. |
 | 3 | [BH.1 a BH.8 — IPTU e ITBI](docs/Melhorias-Futuras.md#belo-horizonte--iptu-e-itbi) | Retomar pela cobertura de formatos. Avaliar os dados da PBH antes de decidir sobre a base local, o cálculo e as análises opcionais. |
 
 Consulte os [testes aleatórios](docs/Testes-Aleatorios/) ao iniciar e antes de concluir cada versão. A coleta de novos casos preserva a ordem acima.

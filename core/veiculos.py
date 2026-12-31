@@ -1,0 +1,110 @@
+"""Classificação por página. Não extrai nem valida identificadores veiculares."""
+import re
+from quality import norm
+
+SECTION = 'Documentos veiculares'
+CRV = 'CRV (padrão em papel)'
+CRLV = 'CRLV (padrão em papel)'
+DIGITAL = 'CRLV-e'
+ATPV = 'ATPV-e'
+RECEIPT = 'Recibo de transferência de veículo'
+
+# Ordem de leitura do OCR, sem usar o nome ou a extensão do arquivo.
+_CERT = r'CERTIFICADO DE REGISTRO'
+_AUTO = r'D[EO] VEICUL[O0]'
+_LICENSE = _CERT+r' E LICENCIAMENTO(?: ANUAL)? '+_AUTO
+_TRANSFER = r'AUTORIZACAO PARA TRANSFERENCIA DE PROPRIEDADE '+_AUTO
+_TITLES = {
+    CRV: _CERT+' '+_AUTO+r'(?: CRV)?|CRV',
+    CRLV: _LICENSE+r'(?: CRLV)?|CRLV',
+    DIGITAL: _LICENSE+r' (?:(?:DIGITAL|ELETRONICO)(?: CRLV ?E)?|CRLV ?E)|CRLV ?E',
+    ATPV: _TRANSFER+r' (?:(?:DIGITAL|ELETRONICA)(?: ATPV ?E)?|ATPV ?E)|ATPV ?E',
+    RECEIPT: _TRANSFER+r'(?: ATPV)?|RECIBO DE (?:TRANSFERENCIA|COMPRA E VENDA)(?: DE PROPRIEDADE)?(?: '+_AUTO+r')?|DUT',
+}
+_HEADERS = {
+    kind: re.compile(r'^(?:'+pattern.replace(' ',r'\s')+r')$',re.M)
+    for kind,pattern in _TITLES.items()
+}
+_FIELDS = {
+    'RENAVAM': r'(?:CODIGO )?RENAVAM',
+    'placa': r'PLACA(?: ATUAL| ANTERIOR)?',
+    'chassi': r'CHASSIS?',
+    'marca/modelo': r'MARCA (?:MODELO|MOD)',
+    'ano de fabricação': r'ANO (?:DE )?FABRICACAO',
+    'exercício': r'EXERCICIO',
+    'proprietário': r'PROPRIETARIO',
+    'comprador': r'COMPRADOR|ADQUIRENTE',
+    'vendedor': r'VENDEDOR|ALIENANTE',
+    'valor da venda': r'VALOR (?:DA VENDA|DECLARADO|R)',
+    'número da ATPV': r'(?:NUMERO|N|NO) (?:DA )?ATPV',
+}
+_LABELS = {name: re.compile(r'\b(?:'+pattern+r')\b') for name,pattern in _FIELDS.items()}
+_IDS = {'RENAVAM','placa','chassi'}
+
+
+def classify(raw):
+    """Devolve o modelo provável e as evidências da transcrição principal."""
+    parts = re.split(r'<details\b[^>]*>(.*?)</details>', raw, flags=re.I|re.S)
+    result = _reading('\n'.join(parts[::2]))
+    if result:
+        for alternative in parts[1::2]:
+            other = _reading(alternative)
+            if other and other[0] != result[0]:
+                return None
+    return result
+
+
+def _reading(main):
+    lines = [re.sub('[^A-Z0-9]+',' ',norm(line)).strip() for line in main.splitlines()]
+    lines = [line for line in lines if line]
+    header = '\n'.join(lines[:16])
+    hits = [(kind,m) for kind,pattern in _HEADERS.items() for m in pattern.finditer(header)]
+    # Um título digital pode ocupar duas linhas e conter o título antigo completo.
+    hits = [(kind,m) for kind,m in hits if not any(
+        other.start() <= m.start() and other.end() > m.end() for _,other in hits)]
+    if not hits or len({kind for kind,_ in hits})!=1:
+        return None
+    kind,match = hits[0]
+    start = header.count('\n',0,match.end())+1
+    block = lines[start:start+45]
+    # Uma frase enumerando documentos ou campos não basta para identificar uma ficha.
+    rows = [{key for key,pattern in _LABELS.items() if pattern.search(line)}
+            for line in block if len(line)<=150]
+    if sum(bool(row) for row in rows)<2:
+        return None
+    labels = set().union(*rows)
+    ids = labels & _IDS
+    if kind in (ATPV,RECEIPT):
+        if not {'comprador','vendedor'} <= labels:
+            return None
+        if not ids and not ('VEICULO' in match[0] and 'valor da venda' in labels):
+            return None
+        if kind==RECEIPT and 'número da ATPV' in labels:
+            return None
+    else:
+        attributes = labels & {'marca/modelo','ano de fabricação','exercício','proprietário'}
+        if len(ids)<2 or not (attributes or len(ids)==3):
+            return None
+        if kind in (CRV,CRLV) and re.search(r'\b(?:ASSINADO DIGITALMENTE|VALIDAR QR CODE)\b',' '.join(block)):
+            return None
+        if kind==CRLV and 'exercício' not in labels:
+            return None
+        if kind==CRV and 'exercício' in labels:
+            return None
+    return kind, [name for name in _FIELDS if name in labels]
+
+
+def row(raw, location):
+    result = classify(raw)
+    if result:
+        kind, fields = result
+        return f'- {location} · Modelo provável — {kind}. Rótulos encontrados — '+', '.join(fields)+'.'
+
+
+def report(raw):
+    parts = re.split(r'(?m)^## Página (\d+) *$',raw)
+    pages = zip(parts[1::2],parts[2::2]) if len(parts)>1 else [('1',raw)]
+    rows = [entry for page,body in pages if (entry:=row(body,'Página '+page))]
+    if not rows:
+        return ''
+    return '## '+SECTION+'\n\n'+'\n'.join(rows)+'\n\n'

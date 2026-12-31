@@ -4,6 +4,10 @@ As mudanças estão agrupadas por versão publicada, da mais recente para a mais
 
 [Baixar versões](https://github.com/samucanews/SamuelOCR/releases) · [Guia de uso](README.md)
 
+## Ainda não publicado — 4.1.0-alpha.7
+
+- O Markdown individual e o Inteligente indicam a página, o modelo provável e os rótulos encontrados em CRV e CRLV de padrão impresso, CRLV-e, ATPV-e e recibos de transferência. Casos ambíguos permanecem na leitura geral.
+
 ## Ainda não publicado — 4.1.0-alpha.6
 
 - O Markdown Inteligente sinaliza uma diferença de um algarismo entre dois CPFs associados ao mesmo nome completo em documentos distintos. Mostra a posição, as fontes e o resultado de cada cálculo. Mantém as leituras originais e pede conferência de possíveis homônimos.

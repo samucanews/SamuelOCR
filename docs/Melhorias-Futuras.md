@@ -148,7 +148,7 @@ O prazo opcional é lido da variável de ambiente `SAMUELOCR_PRAZO_CERTIDAO_DIAS
 
 Manter a leitura geral em caso de dúvida. Documentar cada cálculo em [Calculos](Calculos/README.md) com fonte, alcance, exceções, exemplo fictício e testes antes de ativar a validação.
 
-- [ ] 4.1 Reconhecer CRV e CRLV em papel, CRLV-e, ATPV-e e recibos de transferência. Identificar o modelo por rótulos e disposição dos campos.
+- [x] 4.1 — Alpha 7. Testes sintéticos no M1 concluídos nos individuais e no consolidado. Manter a leitura geral em casos ambíguos ou de mera menção a uma placa. Reconhecer CRV e CRLV em papel, CRLV-e, ATPV-e e recibos de transferência. Identificar o modelo por rótulos e disposição dos campos.
 - [ ] 4.2 RENAVAM — conferir a regra de módulo 11 e os formatos históricos. Preservar zeros iniciais e a leitura original.
 - [ ] 4.3 Chassi/VIN — verificar estrutura, ano-modelo e aplicabilidade do dígito na posição 9. Evitar exigir esse dígito universalmente.
 - [ ] 4.4 Placas antigas e Mercosul — distinguir placa atual, anterior e UF. Sinalizar confusões entre letras e números.
