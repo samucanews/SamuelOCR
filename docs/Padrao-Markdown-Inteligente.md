@@ -56,6 +56,8 @@ Aceitar siglas de órgãos de trânsito antes ou depois do título quando os dem
 
 Manter o texto inicial, as leituras alternativas e a indicação do motor. Um CPF obtido apenas do recorte deve aparecer para conferência, sem criar vínculo entre pessoas. A coincidência entre motores e o cálculo dos dígitos não garantem a grafia exata. Se já houver um Markdown, reprocessar a imagem ou o PDF original para gerar novas leituras.
 
+Em **Conferência de placas**, separar placa atual e anterior, formato, UF, arquivo, página e origem da leitura. Indicar posições divergentes e destacar candidatos comuns aos dois campos sem substituir a leitura original. Ver [limites das placas](Calculos/Guia-Placas.md).
+
 Em **Conferência de chassi e VIN**, indicar arquivo, página, origem, estrutura, ano-modelo e se a posição 9 foi verificada. Destacar leituras recuperadas e alternativas divergentes. Preservar a transcrição e aplicar os [limites do VIN](Calculos/Guia-VIN.md).
 
 Em **Conferência de RENAVAM**, mostrar cada leitura, a página, a fonte e o resultado do [cálculo local](Calculos/Guia-RENAVAM.md). Manter a divergência mesmo se uma única opção passar no cálculo. No lote, destacar repetições compatíveis sem atribuir titularidade. Preservar originais e zeros iniciais.

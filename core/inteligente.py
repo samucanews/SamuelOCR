@@ -1,6 +1,7 @@
 import campos_veiculares
 import renavam
 import vin
+import placas
 import veiculos
 import iptu_bh
 import origem_imovel
@@ -278,6 +279,7 @@ def analyze(files):
     index = cruzamento.Index()
     properties = cnm.PropertyLinks()
     land_pages = []
+    plate_rows = []
     vin_rows = []
     vehicle_rows = []
     renavam_rows = []
@@ -314,6 +316,9 @@ def analyze(files):
                 vehicle = veiculos.row(raw,source(location))
                 if vehicle:
                     vehicle_rows.append(vehicle)
+                    rows,notices = placas.check(raw,source(location))
+                    plate_rows.extend(rows)
+                    warnings.extend(notices)
                     rows,notice = vin.check(raw,source(location))
                     vin_rows.extend(rows)
                     if notice:
@@ -423,6 +428,8 @@ def analyze(files):
     profiles = index.finish()
     if vehicle_rows:
         profiles[veiculos.SECTION] = vehicle_rows
+    if plate_rows:
+        profiles[placas.SECTION] = plate_rows+['\n> '+placas.LIMIT]
     if vin_rows:
         profiles[vin.SECTION] = vin_rows+['\n> '+vin.LIMIT]
     if renavam_rows:

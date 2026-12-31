@@ -2,18 +2,18 @@
 
 ## Ordem recomendada
 
-**Versão local [4.1.0-alpha.12](VERSIONAMENTO.md) — etapas 4.1.4 e 4.3 implementadas e testadas no M1.** Alpha 12 instalada no M1 e confirmada nos oito rodapés. Sem publicação.
+**Versão local [4.1.0-alpha.13](VERSIONAMENTO.md) — etapa 4.4 implementada e testada no M1.** O Finder continua na Alpha 12. A instalação é manual. Sem publicação.
 
-Passaram 83 testes unitários, `verify.py`, a verificação de sintaxe do instalador e a instalação temporária. Os dois ZIPs foram conferidos. O lote gerou seis relatórios individuais e um consolidado com os novos rodapés. Quatro PDFs tiveram chassi e ano-modelo compatíveis na leitura principal. As duas fotos tiveram candidatos compatíveis somente nos recortes, incluindo o CRLV com sigla após o título. Conferir os dois chassis no original.
+Passaram 90 testes unitários, `verify.py`, a conferência de sintaxe do instalador e a instalação temporária. Os dois ZIPs foram verificados. Falta testar o OCR e o menu MSIX no Windows.
 
-Foram mantidos os seis RENAVAM compatíveis, as duas divergências de RENAVAM e as pendências de CPF e RENAVAM do CRV. Os originais e os Markdown anteriores permaneceram intactos. Faltam validar o OCR no Windows e o menu MSIX.
+Dois lotes com cinco PDFs e duas fotos. Na rodada final, os sete relatórios individuais e o consolidado incluíram as placas esperadas e o rodapé da Alpha 13. Seis placas antigas e uma Mercosul. Em um CRV, os recortes recuperaram uma opção comum à placa atual e à anterior com UF. Conferir as alternativas no original. Em um CRLV com placa repetida, a ocorrência corrompida gerou aviso. Os sete RENAVAM compatíveis e as duas recuperações de chassi foram preservados. Originais e Markdown anteriores intactos.
 
-Revisão após instalação — sete documentos classificados, incluindo dois CRLV-e. Sete chassis compatíveis com o ano-modelo, dois deles somente em recortes. O consolidado deixou seis perfis sem nome e o CPF divergente fora dos perfis. Em teste sintético, o mesmo CPF em dois CRLV-e gerou um perfil com duas fontes. Em simulação textual, retirar o título de um CRV impediu a conferência específica do VIN. Manter 4.4 como próxima etapa e incluir a divergência na placa atual da foto. Cortes e vínculos registrados em 4.6.3 e 4.7.1.
+A revisão da Alpha 12 mostrou limites no reconhecimento sem título e na associação de nomes em perfis veiculares. As propostas 4.6.3 e 4.7.1 permanecem no planejamento.
 
 | Ordem | Tarefa | Como saber que terminou |
 | --- | --- | --- |
-| 1 | [4.4 — Placas antigas e Mercosul](docs/Melhorias-Futuras.md#rodada-4--documentos-e-identificadores-veiculares) | Separar placa atual, anterior e UF. Testar confusões entre letras e números. |
-| 2 | 4.5 a 4.8 — Continuar a Rodada 4 | Seguir o checklist de identificadores auxiliares, imagens difíceis, cruzamento e regressão. |
+| 1 | [4.5 — Identificadores auxiliares](docs/Melhorias-Futuras.md#rodada-4--documentos-e-identificadores-veiculares) | Separar número do CRV, código de segurança e motor pelos rótulos e pela posição. |
+| 2 | 4.6 a 4.8 — Continuar a Rodada 4 | Seguir o checklist de imagens difíceis, cruzamento e regressão. |
 | 3 | [BH.1 a BH.8 — IPTU e ITBI](docs/Melhorias-Futuras.md#belo-horizonte--iptu-e-itbi) | Retomar pela cobertura de formatos. Avaliar os dados da PBH antes de decidir sobre a base local, o cálculo e as análises opcionais. |
 
 Consulte os [testes aleatórios](docs/Testes-Aleatorios/) ao iniciar e antes de concluir cada versão. A coleta de novos casos preserva a ordem acima.

@@ -1,6 +1,7 @@
 import campos_veiculares
 import renavam
 import vin
+import placas
 import veiculos
 import origem_imovel
 import validade
@@ -151,7 +152,7 @@ def render(name,raw,alerts,summary=''):
     for note in validade.page_notes(raw,summary):
         head.extend(['',note])
     analysis,notes = cnh_admin.prepare(raw)
-    return '\n'.join(head)+'\n\n'+veiculos.report(raw)+vin.report(raw)+renavam.report(raw)+modelo_cnh.report(raw)+notes+cnhcheck.report(analysis)+cpfcheck.report(analysis)+cnpjcheck.report(raw)+iptu_bh.report(raw)+cnm_report+origem_imovel.individual(raw)+imoveis.report(raw)+registro_civil.report(raw)+'## Transcrição bruta (auditoria)\n\n'+raw.strip()+('\n\n---\n\n## Resumo auxiliar para conferência\n\n'+summary.strip() if summary else '')+'\n\n---\n\n'+FOOTER+'\n'
+    return '\n'.join(head)+'\n\n'+veiculos.report(raw)+vin.report(raw)+placas.report(raw)+renavam.report(raw)+modelo_cnh.report(raw)+notes+cnhcheck.report(analysis)+cpfcheck.report(analysis)+cnpjcheck.report(raw)+iptu_bh.report(raw)+cnm_report+origem_imovel.individual(raw)+imoveis.report(raw)+registro_civil.report(raw)+'## Transcrição bruta (auditoria)\n\n'+raw.strip()+('\n\n---\n\n## Resumo auxiliar para conferência\n\n'+summary.strip() if summary else '')+'\n\n---\n\n'+FOOTER+'\n'
 if __name__=='__main__':
     p=Path(sys.argv[2])
     raw=p.read_text(encoding='utf8')

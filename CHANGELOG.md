@@ -4,6 +4,11 @@ As mudanças estão agrupadas por versão publicada, da mais recente para a mais
 
 [Baixar versões](https://github.com/samucanews/SamuelOCR/releases) · [Guia de uso](README.md)
 
+## Ainda não publicado — 4.1.0-alpha.13
+
+- Distingue placas antigas e Mercosul em formulários veiculares. Separa os campos atual e anterior e indica a UF quando legível.
+- Relê regiões da imagem quando há dúvida. Os dois relatórios destacam coincidências e posições divergentes sem substituir a transcrição.
+
 ## Ainda não publicado — 4.1.0-alpha.12
 
 - Reconhece a sigla do órgão e a UF após o título veicular quando os campos próximos confirmam o modelo.
