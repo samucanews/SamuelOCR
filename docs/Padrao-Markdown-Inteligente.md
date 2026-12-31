@@ -50,7 +50,7 @@ As contagens da etapa 1 referem-se aos itens das listas, independentemente de qu
 
 Mostrar o modelo provável, os rótulos encontrados e a página. No consolidado, incluir o arquivo de origem. Avaliar cada página separadamente. Exigir um título e campos próximos coerentes na leitura principal. Se outra leitura completa apontar modelo diferente, manter a transcrição geral. O modelo impresso descreve o padrão do formulário, sem inferir o suporte original pelo tipo de arquivo.
 
-A classificação não valida identificadores, confirma titularidade ou estabelece vínculos entre fontes.
+Em **Conferência de RENAVAM**, mostrar cada leitura, a página, a fonte e o resultado do [cálculo local](Calculos/Guia-RENAVAM.md). Manter a divergência mesmo se uma única opção passar no cálculo. No lote, destacar repetições compatíveis sem atribuir titularidade. Preservar originais e zeros iniciais.
 
 ## Etapa 3 — organização por pessoas e entidades
 

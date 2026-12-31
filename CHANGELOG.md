@@ -4,6 +4,11 @@ As mudanças estão agrupadas por versão publicada, da mais recente para a mais
 
 [Baixar versões](https://github.com/samucanews/SamuelOCR/releases) · [Guia de uso](README.md)
 
+## Ainda não publicado — 4.1.0-alpha.9
+
+- Os dois Markdown mostram a origem das leituras de RENAVAM, conferem o dígito dos formatos de 9 e 11 algarismos e apontam diferenças sem substituir o texto. O consolidado sinaliza coincidências matematicamente compatíveis.
+- O detector de CPF desconsidera ocorrências reconhecidas como RENAVAM ou grupos de pagamento da guia junto ao documento veicular.
+
 ## Ainda não publicado — 4.1.0-alpha.8
 
 - Corrige a ausência de `veiculos.py` na instalação da Alpha 7 para macOS, que impedia a conversão pelo Finder. O instalador copia e confere todos os módulos do pacote e executa os testes na pasta de destino.

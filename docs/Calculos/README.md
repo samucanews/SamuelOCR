@@ -4,6 +4,7 @@ Os guias descrevem métodos e exemplos. O resultado matemático indica compatibi
 
 | Guia | Implementação em core |
 |---|---|
+| [RENAVAM](Guia-RENAVAM.md) | renavam.py |
 | [CPF](Guia-CPF-Receita-Federal.md) | cpfcheck.py |
 | [CNPJ](Guia-CNPJ-Receita-Federal.md) | cnpjcheck.py |
 | [Registro da CNH](Guia-CNH-CONTRAN.md) | cnhcheck.py |
@@ -12,4 +13,4 @@ Os guias descrevem métodos e exemplos. O resultado matemático indica compatibi
 | [Matrícula de registro civil](Guia-Registro-Civil-CNJ.md) | registro_civil.py |
 | [Código Nacional de Matrícula de imóvel](Guia-CNM-CNJ.md) | cnm.py |
 
-O índice cadastral de Belo Horizonte tem reconhecimento de formato em iptu_bh.py, sem cálculo de dígito verificador. Os guias veiculares ficam previstos para a [Rodada 4](../Melhorias-Futuras.md).
+O índice cadastral de Belo Horizonte tem reconhecimento de formato em iptu_bh.py, sem cálculo de dígito verificador. Os demais guias veiculares ficam previstos para a [Rodada 4](../Melhorias-Futuras.md).

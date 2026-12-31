@@ -1,3 +1,4 @@
+import renavam
 import cnhcheck
 """Referência: https://www.gov.br/receitafederal/pt-br/assuntos/educacao-fiscal/educacao-fiscal/publicacoes/folhetos/cpf.pdf"""
 import re
@@ -31,6 +32,7 @@ def issuer(s):
 PAT=re.compile(r'(?<![\w/])(?:[0-9]{3}(?:[ \t]*[.,][ \t]*|[ \t]+)[0-9]{3}(?:[ \t]*[.,][ \t]*|[ \t]+)[0-9]{3}[ \t]*[-–. ]?[ \t]*[0-9]{2}|[0-9]{9}[ \t]*[-–. ][ \t]*[0-9]{2}|[0-9]{11})(?![\w/])')
 label=r'\bC\.?P\.?F\.?(?:/CNPJ)?\b'
 def scan(text):
+    text=renavam.for_cpf(text)
     text=re.sub(r'(?m)^Faixa vermelha · [0-9]{11}$','',text)
     text=re.sub(r'(?<=\d)([.,–-])[ \t]*\r?\n[ \t]*(?=\d)',r'\1',text)
     text=re.sub(r'(?<=\d)[ \t]*\r?\n[ \t]*(?=[.,–-]\d)','',text)

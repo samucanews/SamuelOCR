@@ -2,14 +2,14 @@
 
 ## Ordem recomendada
 
-**Versão local [4.1.0-alpha.8](VERSIONAMENTO.md) — correção do instalador para macOS.** A Alpha 7 deixou de copiar o módulo veicular, impedindo o Finder de carregar o conversor. A Alpha 8 verifica os módulos e testa a cópia instalada. Instalação manual confirmada pelo rodapé de uma nova conversão no M1. Próximo passo — 4.2, RENAVAM. Sem publicação.
+**Versão local [4.1.0-alpha.9](VERSIONAMENTO.md) — [etapa 4.2](docs/Calculos/Guia-RENAVAM.md) implementada.** A Alpha 8 continua sendo a última instalação confirmada no M1. Alpha 9 pronta para instalação manual, sem publicação.
 
-Reproduzido o erro da Alpha 7 em uma pasta temporária. Na mesma pasta, a atualização passou no teste do instalador com imagem, PDF e Markdown Inteligente. Passaram 58 testes unitários e `verify.py`. A etapa 4.1 foi testada com cinco modelos fictícios e um orçamento de oficina. Na Alpha 8, o individual e a reanálise pelo Inteligente reconheceram um CRLV real de padrão impresso. A transcrição misturou colunas do CRLV e do DPVAT. Faltam os demais modelos reais, OCR no Windows e menu MSIX.
+Passaram 66 testes unitários, `verify.py` e a instalação temporária no M1. Dois PDFs reais e os Markdown anteriores foram conferidos. O lote indicou uma divergência de RENAVAM em cada documento e manteve os CPFs explícitos. Os originais foram preservados. O cálculo usa referência técnica pública. Faltam testes reais de outros modelos, OCR no Windows e menu MSIX.
 
 | Ordem | Tarefa | Como saber que terminou |
 | --- | --- | --- |
-| 1 | [4.2 — RENAVAM](docs/Melhorias-Futuras.md#rodada-4--documentos-e-identificadores-veiculares) | Conferir fontes, formatos históricos, zeros iniciais e exemplos de teste antes de ativar o cálculo. |
-| 2 | 4.3 a 4.8 — Continuar a Rodada 4 | Seguir o checklist de chassi, placas, identificadores auxiliares, imagens difíceis, cruzamento e regressão. |
+| 1 | [4.3 — Chassi e VIN](docs/Melhorias-Futuras.md#rodada-4--documentos-e-identificadores-veiculares) | Conferir estrutura e ano-modelo, documentar quando o dígito da posição 9 se aplica e preservar as leituras incertas. |
+| 2 | 4.4 a 4.8 — Continuar a Rodada 4 | Seguir o checklist de placas, identificadores auxiliares, imagens difíceis, cruzamento e regressão. |
 | 3 | [BH.1 a BH.8 — IPTU e ITBI](docs/Melhorias-Futuras.md#belo-horizonte--iptu-e-itbi) | Retomar pela cobertura de formatos. Avaliar os dados da PBH antes de decidir sobre a base local, o cálculo e as análises opcionais. |
 
 Consulte os [testes aleatórios](docs/Testes-Aleatorios/) ao iniciar e antes de concluir cada versão. A coleta de novos casos preserva a ordem acima.

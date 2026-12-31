@@ -55,7 +55,7 @@ Com um único arquivo, a ação gera apenas o relatório com a análise e a tran
 ## O que o SamuelOCR reconhece
 
 - **Fotos, digitalizações e PDFs** — aproveita o texto selecionável e usa OCR para ler imagens. Quando o modelo é incerto, mantém a leitura geral.
-- **Documentos veiculares** — indica por página o modelo provável de CRV, CRLV, CRLV-e, ATPV-e ou recibo de transferência. A classificação usa o título e os campos próximos. RENAVAM, chassi e placa ainda não têm validação específica.
+- **Documentos veiculares** — indica por página o modelo provável de CRV, CRLV, CRLV-e, ATPV-e ou recibo de transferência. A classificação usa o título e os campos próximos. Quando encontra o campo RENAVAM, compara as leituras e confere o [dígito verificador](docs/Calculos/Guia-RENAVAM.md). Chassi e placa ainda não têm validação específica.
 - **Documentos brasileiros** — procura campos como nomes, datas e identificadores em CNHs, RGs, CINs, certidões e matrículas de imóveis. Em fichas de locação reconhecidas, organiza os dados na ordem de preenchimento.
 - **Capturas de tela** — associa horários e domínios às linhas de tabelas e procura trechos sobrepostos entre capturas.
 - **Arquivos ZIP** — processa itens compatíveis e avisa sobre arquivos protegidos ou sem leitura. Não abre ZIPs aninhados. Os limites são 200 itens, 128 MiB por item e 512 MiB descompactados por pacote.

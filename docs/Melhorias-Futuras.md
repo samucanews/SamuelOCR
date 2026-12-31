@@ -150,7 +150,7 @@ Manter a leitura geral em caso de dúvida. Documentar cada cálculo em [Calculos
 
 - [x] 4.1 — Alpha 7. Testes sintéticos no M1 concluídos nos individuais e no consolidado. Alpha 8 confirmada com CRLV impresso digitalizado ao lado do DPVAT. Manter a leitura geral em casos ambíguos ou de mera menção a uma placa. Reconhecer CRV e CRLV em papel, CRLV-e, ATPV-e e recibos de transferência. Identificar o modelo por rótulos e disposição dos campos.
 - [x] 4.1.1 — Alpha 8. Corrigir a cópia dos módulos no macOS. Na atualização simulada de uma Alpha 7 incompleta, conferir todos os módulos instalados, converter PDF e imagem e gerar o consolidado sem falhas. Teste aprovado no M1.
-- [ ] 4.2 RENAVAM — conferir a regra de módulo 11 e os formatos históricos. Preservar zeros iniciais e a leitura original. Comparar leituras divergentes do CRLV e DPVAT sem tratar o RENAVAM ou blocos de pagamento como CPF.
+- [x] 4.2 [RENAVAM](Calculos/Guia-RENAVAM.md) — Alpha 9 implementada e testada com dois PDFs no M1 — conferir a regra de módulo 11 e os formatos históricos. Preservar zeros iniciais e a leitura original. Comparar leituras divergentes do CRLV e DPVAT sem tratar o RENAVAM ou blocos de pagamento como CPF.
 - [ ] 4.3 Chassi/VIN — verificar estrutura, ano-modelo e aplicabilidade do dígito na posição 9. Evitar exigir esse dígito universalmente.
 - [ ] 4.4 Placas antigas e Mercosul — distinguir placa atual, anterior e UF. Sinalizar confusões entre letras e números. Testar placa repetida com uma leitura corrompida.
 - [ ] 4.5 Separar número do CRV, código de segurança e motor pela posição e pelos rótulos. Distinguir formato de cálculo.

@@ -1,3 +1,4 @@
+import renavam
 import veiculos
 import iptu_bh
 import origem_imovel
@@ -276,6 +277,8 @@ def analyze(files):
     properties = cnm.PropertyLinks()
     land_pages = []
     vehicle_rows = []
+    renavam_rows = []
+    renavam_refs = defaultdict(set)
     issuer_rows = []
     cpf_records = []
     pending_cpfs = []
@@ -297,6 +300,14 @@ def analyze(files):
                             target.append(f'- {source(ref)} · linha {number} — {item}')
                 check = cnm.check_page(raw)
                 location = (i, page or '1')
+                checks,difference,notice,numbers = renavam.check(raw,source(location))
+                renavam_rows.extend(checks)
+                if difference:
+                    conflicts.append(difference)
+                if notice:
+                    warnings.append(notice)
+                for number in numbers:
+                    renavam_refs[number].add(location)
                 vehicle = veiculos.row(raw,source(location))
                 if vehicle:
                     vehicle_rows.append(vehicle)
@@ -403,6 +414,11 @@ def analyze(files):
     profiles = index.finish()
     if vehicle_rows:
         profiles[veiculos.SECTION] = vehicle_rows
+    if renavam_rows:
+        for number,refs in sorted(renavam_refs.items()):
+            if len(refs)>1:
+                renavam_rows.append(f'- [COINCIDENTE] RENAVAM `{number}` — '+', '.join(map(source,sorted(refs))))
+        profiles[renavam.SECTION] = renavam_rows+['\n> '+renavam.LIMIT]
     if issuer_rows:
         profiles['Cabeçalhos municipais'] = issuer_rows
     property_rows = properties.render(source, linked, warnings)
