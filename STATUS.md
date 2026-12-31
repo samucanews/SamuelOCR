@@ -2,9 +2,9 @@
 
 ## Ordem recomendada
 
-**Versão local [4.1.0-alpha.8](VERSIONAMENTO.md) — correção do instalador para macOS.** A Alpha 7 deixou de copiar o módulo veicular, impedindo o Finder de carregar o conversor. A Alpha 8 verifica os módulos e testa a cópia instalada. Próximo passo no M1 — instalar manualmente e repetir a conversão pelo Finder. Sem publicação.
+**Versão local [4.1.0-alpha.8](VERSIONAMENTO.md) — correção do instalador para macOS.** A Alpha 7 deixou de copiar o módulo veicular, impedindo o Finder de carregar o conversor. A Alpha 8 verifica os módulos e testa a cópia instalada. Instalação manual confirmada pelo rodapé de uma nova conversão no M1. Próximo passo — 4.2, RENAVAM. Sem publicação.
 
-Reproduzido o erro da Alpha 7 em uma pasta temporária. Na mesma pasta, a atualização passou no teste do instalador com imagem, PDF e Markdown Inteligente. Passaram 58 testes unitários e `verify.py`. A etapa 4.1 foi testada com cinco modelos fictícios e um orçamento de oficina. Falta avaliar documentos veiculares reais, OCR no Windows e menu MSIX.
+Reproduzido o erro da Alpha 7 em uma pasta temporária. Na mesma pasta, a atualização passou no teste do instalador com imagem, PDF e Markdown Inteligente. Passaram 58 testes unitários e `verify.py`. A etapa 4.1 foi testada com cinco modelos fictícios e um orçamento de oficina. Na Alpha 8, o individual e a reanálise pelo Inteligente reconheceram um CRLV real de padrão impresso. A transcrição misturou colunas do CRLV e do DPVAT. Faltam os demais modelos reais, OCR no Windows e menu MSIX.
 
 | Ordem | Tarefa | Como saber que terminou |
 | --- | --- | --- |
@@ -30,7 +30,7 @@ no commit `73729e6`. Os testes do GitHub Actions passaram em macOS e Windows.
 
 O Mac mini já usa `~/Projetos/SamuelOCR`. Consulte [as decisões do projeto](CONTEXTO.md).
 
-**M1 — 4.1.0-alpha.7 instalada sem veiculos.py.** Na verificação anterior, com a Alpha 4, as três ações estavam registradas no macOS.
+**M1 — 4.1.0-alpha.8 instalada.** Na verificação anterior, com a Alpha 4, as três ações estavam registradas no macOS.
 Os scripts instalados de conversão e Markdown Inteligente processaram um PNG
 e um PDF fictícios. Os cinco Markdown novos receberam o rodapé da Alpha 4.
 O teste não incluiu o clique no Finder nem a escrita na área de transferência.
