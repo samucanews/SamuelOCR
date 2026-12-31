@@ -1,8 +1,18 @@
 # Registro imobiliário histórico no SamuelOCR
 
-**Proposta 2.3 · antes da classificação de veículos · sem implementação nesta revisão**
+**Etapa 2.3 · 4.1.0-alpha.5 · implementação local**
 
-A primeira entrega deve responder a duas perguntas. Que número identifica a ficha apresentada? Qual registro anterior ela cita? A resposta precisa continuar verificável quando a pessoa recebe somente o Markdown.
+A análise está em [origem_imovel.py](../core/origem_imovel.py). Os [testes de regressão](../tests/test_origem_imovel.py) usam números fictícios. A classificação parte do título e das referências documentais, sem uma lista fechada de naturezas de escritura.
+
+### Cobertura e limites da Alpha 5
+
+- O OCR aproveita as posições relativas de matrícula, imóvel, data e registro anterior. Preserva a leitura da coluna em uma alternativa separada. O módulo também examina texto rotulado e linhas de tabelas em Markdown antigo. Quadros incompletos podem precisar de nova leitura.
+- A comparação com uma ficha exige CNM único na leitura principal, com livro 2 e dígitos compatíveis. O relatório não reconstrói um CNM ausente. Mostra a referência da escritura mesmo sem ficha comparável.
+- O número e o livro com volume precisam coincidir. Evidências contraditórias suspendem o vínculo. Se faltar a identificação segura da serventia, a coincidência adicional do endereço, lote e quadra pode produzir uma hipótese para revisão. O número do ofício atual não preenche lacunas do anterior.
+- Datas precisam de contexto reconhecível. A leitura de datas extensas é parcial. A diferença de número na guia vai para pendências, pois pode ser endereço de correspondência. Não se presume alteração da numeração.
+- As regras usam as tentativas de OCR existentes. A releitura automática de recortes incertos, a interpretação de cada ato e a reconstrução de cadeias longas continuam fora desta entrega. O roteiro a seguir descreve também o desenho desejado para ampliar a cobertura.
+
+A primeira entrega busca responder a duas perguntas. Que número identifica a ficha apresentada? Qual registro anterior ela cita? A resposta precisa continuar verificável quando a pessoa recebe somente o Markdown.
 
 ## Por que priorizar agora
 

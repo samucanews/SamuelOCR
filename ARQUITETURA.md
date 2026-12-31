@@ -9,6 +9,7 @@ O aplicativo gera Markdown de documentos e imagens. O núcleo em Python
 | Qualidade e revisão | `core/quality.py`, `core/review.py` |
 | Consolidação | `core/inteligente.py`, `core/cruzamento.py`, `core/vinculos.py` |
 | Registro civil e datas | `core/registro_civil.py`, `core/validade.py` |
+| Referências imobiliárias | `core/origem_imovel.py`, `core/cnm.py`, `core/imoveis.py` |
 | CNH | `core/modelo_cnh.py`, `core/cnhcheck.py`, `core/resumo_cnh.py` |
 | Identificadores | `core/cpfcheck.py`, `core/cnpjcheck.py`, `core/cnm.py` |
 | Capturas | `core/rede.py`, `core/tabelas.py`, `core/sobreposicao.py`, `core/cronologia.py` |

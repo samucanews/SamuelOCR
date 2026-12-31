@@ -2,13 +2,13 @@
 
 ## Ordem recomendada
 
-**Versão local [4.1.0-alpha.4](VERSIONAMENTO.md) — etapa 2.2.** O Markdown individual compara a matrícula do cabeçalho tabular com o CNM. No lote, o relatório relaciona a escritura à ficha e indica quando a leitura do cabeçalho depende de uma alternativa de OCR. A etapa 2.1 da Alpha 3 continua coberta pelos testes.
+**Versão local [4.1.0-alpha.5](VERSIONAMENTO.md) — [etapa 2.3](docs/Registro-Imobiliario-Historico.md) implementada.** O consolidado separa matrícula atual, registro anterior e referências de escrituras de diferentes naturezas. Mostra candidatos, ressalvas e fontes.
 
-No M1, o teste com dois PDFs e a reanálise dos Markdown anteriores localizaram o vínculo. Passaram 30 testes unitários e `verify.py`. A Alpha 4 foi instalada no Finder do M1 e conferida pelos rodapés. Faltam testar o OCR no Windows, compilar o MSIX e ampliar a cobertura para outras disposições de campos. Não houve publicação.
+Passaram 41 testes unitários, `verify.py` e a verificação de sintaxe do instalador. No M1, o OCR das duas fotos e dos dois PDFs preservou os originais, identificou a colisão entre livros e sinalizou a numeração do IPTU e o ofício anterior incerto. A reanálise dos quatro Markdown também passou em ordem inversa. O lote anterior de dois PDFs manteve a associação direta. Falta validar o OCR e o menu MSIX em Windows.
 
-**Decisão pendente — [etapa 2.3](docs/Registro-Imobiliario-Historico.md).** Recomenda-se antecipar somente a separação entre matrícula atual e registro anterior. Motivo observado na Alpha 4 — o consolidado pode indicar zero divergências sem mostrar que há livros distintos com o mesmo número. A proposta foi documentada, sem implementação. Se adiada, retomar a etapa 4.1. As etapas 2.4 e 2.5 ficam para revisão futura.
+O pacote da Alpha 5 está pronto para instalação manual. A Alpha 4 segue instalada no Finder. Sem publicação. Próxima etapa sugerida — 4.1, classificação de documentos veiculares. As etapas 2.4 e 2.5 permanecem no planejamento.
 
-| Ordem após a decisão | Tarefa | Como saber que terminou |
+| Ordem | Tarefa | Como saber que terminou |
 | --- | --- | --- |
 | 1 | [4.1 — Reconhecer documentos de veículos](docs/Melhorias-Futuras.md#rodada-4--documentos-e-identificadores-veiculares) | Identificar CRV, CRLV em papel, CRLV-e, ATPV-e e recibos. Manter leitura geral em casos ambíguos, inclusive em texto que só menciona uma placa. Conferir individuais e lote. |
 | 2 | 4.2 a 4.8 — Continuar a Rodada 4 | Seguir o checklist de RENAVAM, chassi, placas, identificadores auxiliares, imagens difíceis, cruzamento e regressão. |

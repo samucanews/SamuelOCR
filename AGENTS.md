@@ -37,6 +37,12 @@ tarefas separados da versão. Verifique os pacotes e os rodapés gerados.
   e o [Inteligente](docs/Padrao-Markdown-Inteligente.md).
 - Mantenha documentos de clientes, resultados reais e credenciais fora do Git.
 
+## Instalação local
+
+A instalação é manual pelo usuário. Entregue o comando para gerar e instalar o
+pacote. Só atualize a instalação do Finder por pedido expresso. Diferencie a
+versão instalada da versão testada no repositório.
+
 ## Ao concluir
 
 Siga [DESENVOLVIMENTO.md](DESENVOLVIMENTO.md). Informe os testes executados,

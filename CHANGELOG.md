@@ -2,6 +2,11 @@
 
 Resumo das rodadas recentes. Consulte `git log --oneline` para o histórico completo.
 
+## Ainda não publicado — 4.1.0-alpha.5
+
+- O Markdown individual distingue livro e folha de notas, matrícula atual e registro anterior. Indica quando a informação veio de uma leitura alternativa e separa a data do ato da possível emissão da certidão em formatos reconhecidos.
+- O Markdown Inteligente compara a referência citada em escrituras de diferentes naturezas com o quadro de registro anterior. Números iguais em livros diferentes permanecem separados. O relatório cita as páginas e pede revisão de ofícios incertos, candidatos concorrentes e diferenças na numeração da guia de IPTU.
+
 ## Ainda não publicado — 4.1.0-alpha.4
 
 - O SamuelOCR compara o campo de matrícula de fichas tabulares com o CNM e informa quando o número depende de uma leitura alternativa.

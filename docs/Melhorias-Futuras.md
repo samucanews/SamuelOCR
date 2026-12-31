@@ -14,7 +14,7 @@ Prioridades recuperadas da proposta original para a Alpha 5. A numeração vale 
 | 2 | Cruzamento entre CNM e matrícula | Parcial. Compara matrícula e livro, quando legíveis, no cabeçalho da mesma página. |
 | 2.1 | Divergências do CNM no Markdown Inteligente | Corrigido e testado localmente em `4.1.0-alpha.3`. |
 | 2.2 | Cabeçalho tabular, CNM e escritura | Testado localmente em `4.1.0-alpha.4`. |
-| 2.3 | [Registro anterior e colisão de números](Registro-Imobiliario-Historico.md) | Proposta antes de veículos. Aguardando decisão. |
+| 2.3 | [Registro anterior e colisão de números](Registro-Imobiliario-Historico.md) | Implementado e testado no M1 em `4.1.0-alpha.5`. |
 | 3 | Processos judiciais CNJ | Pendente |
 | 4 | Boletos bancários | Pendente |
 | 5 | Contas de consumo e arrecadação | Pendente |
@@ -32,9 +32,9 @@ Prioridades recuperadas da proposta original para a Alpha 5. A numeração vale 
 - [x] 2.2 — Reconhecer a matrícula na primeira coluna da ficha antiga. Relacionar a escritura pela matrícula, número do registro de imóveis e município. Conferir origem da leitura e páginas. Testar homônimos de outras serventias e CNMs incompatíveis.
 - [ ] Ampliar a cobertura de modelos e comparar CNM e cabeçalho em páginas distintas somente com evidência de continuidade da ficha. Conferir divergências de OCR nos atos sem presumir que indicam imóveis diferentes.
 
-### Registro imobiliário histórico — proposta
+### Registro imobiliário histórico
 
-- [ ] 2.3 — Separar matrícula atual, livro de notas e registro anterior. Testar a colisão de número em livros distintos e a referência comum à escritura e à ficha. [Metodologia e critérios de aceitação](Registro-Imobiliario-Historico.md).
+- [x] 2.3 — Separar matrícula atual, livro de notas e registro anterior. Testar a colisão de número em livros distintos e a referência comum à escritura e à ficha. [Metodologia e critérios de aceitação](Registro-Imobiliario-Historico.md).
 - [ ] 2.4 — Ler atos tabulares e continuidade no verso. Separar datas e alterações da descrição do imóvel.
 - [ ] 2.5 — Relacionar direitos e restrições aos atos, com fonte, limites e pendências. Manter moedas históricas e processos antigos em frentes separadas.
 

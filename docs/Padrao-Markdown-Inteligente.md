@@ -111,3 +111,7 @@ Consulte as [melhorias futuras](Melhorias-Futuras.md).
 ## Matrícula, CNM e escritura
 
 Na seção de cruzamento imobiliário, identificar arquivo e página de cada referência, matrícula, CNM completo, serventia e município. Mostrar a origem alternativa do cabeçalho também nas pendências. Tratar a coincidência como evidência para revisão. Ver [critérios e limites](Calculos/Guia-CNM-CNJ.md).
+
+## Matrícula atual e registro anterior
+
+Separar a referência da escritura do número da matrícula do Livro 2. Indicar o livro, o volume, a folha e a origem da leitura quando disponíveis. Se o número se repetir em livros diferentes, explicar a separação sem contar a coincidência como erro. Apresentar um possível vínculo apenas com as fontes correspondentes. Encaminhar ofício incerto, candidatos ambíguos e diferença de numeração no IPTU para as pendências, sem fundir imóveis. Ver [etapa 2.3](Registro-Imobiliario-Historico.md).

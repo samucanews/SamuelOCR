@@ -1,3 +1,4 @@
+import origem_imovel
 import vinculos
 import cronologia
 import sobreposicao
@@ -269,6 +270,7 @@ def analyze(files):
     strong, weak = defaultdict(set),defaultdict(set)
     index = cruzamento.Index()
     properties = cnm.PropertyLinks()
+    land_pages = []
     warnings = []
     for i,path in files:
         data = path.read_text(encoding='utf8')
@@ -287,7 +289,9 @@ def analyze(files):
                             target.append(f'- {source(ref)} · linha {number} — {item}')
                 check = cnm.check_page(raw)
                 location = (i, page or '1')
-                properties.collect(location, body, check)
+                land = origem_imovel.parse(location, raw, check)
+                land_pages.append(land)
+                properties.collect(location, body, check, deed=land.title)
                 if check.header_note:
                     warnings.append(f'- {source(location)} — CNM · {check.header_note}')
                 if check.conflict:
@@ -374,6 +378,9 @@ def analyze(files):
     property_rows = properties.render(source, linked, warnings)
     if property_rows:
         profiles = {'Matrícula, CNM e escritura': property_rows, **profiles}
+    history_rows = origem_imovel.compare(land_pages, source, linked, warnings)
+    if history_rows:
+        profiles = {'Matrícula atual e registro anterior': history_rows, **profiles}
     family = family_links(entries,linked)
     for parents,holders in shared.items():
         if len(holders)>1 and len({shared_ids[r] for r in holders.values()})==len(holders):

@@ -25,6 +25,10 @@ def table_headers(text):
         for pos, row in enumerate(rows[:6]):
             if re.search(r'(?i)\b(?:PROPRIET[ÁA]RIO|PROTOCOLO|CARACTER[IÍ]STICOS)\b', row):
                 break
+            columns = re.fullmatch(rf'({NUMBER})[ \t|]+LOTE[ \t|]+QUADRA[ \t|]+SE[CÇ][AÃ]O(?:[ \t|]+[0-9]+)?',row,re.I)
+            if columns:
+                yield columns[1]
+                break
             match = re.fullmatch(rf'({NUMBER})(?:[ \t|]+[0-9]{{1,5}}){{2,4}}', row)
             if match and pos+1 < len(rows) and re.search(r'(?i)\bLOTE\s+QUADRA\b', rows[pos+1]):
                 yield match[1]
@@ -37,6 +41,9 @@ def layout_readings(parts):
         if index % 2:
             name = re.search(r'Apple Vision|RapidOCR|Tesseract', text[:120])
             engine = 'alternativa' + (' de '+name[0] if name else '')
+        if index % 2 and text.startswith('<summary>Colunas da ficha'):
+            for number, _ in HEADER.findall(text):
+                yield number, engine
         for number in table_headers(text):
             yield number, engine
 
@@ -167,10 +174,10 @@ class PropertyLinks:
         self.mentions = set()
         self.sheets = set()
 
-    def collect(self, ref, body, check):
+    def collect(self, ref, body, check, *, deed=False):
         file, page = ref
         document = (file, page.partition(' · ZIP ')[2])
-        if re.search(r'(?im)^[ \t]*ESCRITURA\s+P[ÚU]BLICA\b', body):
+        if deed or re.search(r'(?im)^[ \t]*ESCRITURA\s+P[ÚU]BLICA\b', body):
             self.deeds.add(document)
         for number, office, city, state in DEED.findall(' '.join(body.split())):
             key = office_key(office, city, state)

@@ -1,3 +1,4 @@
+import origem_imovel
 import tabelas
 import rede
 import ocr_reading
@@ -166,6 +167,10 @@ def read_image(im,photo=False,segment=False,scan_page=False):
         for version,tag in versions.items():
             if version!=t and version!=primary_text:main+=forms.fold(version,tag)
         if not main.strip():return ''
+        for reading in [native, *options]:
+            fields = list(origem_imovel.positional(reading))
+            if fields:
+                main += forms.fold('\n'.join(fields), 'Colunas da ficha · '+reading.engine+' · '+reading.variant)
         if photo and forms.birth(main):
             try:main+=forms.fold(forms.extra(original),'Segunda leitura do formulário')
             except (subprocess.SubprocessError,OSError):notes.append('Falha na leitura complementar.')
