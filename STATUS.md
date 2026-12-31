@@ -2,13 +2,15 @@
 
 ## Ordem recomendada
 
-**Versão local [4.1.0-alpha.14](VERSIONAMENTO.md) — etapa 4.5 implementada e testada no M1.** Alpha 13 instalada no M1 e confirmada nos oito rodapés. Sem publicação.
+**Versão local [4.1.0-alpha.14](VERSIONAMENTO.md) — etapa 4.5 implementada e testada no M1.** Alpha 14 instalada no M1 e confirmada nos oito rodapés. Sem publicação.
 
 Passaram 95 testes unitários, `verify.py`, a conferência de sintaxe do instalador e a instalação temporária. Os dois ZIPs foram verificados. Falta testar o OCR e o menu MSIX no Windows.
 
 Duas rodadas com cinco PDFs e duas fotos em instalação temporária. Sete relatórios individuais e um consolidado com rodapé da Alpha 14. A rodada final preservou as leituras esperadas de placas, RENAVAM e chassi. Originais e Markdown anteriores intactos.
 
 Nos documentos digitais, um número do CRV estava legível e o outro mascarado. Os códigos de segurança ficaram na auditoria individual. Nos impressos, um motor ficou parcial. No CRV fotografado, o recorte recuperou o número com zero inicial. Conferir no original as alternativas de motor e de código de segurança. Retomar essas duas fotos na etapa 4.6.
+
+Revisão após instalação da Alpha 14 — sete arquivos processados sem falhas. No CRV fotografado, três releituras por dois mecanismos coincidiram com o número impresso. As opções do código de segurança divergiram em um dígito e o motor teve três leituras. O consolidado preservou os alertas e omitiu os códigos completos. Manter a etapa 4.6 como próxima prioridade.
 
 A revisão da Alpha 12 mostrou limites no reconhecimento sem título e na associação de nomes em perfis veiculares. As propostas 4.6.3 e 4.7.1 permanecem no planejamento.
 
@@ -36,7 +38,7 @@ no commit `73729e6`. Os testes do GitHub Actions passaram em macOS e Windows.
 
 O Mac mini já usa `~/Projetos/SamuelOCR`. Consulte [as decisões do projeto](CONTEXTO.md).
 
-**M1 — 4.1.0-alpha.13 instalada.** Na verificação anterior, com a Alpha 4, as três ações estavam registradas no macOS.
+**M1 — 4.1.0-alpha.14 instalada.** Na verificação anterior, com a Alpha 4, as três ações estavam registradas no macOS.
 Os scripts instalados de conversão e Markdown Inteligente processaram um PNG
 e um PDF fictícios. Os cinco Markdown novos receberam o rodapé da Alpha 4.
 O teste não incluiu o clique no Finder nem a escrita na área de transferência.
