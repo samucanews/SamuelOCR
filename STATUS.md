@@ -2,9 +2,11 @@
 
 ## Ordem recomendada
 
-**Versão local [4.1.0-alpha.9](VERSIONAMENTO.md) — [etapa 4.2](docs/Calculos/Guia-RENAVAM.md) implementada.** A Alpha 8 continua sendo a última instalação confirmada no M1. Alpha 9 pronta para instalação manual, sem publicação.
+**Versão local [4.1.0-alpha.9](VERSIONAMENTO.md) — [etapa 4.2](docs/Calculos/Guia-RENAVAM.md) implementada.** Alpha 9 instalada no M1, confirmada nos cinco rodapés do lote. Sem publicação.
 
 Passaram 66 testes unitários, `verify.py` e a instalação temporária no M1. Dois PDFs reais e os Markdown anteriores foram conferidos. O lote indicou uma divergência de RENAVAM em cada documento e manteve os CPFs explícitos. Os originais foram preservados. O cálculo usa referência técnica pública. Faltam testes reais de outros modelos, OCR no Windows e menu MSIX.
+
+Na revisão pós-instalação, os quatro PDFs apresentaram um RENAVAM compatível por documento, confirmado visualmente. Duas divergências de leitura foram sinalizadas também em ordem inversa. O modelo eletrônico ficou sem classificação e houve candidatos indevidos a CPF e dados de rede. Propostas 4.1.2, 4.2.1 e 4.5 registradas sem mudar a próxima etapa.
 
 | Ordem | Tarefa | Como saber que terminou |
 | --- | --- | --- |
@@ -30,7 +32,7 @@ no commit `73729e6`. Os testes do GitHub Actions passaram em macOS e Windows.
 
 O Mac mini já usa `~/Projetos/SamuelOCR`. Consulte [as decisões do projeto](CONTEXTO.md).
 
-**M1 — 4.1.0-alpha.8 instalada.** Na verificação anterior, com a Alpha 4, as três ações estavam registradas no macOS.
+**M1 — 4.1.0-alpha.9 instalada.** Na verificação anterior, com a Alpha 4, as três ações estavam registradas no macOS.
 Os scripts instalados de conversão e Markdown Inteligente processaram um PNG
 e um PDF fictícios. Os cinco Markdown novos receberam o rodapé da Alpha 4.
 O teste não incluiu o clique no Finder nem a escrita na área de transferência.
