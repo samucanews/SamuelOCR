@@ -4,6 +4,10 @@ As mudanças estão agrupadas por versão publicada, da mais recente para a mais
 
 [Baixar versões](https://github.com/samucanews/SamuelOCR/releases) · [Guia de uso](README.md)
 
+## Ainda não publicado — 4.1.0-alpha.8
+
+- Corrige a ausência de `veiculos.py` na instalação da Alpha 7 para macOS, que impedia a conversão pelo Finder. O instalador copia e confere todos os módulos do pacote e executa os testes na pasta de destino.
+
 ## Ainda não publicado — 4.1.0-alpha.7
 
 - O Markdown individual e o Inteligente indicam a página, o modelo provável e os rótulos encontrados em CRV e CRLV de padrão impresso, CRLV-e, ATPV-e e recibos de transferência. Casos ambíguos permanecem na leitura geral.

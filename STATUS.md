@@ -2,9 +2,9 @@
 
 ## Ordem recomendada
 
-**Versão local [4.1.0-alpha.7](VERSIONAMENTO.md) — etapa 4.1 implementada e testada com exemplos fictícios.** A Alpha 6 foi encerrada após a conferência do alerta único de CPF e do município emissor. Ela continua sendo a última instalação confirmada no M1. Alpha 7 pronta para instalação manual, sem publicação.
+**Versão local [4.1.0-alpha.8](VERSIONAMENTO.md) — correção do instalador para macOS.** A Alpha 7 deixou de copiar o módulo veicular, impedindo o Finder de carregar o conversor. A Alpha 8 verifica os módulos e testa a cópia instalada. Próximo passo no M1 — instalar manualmente e repetir a conversão pelo Finder. Sem publicação.
 
-Passaram 58 testes unitários, `verify.py` e a verificação de sintaxe do instalador. No M1, o pacote classificou cinco modelos e manteve um orçamento de oficina na leitura geral. O lote sintético incluiu quatro PNGs, um deles de baixo contraste, e dois PDFs. Conferidos os seis individuais e o consolidado. Falta avaliar documentos veiculares reais, OCR no Windows e menu MSIX.
+Reproduzido o erro da Alpha 7 em uma pasta temporária. Na mesma pasta, a atualização passou no teste do instalador com imagem, PDF e Markdown Inteligente. Passaram 58 testes unitários e `verify.py`. A etapa 4.1 foi testada com cinco modelos fictícios e um orçamento de oficina. Falta avaliar documentos veiculares reais, OCR no Windows e menu MSIX.
 
 | Ordem | Tarefa | Como saber que terminou |
 | --- | --- | --- |
@@ -30,7 +30,7 @@ no commit `73729e6`. Os testes do GitHub Actions passaram em macOS e Windows.
 
 O Mac mini já usa `~/Projetos/SamuelOCR`. Consulte [as decisões do projeto](CONTEXTO.md).
 
-**M1 — 4.1.0-alpha.6 instalada.** Na verificação anterior, com a Alpha 4, as três ações estavam registradas no macOS.
+**M1 — 4.1.0-alpha.7 instalada sem veiculos.py.** Na verificação anterior, com a Alpha 4, as três ações estavam registradas no macOS.
 Os scripts instalados de conversão e Markdown Inteligente processaram um PNG
 e um PDF fictícios. Os cinco Markdown novos receberam o rodapé da Alpha 4.
 O teste não incluiu o clique no Finder nem a escrita na área de transferência.

@@ -23,12 +23,17 @@ if ! [[ -x "$bin/markitdown" ]] || ! "$bin/python" -c 'import pypdfium2,PIL,mark
  uv pip install --python "$bin/python" 'markitdown[all]==0.1.10' pillow pypdfium2 numpy
 fi
 ln -sfn "${bin:h}" "$base/runtime"
-cp origem_imovel.py vinculos.py cronologia.py sobreposicao.py tabelas.py rede.py ocr_reading.py validade.py habilitacao.py separacao.py leitura.py resumo_cnh.py cnh_cor.py cnh_admin.py modelo_cnh.py pacote.py cruzamento.py inteligente.py engine.py versao.py review.py cpfcheck.py cnhcheck.py cnpjcheck.py iptu_bh.py imoveis.py cnm.py registro_civil.py forms.py quality.py vision "$base/"
+# O build reúne os módulos de core em Recursos. Inclua também os novos.
+cp ./*.py vision "$base/"
+for module in ./*.py; do
+ cmp -s "$module" "$base/${module:t}" || { echo "Falha ao instalar ${module:t}" >&2; exit 1; }
+done
 chmod 700 "$base/vision"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 py="$base/runtime/bin/python"
-"$py" testes.py
+# Testar a pasta que o Finder usa, sem imports da pasta do instalador.
+(cd "$base" && "$py" -E -s testes.py)
 "$py" - "$tmp" <<'PY'
 from PIL import Image,ImageDraw,ImageFont
 from pathlib import Path
