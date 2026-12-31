@@ -2,9 +2,11 @@
 
 ## Ordem recomendada
 
-**Versão local [4.1.0-alpha.10](VERSIONAMENTO.md) — etapas 4.1.2, 4.2.1 e parte da 4.5 concluídas.** Alpha 10 pronta para instalação manual, sem publicação. A última versão instalada pelo usuário no M1 é a Alpha 9.
+**Versão local [4.1.0-alpha.10](VERSIONAMENTO.md) — etapas 4.1.2, 4.2.1 e parte da 4.5 concluídas.** Alpha 10 instalada no M1 e confirmada nos seis rodapés. Sem publicação.
 
 Passaram 72 testes unitários, `verify.py`, a conferência da sintaxe do instalador e a instalação temporária no M1. O processamento de quatro PDFs reconheceu três CRLV de padrão impresso e um CRLV-e, manteve os CPFs explícitos e as duas divergências de RENAVAM. Nenhum falso candidato a CPF ou alerta de rede ligado aos códigos de segurança no lote. Originais e Markdown anteriores preservados.
+
+Na revisão pós-instalação, os quatro PDFs passaram nas três correções. Uma foto adicional de CRV ficou sem classificação e sem RENAVAM legível. O alerta do CPF corresponde a uma troca de algarismo pelo OCR. Reanálise estável em ordem inversa. Pendências anotadas em 4.1.3 e 4.6.
 
 Próxima etapa — 4.3, chassi e VIN. A etapa 4.5 ainda inclui a separação do número do CRV e do motor. Faltam testes reais de outros modelos, OCR no Windows e menu MSIX.
 
@@ -32,7 +34,7 @@ no commit `73729e6`. Os testes do GitHub Actions passaram em macOS e Windows.
 
 O Mac mini já usa `~/Projetos/SamuelOCR`. Consulte [as decisões do projeto](CONTEXTO.md).
 
-**M1 — 4.1.0-alpha.9 instalada.** Na verificação anterior, com a Alpha 4, as três ações estavam registradas no macOS.
+**M1 — 4.1.0-alpha.10 instalada.** Na verificação anterior, com a Alpha 4, as três ações estavam registradas no macOS.
 Os scripts instalados de conversão e Markdown Inteligente processaram um PNG
 e um PDF fictícios. Os cinco Markdown novos receberam o rodapé da Alpha 4.
 O teste não incluiu o clique no Finder nem a escrita na área de transferência.
