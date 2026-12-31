@@ -70,6 +70,14 @@ Em **Conferência de chassi e VIN**, indicar arquivo, página, origem, estrutura
 
 Em **Conferência de RENAVAM**, mostrar cada leitura, a página, a fonte e o resultado do [cálculo local](Calculos/Guia-RENAVAM.md). Manter a divergência mesmo se uma única opção passar no cálculo. No lote, destacar repetições compatíveis sem atribuir titularidade. Preservar originais e zeros iniciais.
 
+### Pessoas e veículos
+
+Usar o rótulo e as linhas próximas da mesma página na transcrição principal. Separar proprietário indicado, anterior, comprador e vendedor. Em fragmentos, o campo Nome sozinho indica apenas uma pessoa. Citar as linhas do nome e do identificador quando disponível. Manter as grafias do OCR para revisão.
+
+No consolidado, associar o papel ao perfil somente com CPF ou CNPJ único no bloco, com dígitos compatíveis e presente nas evidências da página. CPF divergente no recorte impede essa associação. Um perfil pode ter vários veículos e papéis. A indicação vale para o documento consultado e não comprova a titularidade atual.
+
+Comparar RENAVAM e chassi entre arquivos e sinalizar conflitos. A placa repetida sozinha não une veículos. Para coincidências nominais, comparar até os dois últimos termos elegíveis depois do primeiro nome, ignorando acentos, partículas e sufixos de geração. Excluir empresas identificadas. Manter as fontes separadas e não inferir identidade ou parentesco.
+
 ## Etapa 3 — organização por pessoas e entidades
 
 Na Alpha 6, comparar dois CPFs explícitos quando houver nome completo coincidente após normalização, em documentos distintos, e apenas um algarismo diferente. Exigir confirmação por outra leitura da página para juntar uma inicial separada. Descartar o cruzamento se houver conflito de nascimento ou filiação identificado em campos comparáveis. A ausência desses campos não exclui homônimos. Mostrar a posição, o algarismo, o cálculo e a fonte de cada leitura em uma única divergência. Preservar avisos independentes e manter os perfis separados.

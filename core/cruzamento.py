@@ -169,7 +169,7 @@ class Index:
         self.display.setdefault((group,field,keyval(value)),clean_value(value))
         self.groups[group][field][keyval(value)].add(ref)
 
-    def add(self,ref,body,summary,ids,attrs):
+    def add(self,ref,body,summary,ids,attrs,*,vehicle=False):
         fields=civil(body)
         office_ids=set()
         if all(k in fields for k in ('Livro','Folha','Termo')):
@@ -206,6 +206,8 @@ class Index:
                 self.profile_sources[group].add(ref)
                 self.groups[group]
         for (kind,n),field,value in sorted(associations(body,summary,ids,attrs)):
+            if vehicle and norm(field) in ('NOME','RAZAO SOCIAL'):
+                continue
             if (kind,n) not in office_ids:
                 self.put(profile_key(kind,n),norm(field),value,ref)
         title,details=property_data(body)
@@ -279,7 +281,7 @@ class Index:
             for field,values in fields.items():
                 lines=[f'- {LABELS.get(field,field)} — {self.display[group,field,val]} ({refs(rs)})' for val,rs in values.items()]
                 rows.extend(lines)
-                if len(values)>1 and field not in ('E-mail da serventia','Nome de solteiro(a)','Situação','Data de quitação','Pagamento possível por valor · confirmar guia'):
+                if len(values)>1 and field not in ('Veículos e papéis','E-mail da serventia','Nome de solteiro(a)','Situação','Data de quitação','Pagamento possível por valor · confirmar guia'):
                     self.conflicts.append('- '+group+' · '+field+'\n'+'\n'.join('  '+l for l in lines))
         if any(g.startswith('Pessoa') and 'CASAMENTO' in fs for g,fs in self.groups.items()) and not any(g.startswith('Registro civil · Livro B') for g in self.groups):
             self.notes.append('- Há referência a casamento em RG. Certidão correspondente e regime de bens não confirmados no lote.')

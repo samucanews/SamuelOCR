@@ -2,21 +2,18 @@
 
 ## Ordem recomendada
 
-**Versão local [4.1.0-alpha.15](VERSIONAMENTO.md) — etapas 4.6 e 4.6.3 implementadas e testadas no M1.** Instalação da Alpha 15 confirmada pelos oito rodapés no M1. Sem publicação.
+**Versão local [4.1.0-alpha.16](VERSIONAMENTO.md) — etapas 4.7 e 4.7.1 implementadas e testadas no M1.** Finder ainda na Alpha 15. Instalação da Alpha 16 pelo usuário pendente. Sem publicação.
 
-Passaram 102 testes unitários, `verify.py`, a conferência de sintaxe do instalador e a instalação temporária. Os dois ZIPs foram verificados. Faltam o OCR e o menu MSIX no Windows.
+Passaram 110 testes unitários, `verify.py`, a conferência de sintaxe do instalador e a instalação temporária. Os dois ZIPs foram verificados. Faltam o OCR e o menu MSIX no Windows.
 
-Em duas rodadas, cinco PDFs e duas fotos foram processados sem falhas. Na rodada final, os sete individuais e o consolidado preservaram os resultados de placas, chassi e RENAVAM. Um CRLV ao lado do DPVAT gerou alerta de potência divergente. Duas cópias sem cabeçalho foram reconhecidas como fragmentos, com placa e chassi e sem modelo atribuído. Originais e Markdown anteriores intactos.
+Cinco PDFs e duas fotos processados sem falhas, com originais e Markdown anteriores intactos. O consolidado separou sete proprietários indicados e uma empresa anterior. Seis nomes associados por CPF e um mantido para revisão por divergência no recorte. Três coincidências de sobrenomes com fontes separadas. Transferências, homônimos e CPF repetido em veículos distintos foram testados com casos fictícios.
 
-No CRV fotografado, dois mecanismos coincidiram no número. O código de segurança e o motor apresentaram candidatos preferenciais por repetição do mesmo OCR, ainda com divergências. Na outra foto, o fim do motor continuou incerto sob a assinatura. Manter esses casos na regressão. Próxima etapa — cruzamento veicular e perfis por papel documental.
-
-Revisão pós-instalação — sete documentos processados sem falhas. Leituras preferenciais e alertas de placas, chassi e identificadores auxiliares coerentes entre individuais e consolidado. Na foto com assinatura, o motor manteve a leitura parcial da Alpha 14, sem nova alternativa utilizável. Manter o alerta e incluir o caso na regressão da etapa 4.8.
+Na regressão, conferir grafias nas fotos, motor encoberto por assinatura, alertas de potência e leituras preferenciais dos identificadores auxiliares. Testar também fragmentos sem cabeçalho e formulários de transferência.
 
 | Ordem | Tarefa | Como saber que terminou |
 | --- | --- | --- |
-| 1 | [4.7 e 4.7.1 — Veículos e pessoas](docs/Melhorias-Futuras.md#rodada-4--documentos-e-identificadores-veiculares) | Relacionar veículos e titulares com fonte por campo, distinguindo proprietários anteriores, compradores e vendedores. |
-| 2 | 4.8 — Regressão da Rodada 4 | Conferir fotos, PDFs e documentos gerais no Mac e Windows. |
-| 3 | [BH.1 a BH.8 — IPTU e ITBI](docs/Melhorias-Futuras.md#belo-horizonte--iptu-e-itbi) | Retomar pela cobertura de formatos. Avaliar os dados da PBH antes de decidir sobre a base local, o cálculo e as análises opcionais. |
+| 1 | [4.8 — Regressão da Rodada 4](docs/Melhorias-Futuras.md#rodada-4--documentos-e-identificadores-veiculares) | Conferir fotos, PDFs e documentos gerais no Mac e Windows. |
+| 2 | [BH.1 a BH.8 — IPTU e ITBI](docs/Melhorias-Futuras.md#belo-horizonte--iptu-e-itbi) | Retomar pela cobertura de formatos. Avaliar os dados da PBH antes de decidir sobre a base local, o cálculo e as análises opcionais. |
 
 Consulte os [testes aleatórios](docs/Testes-Aleatorios/) ao iniciar e antes de concluir cada versão. A coleta de novos casos preserva a ordem acima.
 

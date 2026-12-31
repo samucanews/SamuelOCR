@@ -4,6 +4,7 @@ import vin
 import placas
 import identificadores_veiculares as auxiliares
 import veiculos
+import vinculos_veiculares as pessoas_veiculos
 import iptu_bh
 import origem_imovel
 import vinculos
@@ -284,6 +285,7 @@ def analyze(files):
     plate_rows = []
     vin_rows = []
     vehicle_rows = []
+    vehicles = pessoas_veiculos.Links()
     renavam_rows = []
     renavam_refs = defaultdict(set)
     issuer_rows = []
@@ -389,7 +391,9 @@ def analyze(files):
                                 if len(owner)==1:
                                     shared_ids[ref]=owner
                                     shared[key].setdefault(norm(holder),ref)
-                index.add(ref,body,summary,ids,attrs)
+                index.add(ref,body,summary,ids,attrs,vehicle=bool(vehicle))
+                if vehicle:
+                    vehicles.collect(raw,location,ids,index,source)
                 entry = family_entry(body,summary)
                 if entry:
                     key=tuple(sorted(ids))
@@ -431,6 +435,7 @@ def analyze(files):
         if any((ref,n) not in covered for n in numbers):
             warnings.append(f'- {source(ref)} — {cpfcheck.CPF_WARNING}.')
     profiles = index.finish()
+    vehicles.finish(profiles,source,conflicts,linked)
     if vehicle_rows:
         profiles[veiculos.SECTION] = vehicle_rows
     if auxiliary_rows:

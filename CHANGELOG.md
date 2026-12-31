@@ -4,6 +4,12 @@ As mudanças estão agrupadas por versão publicada, da mais recente para a mais
 
 [Baixar versões](https://github.com/samucanews/SamuelOCR/releases) · [Guia de uso](README.md)
 
+## Ainda não publicado — 4.1.0-alpha.16
+
+- Distingue proprietário indicado, proprietário anterior, comprador e vendedor com referências à página e às linhas da transcrição.
+- Reúne veículos por CPF ou CNPJ no Markdown Inteligente. Mantém nomes com CPF divergente no recorte para conferência e sinaliza identificadores veiculares repetidos ou incompatíveis.
+- Mostra sobrenomes simples e compostos em comum entre arquivos, preservando os perfis separados.
+
 ## Ainda não publicado — 4.1.0-alpha.15
 
 - Identifica possíveis fragmentos veiculares quando faltam os títulos e há campos suficientes na mesma página.
