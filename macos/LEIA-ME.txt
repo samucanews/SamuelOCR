@@ -7,7 +7,7 @@ Finder > clique direito no PDF > Ações Rápidas > Personalizar. Ative Converte
 O OCR de PDFs e imagens usa processamento local. Confira nomes, datas, filiação, números e tabelas no original. A extração de CNH é experimental. Se o Vision não estiver disponível, o Tesseract continua funcionando.
 Para restaurar, no Finder pressione Command Shift G e abra o caminho do backup mostrado ao instalar. Copie os fluxos desejados de volta para ~/Library/Services. Para remover apenas as ações, retire os quatro fluxos do SamuelOCR dessa pasta. O aplicativo usa ~/Library/Application Support/Samuel OCR/v4.0-alpha.1. Não remova esse diretório enquanto usar as ações.
 
-Ações Rápidas > Organizar arquivos com SamuelOCR — Revise os títulos antes de confirmar. A cópia preserva o original e os metadados internos, inclusive GPS. Renomear originais pode quebrar links. Para desfazer, selecione os arquivos renomeados e use a mesma ação na mesma pasta. Preserve o histórico local e mantenha os nomes anteriores livres.
+Ações Rápidas > Organizar arquivos com SamuelOCR — Revise a pasta e os títulos antes de confirmar. A nova pasta reúne as cópias renomeadas e um único Markdown Inteligente com índice e leituras. A cópia preserva o original e os metadados internos, inclusive GPS. Renomear originais pode quebrar links. Para desfazer, selecione os arquivos renomeados e use a mesma ação na mesma pasta. Preserve o histórico local e mantenha os nomes anteriores livres.
 
 Fotos na versão 4.0-alpha.3
 A detecção de bordas usa Apple Vision quando disponível. A correção de perspectiva depende de um contorno reconhecível. Deixe os quatro cantos visíveis. Prefira fotos focadas, sem reflexos e com iluminação uniforme.

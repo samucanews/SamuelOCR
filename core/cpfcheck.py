@@ -1,3 +1,4 @@
+import contatos
 import veiculos
 import renavam
 import cnhcheck
@@ -41,29 +42,34 @@ def scan(text):
             for number,marked in scan(page).items():
                 combined[number] = combined.get(number,False) or marked
         return combined
-    # Cruzar apenas repetições exatas na mesma página, inclusive nas alternativas.
-    vehicle_numbers = {match['code'] for match in veiculos.security_codes(text)}
-    vehicle_numbers.update(auxiliares.numeric_engines(text))
-    if re.search(r'\bRENAVAM\b',text,re.I):
-        vehicle_numbers.update(item.number for item in renavam.readings(text))
+    original=text
+    vehicle_numbers=None
     text=renavam.for_cpf(text)
     text=re.sub(r'(?m)^Faixa vermelha · [0-9]{11}$','',text)
     text=re.sub(r'(?<=\d)([.,–-])[ \t]*\r?\n[ \t]*(?=\d)',r'\1',text)
     text=re.sub(r'(?<=\d)[ \t]*\r?\n[ \t]*(?=[.,–-]\d)','',text)
     lines=text.splitlines()
     found={}
-    license_page=cnhcheck.recognized(text)
+    license_page=None
     prev=''
     for i,line in enumerate(lines):
-        registration=cnhcheck.field(line,prev) if license_page else None
-        if line.strip():prev=line
         for m in PAT.finditer(line):
-            if registration and registration.span('reg')==m.span():continue
             before=norm(line[:m.start()]);v=m[0]
             if re.search(r'\d{2}[.,]\s*$',before) or re.match(r'\s*/\d{4}',line[m.end():]):continue
             num=re.sub(r'\D','',v)
             context=before if before.strip(' |(:-') or not i else norm(lines[i-1])
             explicit=re.search(label+r'(?:\s*(?:N[Oº°.]*)?\s*[:#|.()\-]*)\s*$',context)
+            if not explicit and contatos.non_fiscal(before,prev):continue
+            # Só examinar identificadores veiculares quando sobrar candidato fiscal.
+            if vehicle_numbers is None:
+                vehicle_numbers={item['code'] for item in veiculos.security_codes(original)}
+                vehicle_numbers.update(auxiliares.numeric_engines(original))
+                if re.search(r'\bRENAVAM\b',original,re.I):
+                    vehicle_numbers.update(item.number for item in renavam.readings(original))
+                license_page=cnhcheck.recognized(text)
+            if license_page:
+                registration=cnhcheck.field(line,prev)
+                if registration and registration.span('reg')==m.span():continue
             if num in vehicle_numbers:
                 explicit = explicit or re.search(r'\bCPF\s*/\s*CNPJ[ :.|-]*$',context)
                 if not explicit:
@@ -76,6 +82,7 @@ def scan(text):
             if other and not explicit and v.isdigit():continue
             definite=bool(explicit or re.search('[.,–-]',v))
             found[num]=found.get(num,False) or definite
+        if line.strip():prev=line
     return found
 def extract(t):return list(scan(t))
 def cin_uf(t):
@@ -145,20 +152,24 @@ def crosscheck(part, main, primary, allnums, page):
 
 def report(raw):
     items=[];possible=[];front=set();cross=[]
+    contacts=[];payments=[]
     pages=re.split(r'(?m)^## Página \d+[ \t]*$',raw)
     for i,part in enumerate(pages):
         if not part.strip():continue
         page=i or 1
         main=re.sub(r'<details>.*?</details>','',part,flags=re.S)
         primary=scan(main)
-        allnums=scan(part)
+        allnums=primary.copy() if main==part else scan(part)
+        explicit=[n for n in primary if primary[n]]
+        phones,keys=contatos.describe(part,page,NAMES,set(explicit))
+        contacts.extend(phones)
+        payments.extend(keys)
         if cnhcheck.recognized(main):
             cross.extend(crosscheck(part,main,primary,allnums,page))
             candidate=cnhcheck.contextual(main)
             if candidate and not allnums.get(candidate):
                 allnums.pop(candidate,None)
         t=norm(main)
-        explicit=[n for n in primary if primary[n]]
         if re.search(r'\bCPF\b(?!/CNPJ)',t) and not primary:
             items.append(f'- Página {page} — CPF mencionado sem número completo na leitura principal. Conferir no original.')
         cin=cin_uf(t)
@@ -195,8 +206,13 @@ def report(raw):
         items+=['','### Conferência cruzada entre CPF e registro da CNH','']+cross
     if possible:
         items+=['','### Números de 11 dígitos sem identificação segura','', 'Podem ser outros identificadores. Só use como CPF após conferir a origem.']+possible
-    if not items:return ''
-    return '## Conferência de CPF\n\n'+'\n'.join(items)+'\n\n> Validação matemática local. A região indica o cadastro inicial e pode diferir da UF de emissão. Não comprova leitura exata, autenticidade, titularidade ou situação cadastral. Receita Federal não consultada.\n\n'
+    sections=''
+    if contacts:
+        sections+='## Dados de contato\n\n'+'\n'.join(contacts)+'\n\n'
+    if payments:
+        sections+='## Dados de pagamento\n\n'+'\n'.join(payments)+'\n\n> Comparação local. Cadastro da chave e titularidade não verificados.\n\n'
+    if not items:return sections
+    return sections+'## Conferência de CPF\n\n'+'\n'.join(items)+'\n\n> Validação matemática local. A região indica o cadastro inicial e pode diferir da UF de emissão. Não comprova leitura exata, autenticidade, titularidade ou situação cadastral. Receita Federal não consultada.\n\n'
 
 
 # A comparação de documentos é independente da validação e da criação de perfis.

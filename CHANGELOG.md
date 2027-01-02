@@ -4,6 +4,24 @@ As mudanças estão agrupadas por versão publicada, da mais recente para a mais
 
 [Baixar versões](https://github.com/samucanews/SamuelOCR/releases) · [Guia de uso](README.md)
 
+## Ainda não publicado — 4.1.0-alpha.50
+
+- Contas de energia podem trazer distribuidora, mês de referência, endereço e unidade nos títulos dos arquivos e da pasta. O Markdown Inteligente relaciona os dados a cada página, inclusive em PDFs com várias contas.
+
+## Ainda não publicado — 4.1.0-alpha.49
+
+- **Criar cópias** vem selecionado na confirmação. **Voltar à prévia** continua disponível logo abaixo. A criação bem-sucedida termina sem telas extras. Se o lote falhar, o organizador mostra um único aviso.
+
+## Ainda não publicado — 4.1.0-alpha.48
+
+- A ação **Organizar arquivos** mostra a nova pasta, as cópias renomeadas e o nome do único Markdown Inteligente. O relatório reaproveita a leitura da prévia e inclui a auditoria no próprio arquivo.
+- A pasta só aparece com o nome aprovado após a gravação completa. Renomear originais e desfazer continuam na pasta de origem.
+
+## Ainda não publicado — 4.1.0-alpha.47
+
+- A conferência separa contatos telefônicos e chaves Pix numéricas antes de calcular os dígitos de CPF. Campos explícitos de CPF continuam na conferência.
+- O Markdown individual e o Inteligente mostram o DDD e indicam se a chave coincide com um contato ou CPF na mesma página. Quando há conflito, pedem conferência. A transcrição original continua disponível.
+
 ## Em desenvolvimento — até a Alpha 46
 
 Esta etapa reúne melhorias de leitura de fotos, manuscritos e documentos imobiliários, organização opcional dos originais e sugestões de nomes para arquivos, consolidados e pastas. A [conferência após a instalação](docs/Testes-Aleatorios/TA-018.md) cobre os dois lotes de controle no macOS. A duração total no Finder e a validação visual no Windows continuam pendentes.

@@ -4,6 +4,22 @@ Retomar com exemplos de uso ou falhas reproduzíveis. Usar amostras fictícias o
 
 Consulte a [ordem de trabalho e o ponto de retomada](../STATUS.md). Os números de cada frente identificam tarefas dentro dela.
 
+## Fluxo de trabalho
+
+- [ ] **GIT-02 — Alphas 47 a 50.** Revisão e envio pelo usuário. Concluir quando a main remota corresponder ao commit enviado e o fluxo Pacotes e testes desse commit passar no macOS e no Windows. Sem criar release.
+
+- [x] **[TA-020](Testes-Aleatorios/TA-020.md) — Alpha 50.** Reconhecer contas de energia pelo conteúdo, formar nomes nos três níveis e exibir o contexto por página no Inteligente. Conferir com dois PDFs de nomes neutros sem novo OCR para nomear.
+- [ ] **TA-020.1 — Pós-instalação.** Confirmar os nomes no Finder e no Explorador, testar outros emissores e ampliar a leitura de competências degradadas sem deduzir meses do vencimento.
+
+- [x] **TA-005.B.5 — Alpha 49 · Confirmação das cópias.** Selecionar Criar cópias primeiro, manter Voltar à prévia em segundo e encerrar sem janela de sucesso. Uma falha na criação do lote deve gerar um único aviso. Manter as confirmações de renomeação e reversão.
+
+- [x] **TA-005.B.3 — Alpha 48 · Organização em nova pasta.** Implementação local ligada ao [TA-005](Testes-Aleatorios/TA-005.md). A prévia indica a pasta datada e o relatório. Conferir os três níveis, uma cópia fiel por item e um único consolidado sem repetir o OCR. Cancelamento e falhas de publicação devem preservar originais e destinos.
+- [ ] **TA-005.B.4 — Pós-instalação.** Conferir no Finder e no Explorador a prévia e a pasta final com um e vários arquivos, edição, retirada, colisões e cancelamento.
+
+- [x] **MAC-01 — Serviços do Finder.** Retirar localmente a ação externa de envio, com backup reversível. Confirmar sua ausência no registro do macOS e preservar as quatro ações do SamuelOCR. O instalador continua limitado aos serviços do projeto.
+
+- [x] **GIT-01 — Envio e conferência manuais.** Regra registrada em [AGENTS.md](../AGENTS.md) para todas as conversas. Somente quando solicitado, entregar ao usuário os comandos de revisão, envio e verificação do commit e dos testes remotos. Executar essas operações por ele apenas mediante delegação específica.
+
 ## Validações matemáticas e conferência documental
 
 Prioridades recuperadas da proposta original para a Alpha 5. A numeração vale para esta lista e preserva a ordem da proposta. A Rodada 4 de documentos veiculares segue com seu próprio planejamento.
@@ -90,7 +106,7 @@ Na etapa 12 (4.1-alpha.2.6.25), a comparação local com Tesseract passou de 23 
 
 ## Qualidade e cobertura
 
-**Fechamento em 02/01/2027.** Alpha 46 instalada no M1. A tabela registra o estágio de cada teste à época. O [TA-018](Testes-Aleatorios/TA-018.md) reúne as verificações mais recentes. Próxima frente recomendada em BH.1.
+**02/01/2027.** Alpha 47 instalada no M1. A tabela registra o estágio de cada teste à época. O [TA-018](Testes-Aleatorios/TA-018.md) reúne as verificações da Alpha 46. TA-019.1 conferida por script. Retomar BH.1.
 
 | Alpha | Tarefa | Critério de conclusão |
 | --- | --- | --- |
@@ -119,6 +135,7 @@ Na etapa 12 (4.1-alpha.2.6.25), a comparação local com Tesseract passou de 23 
 | 44 | N3 — Pasta com assunto | Pacote local testado nos três níveis com duas autorizações. |
 | 45 | [TA-016 — Guias em colunas](Testes-Aleatorios/TA-016.md) | Pacote local testado nos três níveis com sete guias. |
 | 46 | [TA-017 — Lotes mistos](Testes-Aleatorios/TA-017.md) | Instalada no M1. Saídas conferidas em dois lotes. |
+| 47 | [TA-019 — Telefones e Pix](Testes-Aleatorios/TA-019.md) | Instalada no M1. Nota conferida nos dois modos e tempos registrados. |
 
 Conferir as duas saídas e comparar tempos com a versão anterior em cada etapa. Retomar os [índices de BH](#belo-horizonte--iptu-e-itbi) depois dessa sequência.
 
@@ -160,6 +177,9 @@ Conferir as duas saídas e comparar tempos com a versão anterior em cada etapa.
 - [ ] **TA-016.1 — Após instalação.** Conferir as páginas da prévia e os nomes efetivos dos sete individuais, consolidado e pasta nos três níveis, inclusive as duas guias de uma unidade. Repetir as medições no Finder.
 - [x] **TA-017 — Alpha 46.** [Lotes mistos](Testes-Aleatorios/TA-017.md). Priorizar ato sobre custas, alinhar colunas variáveis, aproveitar a conferência do índice e do CNM com ressalva e resumir tipos na pasta e no consolidado. Aceite em três níveis com quatro documentos e sete guias, sem OCR adicional para nomear.
 - [x] **TA-018 — Saídas da Alpha 46 instalada.** [Conferência dos dois lotes](Testes-Aleatorios/TA-018.md). Verificados os 13 rodapés, nomes detalhados, vínculos e pastas. Planejador instalado simulado nos três níveis.
+- [x] **TA-019 — Alpha 47.** Reconhecer celulares e fixos por contexto, comparar chaves numéricas, preservar CPF explícito e indicar conflitos. Conferir os dois modos e a transcrição no caso real.
+- [x] **TA-019.1 — Instalação no M1.** Conferidos o Markdown recebido e as duas conversões por script. Telefone e chave preservados, sem falso aviso de CPF. Tempos na ficha.
+- [ ] **TA-019.2 — Cobertura adicional.** Conferir a interface do Finder, repetir no Windows e ampliar a amostra de notas para comparar tempos e falsos positivos.
 - [ ] **TA-017.1 — Prévia e desempenho.** Conferir a interface e separar o tempo de interação da conversão em rodadas equivalentes no Finder.
 - [x] **DOC-46 — Fechamento da etapa.** Atualizar README, histórico, contexto, estado e planejamento até a Alpha 46. Conferir testes, pacotes e arquivos destinados ao Git. Manter a distribuição de instaladores separada da sincronização da main.
 - [ ] **TA-005.B.1 — Pós-instalação no M1.** Quatro ações conferidas. Cópia, reversão, edição, retirada, cancelamento e Inteligente testados em duplicatas com respostas simuladas. [Resultados](Testes-Aleatorios/TA-005.md). Falta conferir visualmente os diálogos no Finder.

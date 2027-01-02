@@ -12,10 +12,12 @@ import sys
 import tempfile
 import unicodedata
 
+import lote
+import pacote
 import nomenclatura as names
 
 TITLE = 'SamuelOCR · Organizar arquivos'
-MODES = {'copy':'Criar cópias na mesma pasta (recomendado)',
+MODES = {'copy':'Criar cópias em nova pasta (recomendado)',
          'rename':'Renomear originais', 'undo':'Desfazer renomeação dos selecionados'}
 SUPPORTED = set('.pdf .jpg .jpeg .png .webp .bmp .tif .tiff .heic .heif .txt .md .markdown .docx .xlsx .pptx .csv .html .htm .zip .json .xml .epub'.split())
 
@@ -30,6 +32,13 @@ class Item:
     limit: int = names.LIMIT
     office: str = ''
     warning: str = ''
+    stage: Path | None = None
+    read_from: Path | None = None
+    level: str = 'discreto'
+    kind: str = ''
+    base: str | names.energia.Bundle = ''
+    guide: names.guias_iptu.Guide | None = None
+    edited: bool = False
 
 
 def history():
@@ -68,7 +77,8 @@ def record_for(folder,path,identity):
     return folder/(hashlib.sha256(data.encode()).hexdigest()+'.json')
 
 
-def prepare(files,mode,level,folder,convert):
+def prepare(files,mode,level,folder,convert,*,scratch=None):
+    readings={}
     items,errors=[],[]
     for i,path in enumerate(dict.fromkeys(Path(p).absolute() for p in files),1):
         try:
@@ -76,7 +86,10 @@ def prepare(files,mode,level,folder,convert):
                 raise ValueError('Formato não suportado.')
             source=path.parent.resolve(strict=True)/path.name
             ident=snapshot(source)
+            lote.check(source)
             checksum=digest(source)
+            stage=guide=read_from=None
+            kind=base=''
             record=None
             limit=names.LIMIT
             office=''
@@ -92,23 +105,50 @@ def prepare(files,mode,level,folder,convert):
                     raise ValueError('O arquivo ou registro mudou. Não foi possível desfazer.')
                 title=Path(old).stem
             else:
-                kind,fields=names.classify(convert(source)[:names.DOC_LIMIT]) if source.suffix.lower()!='.zip' else ('','')
+                ext=source.suffix.lower()
+                fields=''
+                if mode=='copy' and scratch is not None:
+                    fingerprint=(ext,checksum)
+                    stage,read_from=readings.get(fingerprint,(None,source))
+                    if stage is None:
+                        text=pacote.redact(convert(source),photo=ext in pacote.metadados.IMAGES)
+                        if ext not in ('.md','.markdown'):
+                            from review import FOOTER
+                            text=text.removesuffix('\n\n---\n\n'+FOOTER+'\n')
+                        if not text.strip():
+                            text='Sem texto legível. Consulte o arquivo original.'
+                        stage=scratch/f'{i}.md'
+                        stage.write_text(text,encoding='utf8',newline='')
+                        readings[fingerprint]=(stage,source)
+                    if ext!='.zip':
+                        with stage.open(encoding='utf8') as stream:
+                            kind,fields=names.classify(stream.read(names.DOC_LIMIT))
+                elif ext!='.zip':
+                    kind,fields=names.classify(convert(source)[:names.DOC_LIMIT])
+                base=names.group_base(kind,fields)
+                if isinstance(fields,names.guias_iptu.Guide):
+                    guide=fields
                 limit=names.title_limit(kind,level)
                 title=validate(names.suggest(i,source,level,kind,fields),limit)
                 warning=names.warning(kind,level,title)
+                if guide and guide.issue and level!='discreto':
+                    warning=' ('+guide.issue+')'
                 if isinstance(fields,names.AlternativeSheet) and level!='discreto':
                     warning+=' (cabeçalho em leitura alternativa, conferir no original)'
                 if isinstance(fields,str) and kind in names.SHEETS and limit>names.LIMIT and title!=kind:
                     office=names.matricula.office(fields)
             if snapshot(source)!=ident:
                 raise ValueError('Arquivo alterado durante a leitura.')
-            items.append(Item(source,ident,checksum,title,record,limit,office,warning))
+            items.append(Item(source,ident,checksum,title,record,limit,office,warning,
+                              stage=stage,read_from=read_from,level=level,kind=kind,base=base,guide=guide))
         except Exception as exc:
             errors.append((path,reason(exc)))
     return items,errors
 
 
 def reason(exc):
+    if isinstance(exc,lote.Unavailable):
+        return lote.CLOUD
     if isinstance(exc,FileExistsError):
         return 'Nome ou registro já ocupado. Nada substituído.'
     if isinstance(exc,PermissionError):
@@ -118,18 +158,34 @@ def reason(exc):
     return 'Falha de leitura ou gravação ('+type(exc).__name__+').'
 
 
-def plan(items,mode):
+def plan(items,mode,*,stamp=None):
     occupied={}
-    result=[]
+    result=names.Targets()
+    distinguish=set()
+    if mode=='copy' and items:
+        guides=[x.guide for x in items if x.guide]
+        distinguish=names.distinct_guides(guides)
+        result.folder_stamp=stamp
+        subject=items[0].title
+        if len(items)>1:
+            group=[(x.kind,x.base,x.title) for x in items]
+            report=names.group_report(group,guides,items[0].level)
+            subject=Path(report).stem.removeprefix('00 - ').removeprefix('Markdown Inteligente - ')
+        result.folder_subject=validate(subject,max(100,items[0].limit))
+        result.report_name=f'00 - {subject}.md'
+        occupied[None]={names.norm(result.report_name)}
     for item in items:
         src=item.source
         if mode=='undo':
             result.append(src.with_name(item.title+src.suffix))
             continue
-        if src.parent not in occupied:
-            occupied[src.parent]={names.norm(p.name) for p in src.parent.iterdir()}
-        used=occupied[src.parent]
+        parent=None if mode=='copy' else src.parent
+        if parent not in occupied:
+            occupied[parent]={names.norm(p.name) for p in parent.iterdir()}
+        used=occupied[parent]
         title=validate(item.title,item.limit)
+        if item.guide and not item.edited and names.guias_iptu.compact(item.guide.index) in distinguish:
+            title=validate(item.guide.title(item.level,distinguish=True),item.limit)
         if mode=='rename' and names.norm(title)==names.norm(src.stem):
             result.append(src)
             continue
@@ -141,6 +197,9 @@ def plan(items,mode):
             number+=1
         used.add(names.norm(filename))
         result.append(src.with_name(filename))
+    if mode=='copy' and items:
+        dest=names.batch_folder(items[0].source.parent,result,organized=True)
+        result[:]=[dest/p.name for p in result]
     return result
 
 
@@ -199,6 +258,24 @@ def rename_item(item,dst,folder):
         raise
 
 
+def publish_copies(items,targets):
+    import inteligente
+    dest=targets[0].parent
+    if dest.parent!=items[0].source.parent or os.path.lexists(dest):
+        raise FileExistsError(dest)
+    with tempfile.TemporaryDirectory(prefix='.samuelocr-',dir=dest.parent) as tmp:
+        draft=Path(tmp)/'lote'
+        draft.mkdir(mode=0o700)
+        for item,target in zip(items,targets,strict=True):
+            if target.parent!=dest or item.source.suffix!=target.suffix or item.stage is None:
+                raise ValueError('Destino ou leitura inválida.')
+            if snapshot(item.source)!=item.identity:
+                raise ValueError('Arquivo alterado após a prévia.')
+            copy_item(item,draft/target.name)
+        inteligente.organized_report(items,draft,targets)
+        exclusive_move(draft,dest)
+
+
 def apply(items,targets,mode,folder):
     results=[]
     for item,dst in zip(items,targets,strict=True):
@@ -210,9 +287,7 @@ def apply(items,targets,mode,folder):
                 results.append((src,'Sem alteração.'))
                 continue
             check(item)
-            if mode=='copy':
-                copy_item(item,dst)
-            elif mode=='rename' and item.record is None:
+            if mode=='rename' and item.record is None:
                 rename_item(item,dst,folder)
             elif mode=='undo' and item.record is not None:
                 exclusive_move(src,dst)
@@ -245,8 +320,10 @@ def show(rows):
 def review(items,mode):
     items=list(items)
     start=0
+    stamp=None
     while items:
-        targets=plan(items,mode)
+        targets=plan(items,mode,stamp=stamp)
+        stamp=targets.folder_stamp
         start=min(start,((len(items)-1)//6)*6)
         end=min(start+6,len(items))
         page=range(start,end)
@@ -258,6 +335,8 @@ def review(items,mode):
             return f'{i+1} · {prefix}{names.safe(src.name)} → {target}{items[i].warning}'
         lines=[label(i) for i in page]
         question=f'{MODES[mode]} · {start+1} a {end} de {len(items)}\n'+'\n'.join(lines)
+        if mode=='copy':
+            question+=f'\n\nPasta — {targets[0].parent}\nMarkdown Inteligente — {targets.report_name}'
         advance='Próxima página' if end<len(items) else 'Concluir revisão'
         choices=[advance,'Retirar da seleção']
         if mode!='undo':
@@ -274,7 +353,7 @@ def review(items,mode):
                      if mode=='copy' else 'Links e referências externas podem parar de funcionar. '
                      'O histórico de renomeação é local. Não mova nem altere os arquivos antes de desfazer.')
             decision=ask(f'{confirm} · {len(items)} arquivo(s)\n{warning}\nNenhum destino será substituído.',
-                         ['Voltar à prévia',confirm])
+                         [confirm,'Voltar à prévia'] if mode=='copy' else ['Voltar à prévia',confirm])
             if decision==confirm:
                 return items,targets
             if decision!='Voltar à prévia':
@@ -293,7 +372,7 @@ def review(items,mode):
                 title=ask(f'Título sem extensão, até {items[i].limit} caracteres. Evite dados pessoais.',[],edit=items[i].title)
                 if title:
                     try:
-                        items[i]=replace(items[i],title=validate(title,items[i].limit),office='')
+                        items[i]=replace(items[i],title=validate(title,items[i].limit),office='',edited=True)
                     except ValueError as exc:
                         ask(str(exc),['Voltar à prévia'])
         else:
@@ -302,7 +381,7 @@ def review(items,mode):
 
 
 def main(files):
-    choice=ask('Escolha uma ação. As cópias preservam o conteúdo e os metadados internos. '
+    choice=ask('A nova pasta terá as cópias e um único Markdown Inteligente. '
                'A renomeação muda os caminhos dos originais.',list(MODES.values()))
     mode=next((k for k,v in MODES.items() if choice==v),None)
     if not mode:
@@ -316,19 +395,31 @@ def main(files):
         if not level:
             return
     import inteligente
-    folder=history()
-    items,errors=prepare(files,mode,level,folder,inteligente.convert)
+    with tempfile.TemporaryDirectory() as tmp:
+        organize(files,mode,level,history(),inteligente.convert,Path(tmp))
+
+
+def organize(files,mode,level,folder,convert,scratch):
+    items,errors=prepare(files,mode,level,folder,convert,scratch=scratch)
     if errors and not show(errors):
         return
     if not items:
         return
     try:
         selection=review(items,mode)
-    except OSError as exc:
+    except (OSError,ValueError) as exc:
         ask(reason(exc),['Fechar'])
         return
-    if selection:
-        show(apply(*selection,mode,folder))
+    if not selection:
+        return
+    if mode=='copy':
+        # O lote é publicado por inteiro. Uma falha requer apenas um aviso.
+        try:
+            publish_copies(*selection)
+        except Exception as exc:
+            ask('Não foi possível concluir a criação das cópias.\n'+reason(exc),['Fechar'])
+        return
+    show(apply(*selection,mode,folder))
 
 
 if __name__=='__main__':

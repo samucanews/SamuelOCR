@@ -72,6 +72,12 @@ assert not validar_cpf('52998224724')
 assert not validar_cpf('00000000000')
 ~~~
 
+### Telefones e Pix
+
+Antes do cálculo, [contatos.py](../../core/contatos.py) usa rótulos, formatação telefônica e DDD. A tabela local segue os [códigos nacionais por UF da Anatel](https://www.anatel.gov.br/Portal/verificaDocumentos/documento.asp?documentoPath=telefonia_fixa%2Fstfc%2Fcod_prestadoras%2Flista_csp_codigos_nacionais.pdf&numeroPublicacao=141766#page=2). O DDD 61 pode corresponder ao DF ou a Goiás. Para a triagem, são considerados fixos de oito dígitos com início de 2 a 5 e celulares de nove dígitos iniciados em 9. Ver o [regulamento de numeração da Anatel](https://informacoes.anatel.gov.br/legislacao/resolucoes/2025/2022-resolucao-777/).
+
+Exemplo fictício — um contato `(31) 90000-0001` e uma chave Pix `31900000001` na mesma página indicam provável chave de celular. Separadores e o prefixo explícito `+55` são descartados na comparação. Sem evidência adicional, uma chave numérica fica indeterminada, mesmo se seus dígitos forem matematicamente compatíveis com CPF. Um campo CPF explícito é analisado separadamente. Não há consulta à operadora ou ao cadastro Pix. Os [testes sintéticos](../../tests/test_contatos.py) cobrem conflitos e separação de fontes.
+
 O SamuelOCR separa a extração do cálculo em [core/cpfcheck.py](../../core/cpfcheck.py). A função `scan` procura candidatos no texto e a função `valid` recebe apenas algarismos. A consulta cadastral é externa e não é executada pelo aplicativo.
 
 ## 5. Fontes e consulta oficial

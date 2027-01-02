@@ -2,6 +2,24 @@
 
 ## Ordem recomendada
 
+1. **GIT-02** — revisar e enviar manualmente as Alphas 47 a 50, confirmar o commit remoto e os testes do mesmo commit. Envio ainda não conferido.
+2. **TA-020.1 e TA-005.B.4** — conferir visualmente os nomes das contas de energia e a prévia da organização no Finder. Repetir no Explorador quando disponível.
+3. **BH.1** — comparar os índices de IPTU nos dois Markdown, preservando zeros, letras, final X, emissor e leituras incertas. A pesquisa do dígito fica em BH.5.
+
+**Alpha 50 · [TA-020](docs/Testes-Aleatorios/TA-020.md)** instalada no M1. Os 58 módulos Python conferem com o repositório. Nova execução local dos 349 testes e verificação dos ZIPs aprovadas, sem MSIX. Duas cópias com nomes neutros e quatro páginas, 14,66 s de conversão com Vision e 0,95 ms de mediana no planejamento dos nomes individuais por lote. Três níveis, consolidado, pasta e organização conferidos por script. Tesseract isolado apresentou divergências. Passaram 349 testes e a verificação dos dois ZIPs sem MSIX. Próximo passo em TA-020.1 e TA-005.B.4, conferir a interface instalada.
+
+**Alpha 49 · TA-005.B.5** implementada e testada localmente, sem instalação ou publicação. Criar cópias é a primeira opção e só há aviso final em caso de falha. Passaram 343 testes. Sete entradas com diálogos simulados confirmaram o encerramento silencioso e o aviso único de erro. Pacote do Mac testado com três PNGs fictícios e duas conversões. Ambos os ZIPs verificados sem MSIX. Próximo passo em TA-005.B.4, conferir visualmente no Finder e no Explorador.
+
+**Alpha 48 · TA-005.B.3** implementada e testada localmente, sem publicação. Passaram 342 testes e a verificação dos dois ZIPs, sem MSIX. No pacote do Mac com diálogos simulados, três PNGs fictícios (uma duplicata) geraram três cópias e um consolidado em 2,10 s, com duas conversões e originais intactos. A ação de cópia reúne os arquivos renomeados e um único Markdown Inteligente na nova pasta. A instalação anterior permanece na Alpha 47. Próximo passo em TA-005.B.4, validar a instalação e a interface no Finder e no Explorador antes de retomar BH.1.
+
+**MAC-01 · 02/01/2027.** Registro de serviços conferido no M1 após retirar a ação externa de envio. As quatro ações do SamuelOCR permanecem registradas. Essa preferência é local a cada Mac e independe da versão do aplicativo.
+
+**Git manual em todas as conversas.** O usuário faz o envio e confere o GitHub Actions com os comandos fornecidos conforme [AGENTS.md](AGENTS.md). O commit `ca42fda` chegou à main. Na consulta de 02/01/2027, a [execução 19](https://github.com/samucanews/SamuelOCR/actions/runs/53308439500) passou no Windows e aguardava uma máquina macOS. Conferir o resultado final antes de distribuir os pacotes.
+
+**02/01/2027 · Alpha 47 instalada e conferida no M1.** [TA-019](docs/Testes-Aleatorios/TA-019.md) separa contatos e chaves Pix da conferência de CPF. Nota conferida nas duas saídas, sem novo OCR para a classificação e com transcrição preservada. Diferença de cerca de 5 ms a mais nas medianas finais por conversão. 337 testes passaram, ZIPs conferidos sem MSIX. Sem envio ao GitHub.
+
+**TA-019.1 — Pós-instalação.** 58 componentes e quatro ações conferem. Seis execuções por modo com a nota, medianas de 0,906 s no individual e 0,950 s no Inteligente. Próximo passo em BH.1. Permanecem pendentes a interface do Finder e o Windows.
+
 **02/01/2027 · Alpha 46 instalada e conferida no M1.** Fechamento da etapa de OCR, nomenclatura e organização na `main`, sem nova release. A [sequência de entregas](docs/Melhorias-Futuras.md#qualidade-e-cobertura) e o [histórico](CHANGELOG.md) detalham as versões intermediárias.
 
 - [TA-017](docs/Testes-Aleatorios/TA-017.md) · 329 testes automatizados e verificação local dos ZIPs macOS e Windows, sem MSIX. Dois lotes testados nos três níveis com prévia simulada.
@@ -112,7 +130,7 @@ no commit `73729e6`. Os testes do GitHub Actions passaram em macOS e Windows.
 
 O Mac mini já usa `~/Projetos/SamuelOCR`. Consulte [as decisões do projeto](CONTEXTO.md).
 
-**M1 — 4.1.0-alpha.46 instalada.** Na verificação anterior, com a Alpha 4, as três ações estavam registradas no macOS.
+**M1 — 4.1.0-alpha.50 instalada.** Na verificação anterior, com a Alpha 4, as três ações estavam registradas no macOS.
 Os scripts instalados de conversão e Markdown Inteligente processaram um PNG
 e um PDF fictícios. Os cinco Markdown novos receberam o rodapé da Alpha 4.
 O teste não incluiu o clique no Finder nem a escrita na área de transferência.

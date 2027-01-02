@@ -10,6 +10,20 @@ relativos à raiz do Git para que os comandos funcionem em outras máquinas.
 2. Leia [CONTEXTO.md](CONTEXTO.md), [STATUS.md](STATUS.md) e [ARQUITETURA.md](ARQUITETURA.md).
 3. Consulte o [planejamento](docs/Melhorias-Futuras.md) e preserve o trabalho local.
 
+## Git e GitHub em todas as conversas
+
+O usuário executa pessoalmente os comandos de envio e verificação no GitHub.
+Somente quando solicitado, forneça comandos prontos para zsh, com os caminhos
+específicos da etapa, revisão do diff, commit, push e conferência do commit
+remoto e do GitHub Actions. Separe a revisão do envio. Se o usuário pedir
+para mandar ao Git, entregue os comandos para ele executar.
+
+Não execute add, commit, push, criação de tag, release nem consultas ou
+reexecuções no GitHub por iniciativa própria. Só execute a operação que o
+usuário delegar explicitamente naquela ocasião. A autorização não vale para
+outras atualizações. Continue as verificações locais de leitura e os testes.
+Informe o que ficou local e não declare envio ou sucesso remoto sem confirmação.
+
 ## Ao receber novas tarefas
 
 Para testes aleatórios, siga a seção abaixo. Para as demais tarefas,

@@ -8,6 +8,7 @@ import titulos_conteudo
 import cabecalhos
 import universal
 import guias_iptu
+import energia
 import re
 import shutil
 import subprocess
@@ -118,6 +119,10 @@ def classify(doc):
     text = norm(raw)
     top = text[:1300]
     mixed = '### Outra folha' in original or '### Origem incerta' in original
+    if not mixed and len(original)<200000 and len(raw)<60000:
+        bills=energia.read(text)
+        if bills:
+            return energia.KIND,bills
     main = None if mixed else cabecalhos.principal(raw,text)
     kinds = set()
     for regex, kind in (
@@ -223,7 +228,7 @@ def classify(doc):
 def content_title(stage):
     with stage.open(encoding='utf8') as stream:
         _,fields=classify(stream.read(DOC_LIMIT))
-    return (isinstance(fields,titulos_conteudo.Titles) or
+    return (isinstance(fields,(titulos_conteudo.Titles,energia.Bundle)) or
             isinstance(fields,guias_iptu.Guide) and bool(fields.index))
 
 
@@ -249,6 +254,8 @@ def date_detail(text,label,fmt,output):
 
 
 def describe(kind,text,level):
+    if isinstance(text,energia.Bundle):
+        return text.title(level)
     if level=='discreto' or not text:
         return kind
     if isinstance(text,titulos_conteudo.Titles):
@@ -337,7 +344,7 @@ def suggest(i,source,level,kind,fields):
 
 
 def title_limit(kind,level):
-    return matricula.LIMIT if kind in (*SHEETS,'IPTU','Certidão de Escritura') and level=='detalhado' else LIMIT
+    return matricula.LIMIT if kind in (*SHEETS,'IPTU','Certidão de Escritura',energia.KIND) and level=='detalhado' else LIMIT
 
 
 def fit(title,limit,number,office=''):
@@ -378,14 +385,16 @@ class Targets(list):
     folder_attempt = 1
 
 
-def batch_folder(base,targets=None,*,create=False):
+def batch_folder(base,targets=None,*,create=False,organized=False):
     """Prévia sem gravação. Reservar a pasta só após a aprovação do lote."""
-    prefix='Markdown Inteligente'
+    prefix='Arquivos organizados' if organized else 'Markdown Inteligente'
     subject=getattr(targets,'folder_subject','')
     stamp=getattr(targets,'folder_stamp',None) or datetime.now().strftime('%Y-%m-%d %Hh%M')
     attempt=getattr(targets,'folder_attempt',1)
     plain=f'{prefix} - {stamp}'
     name=f'{prefix} - {subject} - {stamp}' if subject else plain
+    if organized and subject:
+        name=f'{subject} - {stamp}'
     # Nunca cortar uma negação ou identificação pela metade. Em caminhos
     # extensos, dispensar o assunto antes de comprometer os arquivos internos.
     if subject:
@@ -415,7 +424,7 @@ def batch_folder(base,targets=None,*,create=False):
 
 def collective(label):
     first,space,rest=label.partition(' ')
-    plural={'Autorização':'Autorizações','Declaração':'Declarações','Certidão':'Certidões',
+    plural={'Conta':'Contas','Autorização':'Autorizações','Declaração':'Declarações','Certidão':'Certidões',
             'Manual':'Manuais','Proposta':'Propostas','Relatório':'Relatórios',
             'Comprovante':'Comprovantes','Contrato':'Contratos','Matrícula':'Matrículas',
             'Bilhete':'Bilhetes','Termo':'Termos','Guia':'Guias','Lista':'Listas',
@@ -456,6 +465,29 @@ def consolidated(items,level):
     return '00 - '+group[:60].rstrip(' .-')+' - '+suffix+'.md'
 
 
+def distinct_guides(guides):
+    numbers={}
+    for guide in guides:
+        if guide.index and guide.number:
+            numbers.setdefault(guias_iptu.compact(guide.index),set()).add(guide.number)
+    return {key for key,values in numbers.items() if len(values)>1}
+
+
+def group_base(kind,fields):
+    if isinstance(fields,energia.Bundle):
+        return fields
+    return fields.descriptive if isinstance(fields,titulos_conteudo.Titles) else kind
+
+
+def group_report(items,guides,level):
+    if items and all(isinstance(base,energia.Bundle) for _,base,_ in items):
+        bills=energia.Bundle(tuple(b for _,base,_ in items for b in base.bills))
+        return '00 - '+bills.title(level,files=len(items))+'.md'
+    if len(guides)==len(items) and all(g.table for g in guides):
+        return guias_iptu.consolidated(guides,level)
+    return consolidated(items,level)
+
+
 def plan(rows,level,folder=None,*,warnings=None,guide_cache=None):
     """Linhas (ordem, origem, caminho temporário). Nenhuma gravação na prévia."""
     if level not in LEVELS:
@@ -465,7 +497,6 @@ def plan(rows,level,folder=None,*,warnings=None,guide_cache=None):
     items=[]
     prepared=[]
     guides=[]
-    numbers={}
     for i,source,stage in rows:
         kind,fields='',''
         if level!='original' and source.suffix.lower()!='.zip':
@@ -474,25 +505,24 @@ def plan(rows,level,folder=None,*,warnings=None,guide_cache=None):
             else:
                 with stage.open(encoding='utf8') as stream:
                     kind,fields=classify(stream.read(DOC_LIMIT))
-                if guide_cache is not None and isinstance(fields,(guias_iptu.Guide,titulos_conteudo.Titles)):
+                if guide_cache is not None and isinstance(fields,(guias_iptu.Guide,titulos_conteudo.Titles,energia.Bundle)):
                     guide_cache[stage]=(kind,fields)
         title=suggest(i,source,level,kind,fields)
-        base=fields.descriptive if isinstance(fields,titulos_conteudo.Titles) else kind
+        base=group_base(kind,fields)
         if isinstance(fields,guias_iptu.Guide):
             guides.append(fields)
-            if fields.index and fields.number:
-                numbers.setdefault(guias_iptu.compact(fields.index),set()).add(fields.number)
         elif kind not in SHEETS:
             fields=None
         prepared.append((i,source,kind,fields,title,base))
 
     # Conhecer o lote antes de nomear a primeira via. Não reabrir os Markdown.
+    distinguish=distinct_guides(guides)
     for i,source,kind,fields,title,base in prepared:
         parent=folder or source.parent
         if parent not in occupied:
             occupied[parent]={norm(p.name) for p in parent.iterdir()} if parent.exists() else set()
         used=occupied[parent]
-        if isinstance(fields,guias_iptu.Guide) and len(numbers.get(guias_iptu.compact(fields.index),()))>1:
+        if isinstance(fields,guias_iptu.Guide) and guias_iptu.compact(fields.index) in distinguish:
             title=fields.title(level,distinguish=True)
         if folder and level!='original':
             items.append((kind,base,title))
@@ -515,10 +545,7 @@ def plan(rows,level,folder=None,*,warnings=None,guide_cache=None):
         used.add(norm(name))
         result.append(parent/name)
     if len(items)>1:
-        if len(guides)==len(items) and all(g.table for g in guides):
-            result.report_name=guias_iptu.consolidated(guides,level)
-        else:
-            result.report_name=consolidated(items,level)
+        result.report_name=group_report(items,guides,level)
     if folder and items and (len(items)>1 or rows[0][0]==0):
         report=result.report_name if len(items)>1 else result[0].name
         subject=Path(report).stem.removeprefix('00 - ').removeprefix('Markdown Inteligente - ')

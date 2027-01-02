@@ -1,5 +1,6 @@
 import lote
 import nomenclatura
+import energia
 import matricula
 import leituras_imoveis
 import campos_veiculares
@@ -627,6 +628,25 @@ def run(paths, converter=convert, *, naming=None, prompt=None):
         return _batch(paths,converter,naming,Path(tmp),prompt)
 
 
+def duplicate_text(stage,path):
+    """Atualiza apenas o que depende da origem, sem reconverter o conteúdo."""
+    title=' '.join(path.name.split())
+    text=stage.read_bytes().decode('utf8')
+    if metadados.enabled('sistema') and path.suffix.lower() not in ('.md','.markdown','.zip'):
+        text = metadados.refresh_dates(text,path)
+    if path.suffix.lower() not in ('.md','.markdown') and text.startswith('# '):
+        text='# '+title+'\n'+text.partition('\n')[2]
+    if path.suffix.lower() not in ('.md','.markdown') and '## Transcrição bruta (auditoria)' in text:
+        head, sep, raw = text.partition('## Transcrição bruta (auditoria)')
+        head = re.sub(r'(?m)^- Nome do arquivo — .*\n','',head)
+        note = registro_civil.filename_note(title,raw.partition('## Resumo auxiliar')[0])
+        if note:
+            head = head.replace('Nenhuma divergência detectada automaticamente. A exatidão e a completude não foram verificadas.','')
+            head = head.replace('## Conferência antes de usar em contrato\n','## Conferência antes de usar em contrato\n\n- '+note+'\n',1)
+        text = head+sep+raw
+    return text
+
+
 def _batch(paths,converter,naming,tmp,prompt):
     base=paths[0].parent
     folder = tmp if naming else nomenclatura.batch_folder(base,create=True)
@@ -635,27 +655,14 @@ def _batch(paths,converter,naming,tmp,prompt):
 
     def process(i,path):
         nonlocal partial
-        title = ' '.join(path.name.split())
         target = folder/f'{i}.md' if naming else folder/f'{i:02d} - {path.stem[:50]}.md'
         with path.open('rb') as stream:
             digest=(path.suffix.lower(),hashlib.file_digest(stream,'sha256').digest())
         previous=fingerprints.get(digest)
         if previous:
-            text=previous[1].read_bytes().decode('utf8')
-            if metadados.enabled('sistema') and path.suffix.lower() not in ('.md','.markdown','.zip'):
-                text = metadados.refresh_dates(text,path)
-            if path.suffix.lower() not in ('.md','.markdown') and text.startswith('# '):
-                text='# '+title+'\n'+text.partition('\n')[2]
+            text=duplicate_text(previous[1],path)
         else:
             text = path.read_bytes().decode('utf-8-sig') if path.suffix.lower() in ('.md','.markdown') else converter(path)
-        if previous and path.suffix.lower() not in ('.md','.markdown') and '## Transcrição bruta (auditoria)' in text:
-            head, sep, raw = text.partition('## Transcrição bruta (auditoria)')
-            head = re.sub(r'(?m)^- Nome do arquivo — .*\n','',head)
-            note = registro_civil.filename_note(title,raw.partition('## Resumo auxiliar')[0])
-            if note:
-                head = head.replace('Nenhuma divergência detectada automaticamente. A exatidão e a completude não foram verificadas.','')
-                head = head.replace('## Conferência antes de usar em contrato\n','## Conferência antes de usar em contrato\n\n- '+note+'\n',1)
-            text = head+sep+raw
         text = pacote.redact(text,photo=path.suffix.lower() in metadados.IMAGES)
         if not pacote.useful(text.replace('\r\n','\n')) or ('## Pendências do ZIP' not in text and 'Sem texto legível. Consulte o arquivo original.' in text):
             raise ValueError('Sem texto')
@@ -702,6 +709,36 @@ def _batch(paths,converter,naming,tmp,prompt):
         nomenclatura.publish(rows,final)
         files=[(row[0],p) for row,p in zip(rows,final)]
         index=[line+' → '+p.name for line,p in zip(index,final)]
+    return _write_report(paths,files,copies,failures,partial,index,errors,folder,report_name)
+
+
+def organized_report(items,folder,targets):
+    """Leituras temporárias da prévia. A origem continua identificada na auditoria."""
+    paths=[item.source for item in items]
+    files=[]
+    index=[]
+    copies=[]
+    seen={}
+    partial=0
+    for i,item in enumerate(items,1):
+        stage=item.stage
+        index.append(f"- Arquivo {i:02d} — {' '.join(paths[i-1].name.split())} → {targets[i-1].name}")
+        if stage in seen:
+            copies.append((i,seen[stage]))
+        else:
+            seen[stage]=i
+            if item.source!=item.read_from:
+                # A primeira via pode ter sido retirada durante a revisão.
+                refreshed=stage.with_name(f'revisado-{i}.md')
+                refreshed.write_text(duplicate_text(stage,item.source),encoding='utf8',newline='')
+                stage=refreshed
+        files.append((i,stage))
+        if paths[i-1].suffix.lower()=='.zip' and '## Pendências do ZIP' in stage.read_text(encoding='utf8'):
+            partial+=1
+    return _write_report(paths,files,copies,{},partial,index,[],folder,targets.report_name,organized=targets)
+
+
+def _write_report(paths,files,copies,failures,partial,index,errors,folder,report_name,*,organized=None):
     repeated={i for i,_ in copies}
     groups,hints,diffs,alerts,linked,profiles,family,history,expiry_rows,discarded = analyze([(i,p) for i,p in files if i not in repeated])
     for i,j in copies:
@@ -714,6 +751,7 @@ def _batch(paths,converter,naming,tmp,prompt):
     weak_lines=[]
     versions={}
     photos=[]
+    energy_rows=[]
     for i,path in files:
         content=path.read_text(encoding='utf8')
         original = paths[i-1]
@@ -734,6 +772,10 @@ def _batch(paths,converter,naming,tmp,prompt):
             weak_lines.extend(low_confidence(content, f'Arquivo {i:02d}'))
             screen='Provável captura de tela em modo' in content
             for page,body,summary in pages(content,keep_alternatives=True):
+                header=body[:3500].split('<details',1)[0].upper()
+                bill=energia.page(nomenclatura.norm(header)) if 'ENERGIA' in header or 'KWH' in header or 'LUZ' in header or 'F3E' in header else None
+                if bill:
+                    energy_rows.append(f'- {source((i,page))} — {bill.context()}')
                 events.extend(cronologia.collect(source((i,page)),body,summary))
                 vinculos.identity(summary,source((i,page)),identities)
                 if vinculos.collect(body,source((i,page)),marriages,alerts):
@@ -762,6 +804,7 @@ def _batch(paths,converter,naming,tmp,prompt):
             ('Leituras descartadas',discarded),
             ('Linhas de OCR com baixa confiança',weak_lines),
             ('Arquivos',index),('Falhas no processamento',errors),
+            ('Contas de energia por arquivo e página · mês de referência',energy_rows),
             ('Validações matemáticas — identificadores com dígitos compatíveis',groups),
             ('Possíveis sobreposições entre capturas',overlaps),
             ('Cronologia das fotografias',metadados.timeline(photos)),
@@ -785,7 +828,7 @@ def _batch(paths,converter,naming,tmp,prompt):
         if used:
             print('## Como interpretar os marcadores\n',*used,'',sep='\n',file=out)
             print('A validação matemática não comprova autenticidade. Um dado não encontrado pode existir no original.\n',file=out)
-        if not single and files:
+        if not single and files and not organized:
             print('> Para auditar as tentativas de OCR, consulte os Markdown individuais na mesma pasta. Cópias idênticas aparecem uma vez.\n',file=out)
         if files:
             print('## Fontes e auditoria\n\n> O texto das fontes pode conter erros de OCR. Não use uma leitura isolada para resolver divergências.\n',file=out)
@@ -793,14 +836,16 @@ def _batch(paths,converter,naming,tmp,prompt):
             if i in repeated:
                 continue
             print(f'\n---\n\n## Conteúdo do arquivo {i:02d}\n',file=out)
-            if single:
+            if organized:
+                print(f'> Cópia organizada — {organized[i-1].name}\n',file=out)
+            if single or organized:
                 with path.open(encoding='utf8') as src:
                     shutil.copyfileobj(src,out)
             else:
                 print(f'> Fonte completa — {path.name}\n',file=out)
                 out.write(compact_source(path.read_text(encoding='utf8')))
         print('\n\n---\n\n'+review.FOOTER,file=out)
-    if single and files:
+    if single and files and not organized:
         files[0][1].unlink()
     return report,len(failures)+partial
 
