@@ -54,7 +54,7 @@ O resultado é `65`. Se os dígitos divergirem, confira a matrícula inteira. Um
 
 ## Implementação e teste
 
-A função [dv em registro_civil.py](../core/registro_civil.py) recebe a base como texto. Para reproduzir o exemplo, execute o trecho abaixo em Python dentro da pasta `core`.
+A função [dv em registro_civil.py](../../core/registro_civil.py) recebe a base como texto. Para reproduzir o exemplo, execute o trecho abaixo em Python dentro da pasta `core`.
 
 ```python
 from registro_civil import dv, report
@@ -64,4 +64,4 @@ assert dv(matricula[:30]) == matricula[30:] == "65"
 print(report(matricula))
 ```
 
-Os [testes automatizados](../core/testes.py) cobrem os sete tipos de livro, leituras alternativas, quebras de linha, divergências e XX. O resumo mantém as leituras separadas quando há mais de uma matrícula. Para uma certidão antiga sem matrícula padronizada, confira livro, folha e termo diretamente no documento.
+Os [testes automatizados](../../core/testes.py) cobrem os sete tipos de livro, leituras alternativas, quebras de linha, divergências e XX. O resumo mantém as leituras separadas quando há mais de uma matrícula. Para uma certidão antiga sem matrícula padronizada, confira livro, folha e termo diretamente no documento.

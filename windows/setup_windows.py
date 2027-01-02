@@ -6,24 +6,26 @@ if sys.version_info[:2]!=(3,12) or sys.maxsize<=2**32:
 SRC=Path(__file__).resolve().parent
 ROOT=Path(os.environ['LOCALAPPDATA'])/'SamuelOCR'/'alpha1'
 PY=ROOT/'env'/'Scripts'/'python.exe'
-MENU={'save':'Converter para Markdown','copy':'Copiar como Markdown','smart':'Criar Markdown Inteligente'}
+MENU={'save':'Converter para Markdown','copy':'Copiar como Markdown','smart':'Criar Markdown Inteligente','organize':'Organizar arquivos com SamuelOCR'}
 KEY=r'Software\Classes\*\shell\SamuelOCR4_'
 def run(*args):
     subprocess.run(args,check=True)
 def menus(remove=False):
     # Enviar para recebe a seleção completa em um único processo, inclusive no Windows 10.
-    link=Path(os.environ['APPDATA'])/'Microsoft/Windows/SendTo/Criar Markdown Inteligente.lnk'
-    if remove:
-        link.unlink(missing_ok=True)
-    else:
+    for action in ('smart','organize'):
+        send_to=Path(os.environ['APPDATA'])/'Microsoft/Windows/SendTo'
+        link=send_to/(MENU[action]+'.lnk')
+        if remove:
+            link.unlink(missing_ok=True)
+            continue
         link.parent.mkdir(parents=True,exist_ok=True)
         script = """import sys,win32com.client
 shortcut=win32com.client.Dispatch('WScript.Shell').CreateShortcut(sys.argv[1])
 shortcut.TargetPath=sys.argv[2]
-shortcut.Arguments='"'+sys.argv[3]+'" smart'
+shortcut.Arguments='"'+sys.argv[3]+'" '+sys.argv[4]
 shortcut.Save()
 """
-        run(PY,'-c',script,link,PY.with_name('pythonw.exe'),ROOT/'launch.py')
+        run(PY,'-c',script,link,PY.with_name('pythonw.exe'),ROOT/'launch.py',action)
     for mode,label in MENU.items():
         key=KEY+mode
         if remove:

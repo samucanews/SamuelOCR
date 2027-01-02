@@ -76,6 +76,46 @@ def classify(raw):
     return result
 
 
+def recover_margin(main, alternatives):
+    """Recuperar só linhas impressas do cabeçalho, sem completar dados pessoais."""
+    lines = main.splitlines()
+    if not lines or 'TRANSFERENCIA DE PROPRIEDADE' not in norm(lines[0]):
+        return None
+    def key(line):
+        return ' '.join(re.findall('[A-Z0-9]+', norm(line)))
+    short = key(lines[0])
+    if len(short) < 30 or _HEADERS[RECEIPT].fullmatch(short):
+        return None
+    choices = []
+    for engine, text in alternatives:
+        rows = text.strip().splitlines()
+        if not rows:
+            continue
+        title = key(rows[0])
+        if not (title.endswith(short) and _HEADERS[RECEIPT].fullmatch(title)):
+            other = classify(text)
+            if other and other[0] not in (PARTIAL, RECEIPT):
+                return None
+            continue
+        model = classify(text)
+        if not model or model[0] != RECEIPT:
+            continue
+        restored = lines.copy()
+        restored[0] = rows[0]
+        for i in range(1, min(3, len(lines), len(rows))):
+            full, tail = key(rows[i]), key(lines[i])
+            if (len(tail) >= 20 and full.endswith(tail) and len(full) > len(tail)
+                    and full.startswith(('AUTORIZO O DEPARTAMENTO ', 'TRANSFERIR O REGISTRO '))
+                    and not re.search(r'\d', rows[i])):
+                restored[i] = rows[i]
+        result = '\n'.join(restored)
+        model = classify(result)
+        if model and model[0] == RECEIPT:
+            choices.append((result, engine))
+    if len({key(result.splitlines()[0]) for result, _ in choices}) == 1:
+        return choices[0]
+
+
 def _fragment(lines):
     # Evitar promover listas, narrativas, formulários conflitantes ou uma
     # placa solta. Usar apenas a leitura principal da própria página.

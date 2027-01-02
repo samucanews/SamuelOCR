@@ -3,6 +3,7 @@ from pathlib import Path
 import re
 import tempfile
 import zipfile
+import metadados
 
 SUPPORTED = set('.pdf .png .jpg .jpeg .webp .bmp .tif .tiff .heic .heif .md .markdown .txt .docx .xlsx .pptx .xls .csv .html .htm'.split())
 LIMIT = 128 * 1024**2
@@ -10,7 +11,8 @@ TOTAL = 512 * 1024**2
 MAX_COUNT = 200
 
 
-def redact(text):
+def redact(text, *, photo=False):
+    text = metadados.filter_export(text,photo=photo)
     # Retirar o caminho do arquivo de origem gerado por versões anteriores do MarkItDown.
     return re.sub(r'(?im)^Content from the zip file .*$', 'Conteúdo do ZIP', text)
 
@@ -51,7 +53,7 @@ def unpack(path, convert, footer):
                 with archive.open(item) as src, target.open('wb') as dst:
                     while chunk := src.read(1024**2):
                         dst.write(chunk)
-                data = redact(convert(target))
+                data = metadados.filter_export(redact(convert(target)),extracted=True)
                 if not useful(data):
                     raise ValueError('Sem texto')
                 data = re.sub(r'^# item\.[^\n]+',lambda _: '# '+name,data,count=1)

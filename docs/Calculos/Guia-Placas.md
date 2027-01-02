@@ -18,6 +18,8 @@ O tipo do documento não define o formato da placa. Uma placa antiga pode aparec
 
 O [módulo de placas](../../core/placas.py) busca o rótulo e a linha de valores na mesma página de um formulário veicular reconhecido. Agrupa diferenças de separador e caixa, preserva zeros e separa os campos atual e anterior. A UF vem do campo lido. A sigla do órgão emissor não preenche uma UF ausente.
 
-Quando há dúvida e coordenadas suficientes, a releitura usa recortes temporários com contraste ajustado. Uma tentativa de recorte com UF inexistente fica apenas na auditoria. A transcrição inicial permanece disponível. Um campo vazio ou mascarado não autoriza copiar a outra placa. Sem rótulos ou com campos cortados, a extração pode falhar.
+Uma placa com formato válido pode conter erro. Quando a leitura principal está isolada, o programa verifica a confiança do trecho abaixo do rótulo e procura sinais de leitura incompatível. O limite de 65 na escala de 0 a 100 é experimental. A semelhança visual entre dois caracteres, por si só, não aciona a releitura.
+
+Quando há dúvida e posição identificável, o programa tenta o recorte original e, se necessário, uma cópia ampliada com ajuste de contraste. Cada campo admite até duas chamadas, usando Vision no Mac quando disponível ou Tesseract sem o auxiliar. O programa para antes da segunda tentativa se o recorte confirmar a única leitura disponível. Um resultado com UF inválida não é promovido. A transcrição inicial permanece disponível. Um campo vazio ou mascarado não autoriza copiar a outra placa. Sem rótulos ou com campos cortados, a extração pode falhar.
 
 A coincidência destaca candidatos repetidos nos dois campos, sem definir qual é o correto. Confira as posições divergentes no original. Consulte os [testes com dados fictícios](../../tests/test_placas.py).

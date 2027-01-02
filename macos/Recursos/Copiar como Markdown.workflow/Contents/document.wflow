@@ -64,6 +64,14 @@
 set -eu
 umask 077
 export LC_CTYPE=UTF-8
+base="$HOME/Library/Application Support/Samuel OCR/v4.0-alpha.1"
+unset SAMUELOCR_METADADOS
+perfil=$("$base/runtime/bin/python" "$base/privacidade.py" "$@")
+case "$perfil" in
+ padrao|sensivel) export SAMUELOCR_FOTOS="$perfil" ;;
+ cancelar) exit 0 ;;
+ *) exit 1 ;;
+esac
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 (( $# )) || exit 1

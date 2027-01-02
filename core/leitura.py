@@ -58,6 +58,31 @@ def full_scan(page,obj):
     return abs((right-x)*(top-y))>=.72*width*height
 
 
+def dense_text(text):
+    """Triagem conservadora de prosa, sem assumir que qualquer camada basta."""
+    if not 1700<=len(text)<=16000 or text.count('\n')<18:
+        return False
+    if re.search(r'(?i)�|(?:\b(?:matr[ií]cula|im[óo]vel|cpf|cnpj|assinatura|iptu)\s*:)|\d\s*m[?ª½²2]',text):
+        return False
+    if len(re.findall(r'[~<>@#$%{}\\|_]',text))>len(text)*.004:
+        return False
+    words=re.findall(r'\b[^\W\d_]+\b',text.lower())
+    return (len(words)>=180 and len(set(words))>=80
+            and sum(w in {'de','da','do','em','para','que','dos','ao','na','no'} for w in words)>=24
+            and sum(map(len,words))>=len(text)*.55)
+
+
+def covered(page):
+    """Exigir texto distribuído, inclusive nos extremos da página."""
+    try:
+        width,height=page.get_size()
+        with_text=page.get_textpage()
+        return all(len(with_text.get_text_bounded(0,j*height/4,width,(j+1)*height/4).strip())>=120
+                   for j in range(4))
+    except Exception:
+        return False
+
+
 def transformed(page,obj):
     m=obj.get_matrix()
     return bool(page.get_rotation() or m.a<0 or m.d<0 or abs(m.b)+abs(m.c)>.02*(abs(m.a)+abs(m.d)))
@@ -84,6 +109,39 @@ def technical_signals(text):
     valid=sum(int(h)<24 and int(m)<60 and int(s)<60 for h,m,s in clocks)
     hosts=sum(1 for m in _HOST.finditer(text) if len(m[0])<=253)
     return hosts,valid,len(clocks)-valid
+
+
+_VALUE_LINE = re.compile(r'(\d{1,3}[.,]\d{2,3})[.+−-]?(?:\s+([^\W\d_]+(?:\s+[^\W\d_]+){0,2}))?')
+
+
+def numeric_note(candidates, scores):
+    """Prefere uma sequência de valores anotados a texto fragmentado de baixa confiança."""
+    winner = max(range(len(scores)), key=scores.__getitem__)
+    text, confidence = candidates[winner]
+    if confidence >= 50 or not text or sum(bool(t) for t, _ in candidates) < 2:
+        return None
+    # Não substituir prosa, formulários, listas datadas ou capturas técnicas.
+    words = re.findall(r'[^\W\d_]+', text)
+    if len(words) < 12 or 3 * sum(len(w) >= 4 for w in words) >= len(words):
+        return None
+    if re.search(r'\d{3}|\d[.,]\d{2}', text) or any(
+            FIELDS.search(norm(t)) or _CLOCK.search(t) or _HOST.search(t)
+            or re.search(r'\d[./-]\d{1,2}[./-]\d{2}', t) for t, _ in candidates):
+        return None
+    choices = {}
+    for i, (alternative, _) in enumerate(candidates):
+        lines = [line.strip() for line in alternative.splitlines() if line.strip()]
+        values = set()
+        labeled = 0
+        for line in lines:
+            match = _VALUE_LINE.fullmatch(line)
+            if match:
+                values.add(match[1])
+                if match[2] and len(match[2].replace(' ', '')) >= 3:
+                    labeled += 1
+        if len(values) >= 4 and len(values) * 2 >= len(lines) and labeled >= 2:
+            choices[i] = (len(values), labeled, scores[i])
+    return max(choices, key=choices.get, default=None)
 
 
 def selection_scores(candidates):

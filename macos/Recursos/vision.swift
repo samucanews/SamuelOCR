@@ -25,7 +25,8 @@ do {
  try VNImageRequestHandler(url: URL(fileURLWithPath: CommandLine.arguments[1]), options: [:]).perform([r])
  let rows = (r.results ?? []).compactMap { o -> [String:Any]? in
  guard let t = o.topCandidates(1).first else {return nil}
- return ["text":t.string,"confidence":t.confidence,"x":o.boundingBox.minX,"y":1-o.boundingBox.midY,"h":o.boundingBox.height]
+ return ["text":t.string,"confidence":t.confidence,"x":o.boundingBox.minX,"y":1-o.boundingBox.midY,
+         "h":o.boundingBox.height,"span":o.boundingBox.width]
  }
  FileHandle.standardOutput.write(try JSONSerialization.data(withJSONObject:rows))
 } catch {print(error); exit(1)}

@@ -51,7 +51,7 @@ for f in *.workflow; do
  plutil -extract actions.0.action.ActionParameters.COMMAND_STRING raw -o "$tmp/$f.zsh" "$f/Contents/document.wflow"
  zsh -n "$tmp/$f.zsh"
 done
-zsh "$tmp/Converter para Markdown.workflow.zsh" "$tmp/foto.png" "$tmp/digitalizado.pdf"
+SAMUELOCR_TESTE_INSTALADOR=1 zsh "$tmp/Converter para Markdown.workflow.zsh" "$tmp/foto.png" "$tmp/digitalizado.pdf"
 for f in foto digitalizado; do grep -q 12345 "$tmp/$f.md" || { echo 'Falha no teste de OCR'; exit 1; }; done
 "$py" "$base/inteligente.py" "$tmp/foto.md" "$tmp/digitalizado.pdf"
 grep -q '2 de 2 arquivos processados' "$tmp"/Markdown*/00*.md
@@ -66,4 +66,4 @@ for f in *.workflow; do
 done
 /System/Library/CoreServices/pbs -update
 title=$("$py" "$base/versao.py")
-echo "$title instalado. No Finder, ative as três ações em Ações Rápidas > Personalizar, se necessário."
+echo "$title instalado. No Finder, ative as quatro ações em Ações Rápidas > Personalizar, se necessário."

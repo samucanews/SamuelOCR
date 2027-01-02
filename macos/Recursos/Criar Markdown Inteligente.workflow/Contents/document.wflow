@@ -63,7 +63,14 @@
 umask 077
 export PATH="/opt/homebrew/bin:$PATH"
 base="$HOME/Library/Application Support/Samuel OCR/v4.0-alpha.1"
-msg=$("$base/runtime/bin/python" "$base/inteligente.py" "$@")
+unset SAMUELOCR_METADADOS
+perfil=$("$base/runtime/bin/python" "$base/privacidade.py" "$@")
+case "$perfil" in
+ padrao|sensivel) export SAMUELOCR_FOTOS="$perfil" ;;
+ cancelar) exit 0 ;;
+ *) exit 1 ;;
+esac
+msg=$("$base/runtime/bin/python" "$base/inteligente.py" --nomes "$@")
 /usr/bin/osascript -e 'on run argv' -e 'display notification (item 1 of argv) with title "SamuelOCR"' -e 'end run' "$msg" || true
 </string>
 					<key>CheckedForUserDefaultShell</key>

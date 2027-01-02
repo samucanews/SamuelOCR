@@ -3,7 +3,7 @@ from collections import defaultdict
 from pathlib import Path
 import re
 
-from PIL import ImageFilter, ImageOps
+from PIL import ImageOps
 
 import campos_veiculares
 import cpfcheck
@@ -103,6 +103,8 @@ def check(raw,location):
         if hidden:
             rows.append(f'- {location} · Outras leituras de placa {field} na auditoria individual — {hidden}.')
         reasons = []
+        if inconclusive(raw,field):
+            reasons.append('releitura inconclusiva')
         if issues[field]:
             reasons.append('leitura fora do padrão ('+', '.join(dict.fromkeys(issues[field]))+')')
             if len(distinct)==1:
@@ -136,9 +138,14 @@ def report(raw):
     return '## '+SECTION+'\n\n'+'\n'.join(rows)+'\n\n> '+LIMIT+'\n\n' if rows else ''
 
 
-def crops(reading,image,field):
-    if reading.size!=image.size:
+def inconclusive(raw,field):
+    return 'Recorte veicular · placa '+field+' · inconclusivo' in raw
+
+
+def locate(reading,image,field):
+    if not reading or not image or reading.size!=image.size:
         return
+    candidates = []
     for line in reading.lines:
         for label in line:
             match = _LABEL.search(label.text)
@@ -151,20 +158,40 @@ def crops(reading,image,field):
                 hits = [f for f in below if .6*label.h<f.y-label.y<3*label.h
                         and abs(f.x-label.x)*image.width<6*label.h*image.height
                         and 6<=len(f.text.strip())<=12 and re.search('[0-9]',f.text)]
-                if len(hits)!=1:
-                    continue
-                f = hits[0]
-                x,y,h = f.x*image.width,f.y*image.height,f.h*image.height
-                if not 6<=h<=.09*image.height:
-                    continue
-                span = 7.5 if field=='anterior' else 5.8
-                gray = image.crop((x-.3*h,y-.75*h,x+span*h,y+.75*h)).convert('L')
-                for k in (7,9):
-                    yield f'{k}%'+quality(gray),ImageOps.expand(campos_veiculares.enhance(gray,k),12,255)
-                if field=='atual':
-                    blur = gray.filter(ImageFilter.GaussianBlur(.04*h))
-                    yield 'contraste'+quality(gray),ImageOps.expand(ImageOps.autocontrast(blur,cutoff=(15,18)),12,255)
-                return
+                candidates.extend(f for f in hits if 6<=f.h*image.height<=.09*image.height)
+                if len(candidates)>1:
+                    return
+    if candidates:
+        return candidates[0]
+
+
+def crops(reading,image,field):
+    f = locate(reading,image,field)
+    if not f:
+        return
+    x,y,h = f.x*image.width,f.y*image.height,f.h*image.height
+    # Deixar espaço para o último dígito e a UF sem avançar na linha abaixo.
+    span = 8.5 if field=='anterior' else 7.2
+    pic = image.crop((max(0,x-.3*h),max(0,y-.75*h),
+                      min(image.width,x+span*h),min(image.height,y+.75*h)))
+    suffix = quality(pic)
+    yield 'original'+suffix,pic
+    gray = ImageOps.autocontrast(pic.convert('L'),cutoff=2)
+    yield 'contraste'+suffix,gray.resize((gray.width*2,gray.height*2))
+
+
+def weak_field(images,field,code):
+    for reading,image in images:
+        f = locate(reading,image,field)
+        if not f:
+            continue
+        token = _TOKEN.fullmatch(f.text.strip().upper())
+        if token and token[1]+token[2]==code:
+            if f.confidence is not None and f.confidence < 65:
+                return True
+        elif _NOISY.fullmatch(f.text.strip().upper()):
+            return True
+    return False
 
 
 def recover(raw,images,folder,helper):
@@ -172,30 +199,42 @@ def recover(raw,images,folder,helper):
         return ''
     codes,issues = readings(raw)
     main = raw.split('<details>')[0]
-    # Uma placa igual em duas leituras dispensa recorte mesmo se outra
-    # ocorrência estiver truncada. O alerta continua no relatório.
-    ambiguous = any(len(v)>1 for v in codes.values())
+    # Conferir cada campo separadamente. Não usar a placa anterior para preencher a atual.
     nearby = any(sum(x!=y for x,y in zip(a,b))==1 for a,_ in codes['atual']
                  for b,_ in codes['anterior'])
     path = Path(folder)/'placa.png'
     out = []
     for field,values in codes.items():
-        if not ambiguous and not nearby and len(values)==1:
+        if not nearby and len(values)==1:
             sources = next(iter(values.values()))
-            if 'principal' in sources and (not issues[field] or len(sources)>1):
-                continue
-        if not values and not issues[field] and (field=='anterior' or not _LABEL.search(main)):
+            if 'principal' in sources:
+                if len(sources)>1:
+                    continue
+                if not issues[field] and not weak_field(images,field,next(iter(values))[0]):
+                    continue
+        if not values and not issues[field] and (field=='anterior' or not any(
+                not label['ant'] for label in _LABEL.finditer(main))):
             continue
         attempts = defaultdict(list)
+        calls = 0
         for reading,image in images:
             for variant,pic in crops(reading,image,field):
                 pic.save(path)
-                for engine,text in campos_veiculares.read_crop(path,helper,vin=True):
+                calls += 1
+                confirmed = False
+                for engine,text in campos_veiculares.read_crop(path,helper,vin=True,single=True):
                     token = text.strip().upper()
-                    if _TOKEN.fullmatch(token):
+                    match = _TOKEN.fullmatch(token)
+                    if match and match[1].isalpha() and (not match[3] or match[3] in cpfcheck.STATES):
                         attempts[token].append(engine+' '+variant)
-            if attempts:
+                        confirmed = len(values)==1 and (match[1]+match[2],match[3] or '') in values
+                if calls>=2 or confirmed:
+                    break
+            if calls:
                 break
+        if not attempts and (values or calls):
+            out.append(forms.fold('Conferir a placa no original.',
+                       'Recorte veicular · placa '+field+' · inconclusivo'))
         for token,sources in attempts.items():
             out.append(forms.fold('PLACA '+field.upper()+': '+token,
                        'Recorte veicular · placa '+field+' · '+' / '.join(sources)))

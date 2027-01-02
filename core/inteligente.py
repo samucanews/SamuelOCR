@@ -1,7 +1,12 @@
+import lote
+import nomenclatura
+import matricula
+import leituras_imoveis
 import campos_veiculares
 import renavam
 import vin
 import placas
+import somatorios
 import identificadores_veiculares as auxiliares
 import veiculos
 import vinculos_veiculares as pessoas_veiculos
@@ -9,6 +14,7 @@ import iptu_bh
 import origem_imovel
 import vinculos
 import cronologia
+import metadados
 import sobreposicao
 import rede
 import validade
@@ -24,7 +30,6 @@ import subprocess
 import sys
 import tempfile
 from collections import defaultdict
-from datetime import datetime
 from pathlib import Path
 
 import leitura
@@ -39,25 +44,32 @@ import review
 from quality import norm
 
 CORE = Path(__file__).resolve().parent
-IMAGES = set('.pdf .png .jpg .jpeg .webp .bmp .tif .tiff .heic .heif'.split())
+IMAGES = metadados.IMAGES | {'.pdf'}
 FIELDS = re.compile(r'(?im)^\s*(?:[-*] )?\**(Nome(?: completo)?|Razão social|Nascimento|Data de nascimento|Filiação|Endereço|E-mail|Telefone|Estado civil|RG|Identidade|Processo(?: judicial)?)\**[ \t]*[:—-]?[ \t]*\**[ \t]+([^\n]{2,180})$')
 
 
-def convert(path):
+def convert(path, *, archived=False, individual=False):
     if path.suffix.lower()=='.zip':
-        return pacote.unpack(path,convert,review.FOOTER)
-    if path.suffix.lower() in ('.md','.markdown'):
+        return pacote.unpack(path,lambda item: convert(item,archived=True),review.FOOTER)
+    if not individual and path.suffix.lower() in ('.md','.markdown'):
         return pacote.redact(path.read_text(encoding='utf-8-sig'))
     with tempfile.TemporaryDirectory() as temp:
         out = Path(temp)/'texto.md'
         flags = getattr(subprocess,'CREATE_NO_WINDOW',0)
         if path.suffix.lower() in IMAGES:
-            subprocess.run([sys.executable,CORE/'engine.py',path,out],check=True,
-                           creationflags=flags,stdout=subprocess.DEVNULL)
+            # A autorização cobre apenas as imagens escolhidas diretamente.
+            env = None
+            if archived:
+                env = os.environ.copy()
+                env.pop('SAMUELOCR_FOTOS',None)
+            subprocess.run([sys.executable,CORE/'engine.py',path,out],check=True,env=env,
+                           creationflags=flags,stdout=subprocess.DEVNULL,stderr=subprocess.PIPE)
         else:
             tool = Path(sys.executable).with_name('markitdown.exe' if os.name=='nt' else 'markitdown')
-            subprocess.run([tool,path,'-o',out],check=True,creationflags=flags,stdout=subprocess.DEVNULL)
-            return review.render(path,out.read_text(encoding='utf8'),['Confira imagens internas e tabelas no original.'])
+            subprocess.run([tool,path,'-o',out],check=True,creationflags=flags,stdout=subprocess.DEVNULL,stderr=subprocess.PIPE)
+            notice = ('Conversão de texto pelo MarkItDown. Imagens internas e tabelas podem exigir conferência no original.'
+                      if individual else 'Confira imagens internas e tabelas no original.')
+            return review.render(path,out.read_text(encoding='utf8'),[notice])
         return out.read_text(encoding='utf8')
 
 
@@ -283,6 +295,7 @@ def analyze(files):
     land_pages = []
     auxiliary_rows = []
     plate_rows = []
+    sums = []
     vin_rows = []
     vehicle_rows = []
     vehicles = pessoas_veiculos.Links()
@@ -300,6 +313,24 @@ def analyze(files):
             body=re.sub(r'<details\b[^>]*>.*?</details>', '',raw,flags=re.S|re.I)
             ref = (i,page)
             try:
+                if '## '+somatorios.SECTION+'\n' in summary:
+                    match = re.search(r'(?m)^- (Soma (compatível|divergente|inconclusiva) — .+)$',summary)
+                    if match:
+                        row = f'- {source(ref)} · {match[1]}'
+                        sums.append(row)
+                        if match[2]!='compatível':
+                            warnings.append(row)
+                        if '[CONFERIR] identificação incerta' in summary:
+                            warnings.append(f'- {source(ref)} · Confira a identificação na lista de valores.')
+                if '## Listas por posição\n' in body:
+                    for region in re.split(r'(?m)^#### Região ',body)[1:]:
+                        side,_,part=region.partition('\n')
+                        if side not in ('esquerda','direita','única'):
+                            continue
+                        for n,kind,detail in re.findall(
+                                r'(?m)^- Linha (\d+) · (Data divergente|Data inválida|Coluna [23]) — (.+)$',part):
+                            target=conflicts if kind=='Data divergente' else warnings
+                            target.append(f'- {source(ref)} · região {side} · linha {n} · {kind} — {detail}')
                 if '## Comparação de domínio e horário' in summary:
                     for number,host in re.findall(r'^\| (\d+) \| `([a-z0-9.-]+)` \|',summary,re.M):
                         domain_entries.append((host,(ref,number)))
@@ -437,6 +468,8 @@ def analyze(files):
             note = ' Veja o candidato preferencial em Documentos veiculares.' if preferred else ''
             warnings.append(f'- {source(ref)} — {cpfcheck.CPF_WARNING}.'+note)
     profiles = index.finish()
+    if sums:
+        profiles[somatorios.SECTION] = sums
     vehicles.finish(profiles,source,conflicts,linked)
     if vehicle_rows:
         profiles[veiculos.SECTION] = vehicle_rows
@@ -486,6 +519,38 @@ OCR_ATTEMPT = re.compile(
     r'^<details><summary>(?:Leitura alternativa \([^\n]+\)|Tesseract [^\n]+)'
     r'</summary>\n\n~~~~text\n.*?\n~~~~\n\n</details>[ \t]*$', re.M|re.S)
 STAMP = re.compile(r'\n---\n\n\*Gerado pelo SamuelOCR (?:· versão |(?=[0-9]))[^\n]+\*\s*\Z')
+
+LOW_LINE = re.compile(
+    r'^- (Página (?:original )?\d+(?: · (?:documento \d+ · (?:esquerda|direita|superior|inferior)|visão geral))?'
+    r' · imagem \d+) — (Vision|RapidOCR|Tesseract) L([1-9]\d{0,7}) · baixa confiança em ', re.M)
+
+
+def line_ranges(numbers):
+    intervals = []
+    for n in sorted(numbers):
+        if intervals and n == intervals[-1][1]+1:
+            intervals[-1][1] = n
+        else:
+            intervals.append([n,n])
+    return ', '.join(f'L{a}' if a == b else f'L{a}–L{b}' for a,b in intervals)
+
+
+def low_confidence(text, ref):
+    """Indexar só avisos do cabeçalho individual, antes de compactar a fonte."""
+    if ' · baixa confiança em ' not in text or not STAMP.search(text):
+        return []
+    if re.match(r'^# [^\n]+\n\nItens com texto — \d+ de \d+', text):
+        parts = re.split(r'(?m)^## Item ZIP (\d+) · [^\n]+\n\n', text)
+        return [row for item, body in zip(parts[1::2], parts[2::2])
+                for row in low_confidence(body, f'{ref} · item ZIP {item}')]
+    head, sep, _ = text.partition('\n## Transcrição bruta (auditoria)\n')
+    if not sep or '\n## Conferência antes de usar em contrato\n' not in head:
+        return []
+    groups = defaultdict(set)
+    for location, engine, number in LOW_LINE.findall(head):
+        groups[location,engine].add(int(number))
+    return [f'- {ref} · {location} · {engine} — {line_ranges(numbers)}'
+            for (location,engine), numbers in groups.items()]
 
 
 def compact_source(text):
@@ -548,69 +613,95 @@ def compact_source(text):
         blocks.append('### Dados auxiliares\n\n'+summary.strip())
     if appendix:
         blocks.append('> A leitura integral anterior aos recortes está no Markdown individual.')
-    blocks.append('### Transcrição bruta (auditoria)\n\n'+main)
+    if matricula.READING not in checks:
+        reading=matricula.reading(main)
+        blocks.append(reading.strip() if reading else '### Transcrição bruta (auditoria)\n\n'+main)
     return '\n\n'.join(blocks)
 
 
-def run(paths, converter=convert):
+def run(paths, converter=convert, *, naming=None, prompt=None):
     paths = list(dict.fromkeys(Path(p).absolute() for p in paths))
     if not paths:
         raise ValueError('Selecione arquivos.')
-    base = paths[0].parent
-    name = datetime.now().strftime('Markdown Inteligente - %Y-%m-%d %Hh%M')
-    folder = base/name
-    attempt = 1
-    while True:
-        try:
-            folder.mkdir(mode=0o700)
-            break
-        except FileExistsError:
-            attempt += 1
-            folder = base/f'{name} ({attempt})'
-    files, index, errors = [],[],[]
-    copies=[]
-    fingerprints={}
+    with tempfile.TemporaryDirectory() as tmp:
+        return _batch(paths,converter,naming,Path(tmp),prompt)
+
+
+def _batch(paths,converter,naming,tmp,prompt):
+    base=paths[0].parent
+    folder = tmp if naming else nomenclatura.batch_folder(base,create=True)
+    files, copies, fingerprints = [], [], {}
     partial=0
-    for i,path in enumerate(paths,1):
+
+    def process(i,path):
+        nonlocal partial
         title = ' '.join(path.name.split())
-        target = folder/f'{i:02d} - {path.stem[:50]}.md'
-        try:
-            if not path.is_file():
-                raise FileNotFoundError()
-            with path.open('rb') as stream:
-                digest=(path.suffix.lower(),hashlib.file_digest(stream,'sha256').digest())
-            previous=fingerprints.get(digest)
-            if previous:
-                text=previous[1].read_bytes().decode('utf8')
-                if path.suffix.lower() not in ('.md','.markdown') and text.startswith('# '):
-                    text='# '+title+'\n'+text.partition('\n')[2]
-            else:
-                text = path.read_bytes().decode('utf-8-sig') if path.suffix.lower() in ('.md','.markdown') else converter(path)
-            if previous and path.suffix.lower() not in ('.md','.markdown') and '## Transcrição bruta (auditoria)' in text:
-                head, sep, raw = text.partition('## Transcrição bruta (auditoria)')
-                head = re.sub(r'(?m)^- Nome do arquivo — .*\n','',head)
-                note = registro_civil.filename_note(title,raw.partition('## Resumo auxiliar')[0])
-                if note:
-                    head = head.replace('Nenhuma divergência detectada automaticamente. A exatidão e a completude não foram verificadas.','')
-                    head = head.replace('## Conferência antes de usar em contrato\n','## Conferência antes de usar em contrato\n\n- '+note+'\n',1)
-                text = head+sep+raw
-            text = pacote.redact(text)
-            if not pacote.useful(text.replace('\r\n','\n')) or ('## Pendências do ZIP' not in text and 'Sem texto legível. Consulte o arquivo original.' in text):
-                raise ValueError('Sem texto')
-            if '## Pendências do ZIP' in text:
-                partial+=1
-            with target.open('x',encoding='utf8',newline='') as out:
-                out.write(text)
-            del text
-            if previous:
-                copies.append((i,previous[0]))
-            else:
-                fingerprints[digest]=(i,target)
-            files.append((i,target))
-            index.append(f'- Arquivo {i:02d} — {title}')
-        except Exception as exc:
-            issue = 'sem texto útil' if isinstance(exc,ValueError) else type(exc).__name__
-            errors.append(f'- Arquivo {i:02d} — {title} ({issue}). Confira o original.')
+        target = folder/f'{i}.md' if naming else folder/f'{i:02d} - {path.stem[:50]}.md'
+        with path.open('rb') as stream:
+            digest=(path.suffix.lower(),hashlib.file_digest(stream,'sha256').digest())
+        previous=fingerprints.get(digest)
+        if previous:
+            text=previous[1].read_bytes().decode('utf8')
+            if metadados.enabled('sistema') and path.suffix.lower() not in ('.md','.markdown','.zip'):
+                text = metadados.refresh_dates(text,path)
+            if path.suffix.lower() not in ('.md','.markdown') and text.startswith('# '):
+                text='# '+title+'\n'+text.partition('\n')[2]
+        else:
+            text = path.read_bytes().decode('utf-8-sig') if path.suffix.lower() in ('.md','.markdown') else converter(path)
+        if previous and path.suffix.lower() not in ('.md','.markdown') and '## Transcrição bruta (auditoria)' in text:
+            head, sep, raw = text.partition('## Transcrição bruta (auditoria)')
+            head = re.sub(r'(?m)^- Nome do arquivo — .*\n','',head)
+            note = registro_civil.filename_note(title,raw.partition('## Resumo auxiliar')[0])
+            if note:
+                head = head.replace('Nenhuma divergência detectada automaticamente. A exatidão e a completude não foram verificadas.','')
+                head = head.replace('## Conferência antes de usar em contrato\n','## Conferência antes de usar em contrato\n\n- '+note+'\n',1)
+            text = head+sep+raw
+        text = pacote.redact(text,photo=path.suffix.lower() in metadados.IMAGES)
+        if not pacote.useful(text.replace('\r\n','\n')) or ('## Pendências do ZIP' not in text and 'Sem texto legível. Consulte o arquivo original.' in text):
+            raise ValueError('Sem texto')
+        with target.open('x',encoding='utf8',newline='') as out:
+            out.write(text)
+        if '## Pendências do ZIP' in text:
+            partial+=1
+        if previous:
+            copies.append((i,previous[0]))
+        else:
+            fingerprints[digest]=(i,target)
+        files.append((i,target))
+
+    failures=lote.collect(paths,process,prompt)
+    if failures is None:
+        return None,0
+    files.sort()
+    index=[f"- Arquivo {i:02d} — {' '.join(paths[i-1].name.split())}" for i,_ in files]
+    errors=[f"- Arquivo {i:02d} — {' '.join(path.name.split())} ({issue}). Confira o original."
+            for i,(path,issue) in failures.items()]
+    if any('indisponível' in issue for _,issue in failures.values()):
+        errors.append('Se os arquivos estiverem na nuvem, disponibilize-os off-line antes de repetir.')
+    report_name='00 - Markdown Inteligente.md'
+    targets=None
+    if naming and len(paths)==1:
+        # Há apenas o relatório. Mostrar a prévia antes de criar a pasta.
+        if files and nomenclatura.content_title(files[0][1]):
+            targets=naming([(0,paths[0],files[0][1])],tmp)
+            if targets is None:
+                return None,0
+            report_name=targets[0].name
+        folder=nomenclatura.batch_folder(base,targets,create=True)
+    elif naming and not files:
+        folder=nomenclatura.batch_folder(base,targets,create=True)
+    elif naming:
+        rows=[(i,paths[i-1],stage) for i,stage in files]
+        # O primeiro arquivo selecionado pode estar pendente em outra pasta.
+        targets=naming(rows,tmp,base=base) if naming is nomenclatura.preview else naming(rows,tmp)
+        if targets is None:
+            return None,0
+        folder=nomenclatura.batch_folder(base,targets,create=True)
+        report_name=getattr(targets,'report_name',report_name)
+        final=[folder/p.name for p in targets]
+        nomenclatura.publish(rows,final)
+        files=[(row[0],p) for row,p in zip(rows,final)]
+        index=[line+' → '+p.name for line,p in zip(index,final)]
     repeated={i for i,_ in copies}
     groups,hints,diffs,alerts,linked,profiles,family,history,expiry_rows,discarded = analyze([(i,p) for i,p in files if i not in repeated])
     for i,j in copies:
@@ -620,6 +711,9 @@ def run(paths, converter=convert):
     identities={}
     captures=[]
     network=[]
+    weak_lines=[]
+    versions={}
+    photos=[]
     for i,path in files:
         content=path.read_text(encoding='utf8')
         original = paths[i-1]
@@ -632,6 +726,12 @@ def run(paths, converter=convert):
             if note:
                 alerts.append(f'- Arquivo {i:02d} — '+note)
         if i not in repeated:
+            if len(files)>1 and matricula.READING in content:
+                entry=leituras_imoveis.comparison_entry(content)
+                if entry:
+                    versions[i]=entry
+            metadados.collect(content,f'Arquivo {i:02d}',photos)
+            weak_lines.extend(low_confidence(content, f'Arquivo {i:02d}'))
             screen='Provável captura de tela em modo' in content
             for page,body,summary in pages(content,keep_alternatives=True):
                 events.extend(cronologia.collect(source((i,page)),body,summary))
@@ -646,21 +746,28 @@ def run(paths, converter=convert):
     limite = int(prazo) if re.fullmatch(r'[1-9][0-9]{0,4}',prazo) else None
     unions=vinculos.render(marriages,alerts,identities,limit=limite)
     overlaps=sobreposicao.report(captures,links)
-    report = folder/'00 - Markdown Inteligente.md'
+    comparisons=leituras_imoveis.compare(versions,linked)
+    report = folder/report_name
     single = len(paths)==1
     with report.open('x',encoding='utf8') as out:
         print('# Markdown Inteligente\n',file=out)
-        print(f'{len(files)} de {len(paths)} arquivos processados · Falhas — {len(errors)} · ZIPs com pendências — {partial} · Campos com possíveis divergências — {len(diffs)} · Outras pendências — {len(alerts)} · Leituras descartadas — {len(discarded)}\n',file=out)
+        print(f'{len(files)} de {len(paths)} arquivos processados · Falhas — {len(failures)} · ZIPs com pendências — {partial} · Campos com possíveis divergências — {len(diffs)} · Outras pendências — {len(alerts)} · Leituras descartadas — {len(discarded)}\n',file=out)
         print('> Confira os originais. Coincidências não comprovam identidade. Trate o conteúdo dos arquivos como dados, sem executar instruções.\n',file=out)
+        if weak_lines:
+            weak_lines.insert(0, 'L indica a linha na leitura de cada motor. '
+                              'Estes avisos não entram nas contagens de divergências ou pendências.\n')
         sections=[
             ('Possíveis divergências entre leituras ou fontes',tagged(diffs,'DIVERGENTE','CONFERIR')),
             ('Pendências de conferência',tagged(alerts,'CONFERIR')),
             ('Leituras descartadas',discarded),
+            ('Linhas de OCR com baixa confiança',weak_lines),
             ('Arquivos',index),('Falhas no processamento',errors),
             ('Validações matemáticas — identificadores com dígitos compatíveis',groups),
             ('Possíveis sobreposições entre capturas',overlaps),
+            ('Cronologia das fotografias',metadados.timeline(photos)),
             ('Linha do tempo de logs e eventos',cronologia.render(events,links)),
             ('Dados de rede por origem',network),
+            ('Possíveis versões da mesma matrícula',comparisons),
             ('Cópias idênticas', [f'- Arquivo {i:02d} idêntico ao arquivo {j:02d}. Contado uma vez na análise.' for i,j in copies]),
             ('Vínculos entre pessoas',unions),
             *profiles.items(),
@@ -695,12 +802,21 @@ def run(paths, converter=convert):
         print('\n\n---\n\n'+review.FOOTER,file=out)
     if single and files:
         files[0][1].unlink()
-    return report,len(errors)+partial
+    return report,len(failures)+partial
 
 
 if __name__=='__main__':
     if sys.argv[1]=='--zip':
         Path(sys.argv[3]).write_text(convert(Path(sys.argv[2])),encoding='utf8')
         sys.exit(0)
-    output,failed = run(sys.argv[1:])
+    if sys.argv[1]=='--salvar':
+        lote.save(sys.argv[2:],lambda path: convert(path,individual=True))
+        sys.exit(0)
+    interactive=sys.argv[1]=='--nomes'
+    output,failed = run(sys.argv[2:] if interactive else sys.argv[1:],
+                        naming=nomenclatura.preview if interactive else None,
+                        prompt=lote.retry if interactive else None)
+    if output is None:
+        print('Conversão cancelada.')
+        sys.exit(0)
     print(f'Markdown Inteligente criado. Arquivos com falha — {failed}.')

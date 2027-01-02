@@ -90,7 +90,114 @@ Na etapa 12 (4.1-alpha.2.6.25), a comparação local com Tesseract passou de 23 
 
 ## Qualidade e cobertura
 
+**Fechamento em 02/01/2027.** Alpha 46 instalada no M1. A tabela registra o estágio de cada teste à época. O [TA-018](Testes-Aleatorios/TA-018.md) reúne as verificações mais recentes. Próxima frente recomendada em BH.1.
+
+| Alpha | Tarefa | Critério de conclusão |
+| --- | --- | --- |
+| 22 | [TA-007.A — Escolha do motor em manuscritos](Testes-Aleatorios/TA-007.md) | Implementada e testada no M1. A leitura dos cálculos passou a priorizar os valores anotados. Preservar alternativas e controles sem OCR extra. |
+| 23 | [TA-007.B — Folhas sobrepostas](Testes-Aleatorios/TA-007.md) e [TA-006.3 — Protocolos lado a lado](Testes-Aleatorios/TA-006.md) | Instalada e verificada no M1. Blocos separados, trechos incertos preservados e controle, horário e valor associados por lado. |
+| 24 | [TA-006.1 e 2 — Placas e margens](Testes-Aleatorios/TA-006.md) | Instalada e verificada no M1. Até duas chamadas por campo duvidoso, placa do CRLV preservada e cabeçalho da autorização recuperado. Aumento médio de 0,68% no lote de sete fotos, dentro da meta de menos de 1% nesta amostra. |
+| 25 | [TA-007.C — Listas e totais](Testes-Aleatorios/TA-007.md) | Instalada e verificada no M1. Associa nomes e valores por linha e distingue soma compatível, divergente e inconclusiva sem OCR extra. |
+| 26 | [TA-005.A — Nomes dos Markdown](Testes-Aleatorios/TA-005.md) | Instalada e testada pelos scripts no M1. Prévia, três níveis, nomes de origem seguros, proteção contra colisões e reaproveitamento da leitura. |
+| 27 | [TA-005.B — Organização opcional dos originais](Testes-Aleatorios/TA-005.md) | Instalada e testada pelos scripts no M1. Ação independente, prévia editável, cópia e renomeação reversível com confirmação e destino exclusivo. |
+| 28 | [TA-005.C — Áreas e nomes de matrículas](Testes-Aleatorios/TA-005.md) | Implementada e testada no pacote local do M1. Apresentar m², conservar a auditoria, distinguir imóvel e titular, respeitar os três níveis e evitar OCR extra. |
+| 29 | [TA-005.C.3](Testes-Aleatorios/TA-005.md) e [TA-008](Testes-Aleatorios/TA-008.md) | Implementada e testada no pacote local. Confirmar número separado pelos atos, distinguir lote e casa, sinalizar omissões e manter a auditoria. |
+| 30 | [TA-008.2 — Leitura de matrículas](Testes-Aleatorios/TA-008.md) | Testada no pacote local do M1. Acentos e palavras partidas, unidades prováveis e aviso para medidas incertas nas duas saídas. |
+| 31 | [TA-008.4 — Nomenclatura de matrícula e IPTU](Testes-Aleatorios/TA-008.md) | Implementada no pacote local. Distinguir ficha, protocolo e cadastro, conservar zeros e evitar OCR extra. |
+| 32 | [TA-008.6 — Leitura e comparação de versões](Testes-Aleatorios/TA-008.md) | Testada no pacote local. Conferir descrições, reduzir duplicações, dispensar OCR redundante e sugerir fontes por página sem perder a origem. |
+| 33 | [TA-009](Testes-Aleatorios/TA-009.md) e [TA-008.8](Testes-Aleatorios/TA-008.md) | Testada no pacote. Confirmar dados das fichas e da versão compactada com o texto disponível. |
+| 34 | [TA-010.1–4 — Fichas antigas e áreas](Testes-Aleatorios/TA-010.md) | Implementadas e testadas no pacote local. Alerta de área nos dois modos, números e endereços confirmados, 14 casos nos três níveis. |
+| 35 | [TA-010.5 — Nomes pelo conteúdo](Testes-Aleatorios/TA-010.md) | Pacote testado. Texto reaproveitado e 14 controles conferidos nos três níveis e nos dois modos. |
+| 36 | [TA-010.8 — Descrições gerais](Testes-Aleatorios/TA-010.md) | Pacote testado com leituras da Alpha 35. Títulos, seleção padrão e aviso de privacidade preservados. |
+| 37 | [TA-011 — Arquivos indisponíveis](Testes-Aleatorios/TA-011.md) | Pacote testado. Isolar falhas, listar motivos e repetir só os pendentes sem forçar downloads nem repetir conversões válidas. |
+| 38 | [TA-012 — Comprovantes e capturas](Testes-Aleatorios/TA-012.md) | Testado em pacote. Doze leituras com títulos nos dois modos e três níveis. |
+| 39 | [TA-013 — Título principal](Testes-Aleatorios/TA-013.md) | Pacote testado. Comparar cabeçalhos e distinguir dados citados no corpo. |
+| 40 | [TA-014 — Assunto e objeto](Testes-Aleatorios/TA-014.md) | Pacote testado nos dois contratos. Assunto antes de fórmulas introdutórias, referência corroborada e data de fecho. |
+| 41 | [TA-015 — Capas e subtítulos](Testes-Aleatorios/TA-015.md) | Pacote local testado nos dois modos. |
+| 42 | N1 — Nomenclatura universal | Pacote local verificado nos dois modos. |
+| 43 | N2 — Títulos quebrados e nome do consolidado | Duas autorizações validadas nos dois modos com prévias simuladas. |
+| 44 | N3 — Pasta com assunto | Pacote local testado nos três níveis com duas autorizações. |
+| 45 | [TA-016 — Guias em colunas](Testes-Aleatorios/TA-016.md) | Pacote local testado nos três níveis com sete guias. |
+| 46 | [TA-017 — Lotes mistos](Testes-Aleatorios/TA-017.md) | Instalada no M1. Saídas conferidas em dois lotes. |
+
+Conferir as duas saídas e comparar tempos com a versão anterior em cada etapa. Retomar os [índices de BH](#belo-horizonte--iptu-e-itbi) depois dessa sequência.
+
+- [x] **TA-005.C.1 — Pós-instalação no M1 por script.** Nomes previstos e gravados, cópias, áreas, auditoria, rodapés, referências e tempos conferidos. Diálogos do Finder não exercitados.
+- [ ] **TA-008.1 — Pós-instalação.** M1 validado por script com três níveis, prévia de conflito, índice e cópias. Faltam diálogos visuais do Finder e Windows.
+- [x] **TA-008.2 — Implementada e testada no pacote.** Ampliar acentuação em remissões e níveis e avaliar palavras partidas e unidades incertas. Conferir as duas saídas mantendo auditoria, nomes próprios e números intactos, sem novo OCR.
+- [x] **TA-005.C.3 — Acentuação contextual.** Em matrículas, apresentar “município” em “neste municipio de” na leitura normalizada individual e Inteligente. Preservar a transcrição bruta, nomes próprios e identificadores. Testar casos ambíguos sem OCR adicional.
+- [ ] **TA-005.C.2 — Windows.** Repetir os testes de matrícula com e sem RapidOCR, incluindo caminhos longos, colisões e preservação dos originais.
+- [ ] **TA-008.3 — Pós-instalação da Alpha 30.** Conferida por script no M1. Diálogos visuais e Windows pendentes.
+- [ ] **TA-008.5 — Pós-instalação da Alpha 31.** Três níveis e índice conferidos por script no M1, com prévias simuladas. Dois IPTUs reais resultaram em nomes genéricos, corrigidos no pacote da Alpha 32. Pendentes diálogos visuais e Windows.
+- [x] **TA-008.6 — Implementada e testada no pacote da Alpha 32.** Conferidos unidade, porta e áreas na descrição recuperada, indicação das páginas sem OCR de fundo, redução de trechos duplicados com auditoria e comparação entre versões. Dois IPTUs reais com inscrições distintas. Lote sem aumento de tempo na rodada do M1.
+- [ ] **TA-008.7 — Alpha 32 instalada no M1.** Lote de sete arquivos em 110,39 s. Três níveis, cópias e índice verificados por script. Pendentes diálogos do Finder e Windows.
+- [x] **TA-008.8 — Corrigida no pacote da Alpha 33.** Confirmados município e UF nas duas versões e nos dois modos, sem OCR adicional.
+- [x] **[TA-009 — Fichas de outros ofícios](Testes-Aleatorios/TA-009.md).** Pacote da Alpha 33 testado nos dois lotes. Quatro títulos detalhados recuperados. Nomes de controle preservados e versão compactada corrigida.
+- [ ] **TA-009.1 — Alpha 33 instalada no M1.** Onze controles nos três níveis, prévias simuladas, cópias, tempos e índice conferidos. Pendentes diálogos reais do Finder e execução no Windows.
+- [x] **TA-010.1–4 — Alpha 34.** Área por página e campo, separadores duplicados, ato do registro anterior em coluna própria e descrições de fichas antigas. Confirmados os dois títulos antes genéricos e preservadas as transcrições.
+- [x] **TA-010.5 — Alpha 35.** Títulos locais com contexto, contagens e vocabulário restrito. Casos positivos e negativos testados.
+- [ ] **TA-010.6 — Alpha 34 instalada no M1.** Verificados os 14 arquivos nos três níveis, alertas de área, cópias e tempo. Pendentes prévia visual no Finder e execução no Windows.
+- [ ] **TA-010.7 — Pós-instalação da Alpha 35.** 14 controles verificados por script em 189,81 s, com alertas, rodapés e três níveis nos dois modos. Pendentes interface real e Windows.
+- [x] **TA-010.8 — Descrições gerais.** Três níveis verificados em lote misto com prévias simuladas, sem alterar títulos nem avisos específicos por arquivo.
+- [ ] **TA-010.9 — Após instalar a Alpha 36.** Conferir opções gerais, prévia, cancelamento e gravação no Finder e no Windows com seleção mista.
+- [x] **TA-011 — Alpha 37.** Verificação antes de abrir, continuação do lote, isolamento das falhas, repetição seletiva e mensagens por motivo nos dois modos. Conferidos oito PNGs locais e indisponibilidade simulada.
+- [ ] **TA-011.1 — Alpha 37 instalada.** Oito PNGs conferidos e repetição seletiva simulada com OCR real. Pendentes provedor real, interação visual e Windows.
+- [x] **TA-012 — Alpha 38.** Identificar comprovantes, capturas e cabeçalhos sem expor dados de conta ou mensagens livres. Conflitos, duplicatas e três níveis testados no pacote.
+- [ ] **TA-012.1 — Pós-instalação.** Repetir os dois lotes, conferir as prévias e os nomes nos três níveis, colisões e rodapés no Finder e no Windows.
+- [x] **TA-013 — Alpha 39.** Distinguir o título de documentos citados, combinar tipo e assunto e conferir a data de encerramento nos dois modos. Verificados os três níveis e 23 controles.
+- [ ] **TA-013.1 — Após instalação.** Validar nomes e cancelamento no Finder e no Windows com títulos de várias linhas e seleção mista.
+- [x] **TA-014 — Alpha 40.** Preservar assunto, referência ao objeto e dados de fecho quando confirmados. Testados dois contratos nos três níveis e nos dois modos, ambiguidades, conflitos de nomes, anexos e desempenho.
+- [ ] **TA-014.1 — Alpha 40 instalada no M1.** Dois contratos validados por script nos três níveis e nos dois modos, com aviso de privacidade, gravação sem sobrescrita e cancelamento simulados na prévia. Falta confirmar esses comportamentos na interface do Finder e no Windows.
+- [x] **TA-015 — Alpha 41.** Identificar a capa sem o nome de origem, recuperar o modelo repetido e o assunto seguro. Verificados os três níveis, conflitos e datas em testes locais.
+- [ ] **TA-015.1 — Alpha 41 instalada no M1.** Seis conversões por script aprovadas nos três níveis. Falta conferir a prévia visual do Finder e confirmar a mesma saída no Windows.
+- [x] **N1 — Alpha 42.** Complementar [TA-015](Testes-Aleatorios/TA-015.md) com assuntos inéditos, nomes pessoais e sinais da abertura. Aceite nos três níveis em ambos os modos, GPS opcional sem nova leitura e comparação com Alpha 41.
+- [ ] **N1.1 — Após instalação.** Nomes e GPS testados por script no M1. Pendente prévia visual no Finder. Conferir os mesmos fluxos no Windows.
+- [x] **N2 — Alpha 43.** Reunir linhas do título, retirar interferências do formulário, preservar qualificadores, comparar leituras geral e especializada e nomear o consolidado. Aceite nos três níveis e nos dois modos com o par de autorizações. Pasta preservada.
+- [ ] **N2.1 — Alpha 43 instalada no M1.** Nomes, prévia simulada, arquivo 00, índice e tempos conferidos nos três níveis em ambos os modos. Pendentes a prévia visual do Finder e a validação no Windows.
+- [x] **N3 — Alpha 44.** Usar a opção C na pasta com prefixo fixo, assunto aprovado e data e hora. Conferidos os três níveis, arquivo único, cancelamento, conflitos e preservação das fontes, sem OCR adicional.
+- [ ] **N3.1 — Após instalação.** Conferir no Finder e no Windows se a pasta indicada na prévia coincide com a gravada nos três níveis. Repetir uma seleção no mesmo minuto.
+- [x] **TA-016 — Alpha 45.** [Guias de IPTU](Testes-Aleatorios/TA-016.md). Reaproveitar a conferência, separar as colunas preservando a grafia cadastral, confirmar exercício e localização, distinguir guias da mesma inscrição e explicar ausências ou conflitos na prévia. Sete individuais, consolidado e pasta verificados nos três níveis, sem novo OCR para nomear.
+- [ ] **TA-016.1 — Após instalação.** Conferir as páginas da prévia e os nomes efetivos dos sete individuais, consolidado e pasta nos três níveis, inclusive as duas guias de uma unidade. Repetir as medições no Finder.
+- [x] **TA-017 — Alpha 46.** [Lotes mistos](Testes-Aleatorios/TA-017.md). Priorizar ato sobre custas, alinhar colunas variáveis, aproveitar a conferência do índice e do CNM com ressalva e resumir tipos na pasta e no consolidado. Aceite em três níveis com quatro documentos e sete guias, sem OCR adicional para nomear.
+- [x] **TA-018 — Saídas da Alpha 46 instalada.** [Conferência dos dois lotes](Testes-Aleatorios/TA-018.md). Verificados os 13 rodapés, nomes detalhados, vínculos e pastas. Planejador instalado simulado nos três níveis.
+- [ ] **TA-017.1 — Prévia e desempenho.** Conferir a interface e separar o tempo de interação da conversão em rodadas equivalentes no Finder.
+- [x] **DOC-46 — Fechamento da etapa.** Atualizar README, histórico, contexto, estado e planejamento até a Alpha 46. Conferir testes, pacotes e arquivos destinados ao Git. Manter a distribuição de instaladores separada da sincronização da main.
+- [ ] **TA-005.B.1 — Pós-instalação no M1.** Quatro ações conferidas. Cópia, reversão, edição, retirada, cancelamento e Inteligente testados em duplicatas com respostas simuladas. [Resultados](Testes-Aleatorios/TA-005.md). Falta conferir visualmente os diálogos no Finder.
+- [ ] **TA-005.B.2 — Windows.** Verificar menu clássico e Enviar para, prévia, cancelamento, conflitos, reversão e preservação de arquivos em duplicatas.
+- [ ] **TA-005.A.1 — Pós-instalação no M1.** Scripts instalados conferidos com dez fotos, quatro opções e documentos fictícios. [Resultados](Testes-Aleatorios/TA-005.md). Falta validar visualmente a prévia, a troca de opção e o cancelamento no Finder.
+- [ ] **TA-005.A.2 — Windows.** Verificar no Explorador diálogo, privacidade, duplicidades, cancelamento, caminhos longos e tempos com e sem RapidOCR.
+- [x] **TA-007.C.1 — Pós-instalação da Alpha 25 no M1.** Componentes, ações, rodapés, somas, alertas e tempos verificados com oito e dez fotos. [Resultados](Testes-Aleatorios/TA-007.md).
+- [ ] **TA-007.C.2 — Windows.** Repetir com e sem RapidOCR. Conferir associações, alertas, controles e tempos nas duas saídas.
+- [x] **TA-006.4 — Pós-instalação da Alpha 24 no M1.** Scripts instalados verificados com sete fotos e lote adicional de oito. [Resultados](Testes-Aleatorios/TA-006.md).
+- [ ] **TA-006.4-W — Windows.** Repetir com e sem RapidOCR. Conferir placas e alertas, cabeçalho e campos incompletos da autorização, controles e tempos nas duas saídas.
+- [x] **TA-007.A.1 — Pós-instalação no M1.** Rodapés da Alpha 22, cálculos nas duas saídas, alternativa e controles conferidos pelos scripts instalados. [Resultados](Testes-Aleatorios/TA-007.md).
+- [ ] **TA-007.A.2 — Windows.** Repetir as verificações das quatro fotos com e sem RapidOCR, conferindo alternativas e tempos.
+- [x] **TA-007.B.1 e TA-006.3.1 — Pós-instalação da Alpha 23 no M1.** Sete fotos conferidas pelos scripts instalados nas duas saídas. [Método e tempos](Testes-Aleatorios/TA-007.md).
+- [ ] **TA-007.B.2 e TA-006.3.2 — Windows.** Repetir a conferência de blocos, campos, prazos, originais e tempos, incluindo controles sem evidência de separação.
+
+[TA-004](Testes-Aleatorios/TA-004.md) · Alpha 20 implementada e testada localmente no M1
+
+- [x] **TA-004.A — Leitura local.** Conferir captura, fuso, equipamento, detalhes técnicos, arquivo, PDF e Office antes das conversões relevantes. Não inferir datas ausentes.
+- [x] **TA-004.B — Apresentação.** Separar fontes no individual e ordenar capturas no Inteligente sem confundir texto, propriedades e datas do sistema.
+- [x] **TA-004.C — Privacidade.** Conferir escolhas explícitas, GPS completo e desativação nas saídas, inclusive reuso, cópia e ZIP.
+- [x] **TA-004.D — Regressão.** Verificar originais, pacotes e tempo em relação à Alpha 19, sem OCR adicional.
+- [x] **TA-004.E.1 — Pós-instalação no M1.** Alpha 20 confirmada pelos scripts das ações instaladas. Reproduzir os quatro relatórios do lote de três fotos, conferir cronologia, privacidade e texto de cópia. [Resultados](Testes-Aleatorios/TA-004.md).
+- [x] **TA-004.F — Privacidade das fotos.** Alpha 21 implementada e testada com respostas simuladas. Escolher os metadados uma vez por seleção antes do OCR nas três ações. Testar padrão, autorização explícita, cancelamento sem saída e separação em lotes mistos.
+- [x] **TA-004.F.2 — Pós-instalação no M1.** Reproduzir os dois lotes de três fotos com os scripts instalados e conferir metadados, cópia e cancelamento com respostas simuladas. [Alpha 21 verificada](Testes-Aleatorios/TA-004.md).
+- [ ] **TA-004.F.1 — Validação gráfica.** Após instalação manual, conferir no Finder e no Explorador a janela única, o botão padrão, as duas escolhas, o cancelamento e a ausência de pergunta para PDF isolado.
+- [ ] **TA-004.E — Windows.** Conferir rodapé, cronologia, privacidade, cópia e tempos no Explorador com JPEG, HEIC, PDF e Office.
+
 Os [testes aleatórios](Testes-Aleatorios/) reúnem observações e propostas para avaliação. Ao incorporar uma melhoria, cite a ficha correspondente na tarefa.
+
+- [x] **TA-001.A — Resumo de baixa confiança.** Implementado e testado localmente na Alpha 18. A partir do [bilhete](Testes-Aleatorios/TA-001.md), indicar no Inteligente arquivo, página, motor e linhas com avisos, agrupando intervalos. Conferir com amostras fictícias de um arquivo e de lote que os avisos correspondem aos individuais, sem inflar divergências ou pendências, repetir transcrições ou executar OCR adicional. Incluir um controle sem avisos e um caso com muitos alertas como o [TA-002](Testes-Aleatorios/TA-002.md).
+- [x] **TA-003.A — Orientação condicional de fotos.** [Carta de lado](Testes-Aleatorios/TA-003.md). Alpha 18 implementada e testada no M1. Conferir ordem do texto a 0°, 90°, 180° e 270°, EXIF correto e incorreto, avisos de incerteza e preservação do original. Comparar tempos com a Alpha 17 e verificar que controles legíveis dispensam novas tentativas de orientação.
+- [x] **TA-003.A.1 — Conferência pós-instalação no M1.** Alpha 18 confirmada. Reproduzir os três Markdown dos casos TA-001 a TA-003, conferir rodapés, giro da carta e intervalos de baixa confiança por motor em arquivo único e lote. A tabela da Alpha 18 ainda mistura os lados do livro.
+- [x] **TA-002.A — Escolha do motor.** Alpha 19 implementada e testada localmente no M1. Comparar a cobertura de linhas com data e duas colunas na [lista de presença](Testes-Aleatorios/TA-002.md). Manter o fluxo geral em casos incertos.
+- [x] **TA-002.B — Páginas e colunas.** Reconstruir cada lado separadamente, manter omissões e isolar fragmentos ambíguos. Comparar datas apenas na mesma posição.
+- [x] **TA-002.C — Fusão por região e linha.** Reaproveitar leituras alinhadas com origem e ressalvas. Validar a ordem no individual e no Inteligente, sem OCR adicional. Medir o tempo em relação à Alpha 18.
+- [x] **TA-002.D.1 — Pós-instalação no M1.** Alpha 19 verificada pelo Automator. Reproduzir o Markdown recebido com a ação instalada e confirmar regiões, avisos e rodapés nas duas saídas da [lista](Testes-Aleatorios/TA-002.md).
+- [ ] **TA-002.D — Ampliar a validação.** No Windows, comparar tempos e associações com e sem RapidOCR. Ampliar o gabarito para estimar erros sem alerta antes de estender a fusão a outros formatos.
+- [ ] **TA-003.B — Ampliar a validação.** Repetir no Windows com e sem RapidOCR. Avaliar fotos com texto escasso, várias direções e folhas sobrepostas. Verificar se a origem dos trechos fica clara sem omitir texto ou atribuir a uma folha dados de outra.
 
 - [ ] Calibrar confiança por campo com amostras de referência. Medir separadamente reconhecimento, dígitos verificadores, vigência e restrições.
 - [ ] Ampliar a identificação de espelho, RENACH e código de segurança por geração e posição, sem confundir com registro ou CPF.
@@ -98,8 +205,24 @@ Os [testes aleatórios](Testes-Aleatorios/) reúnem observações e propostas pa
 - [ ] Comparar modelos de IA com o mesmo lote fictício e gabarito separado. Medir trocas de titular, inferências indevidas e dados ausentes.
 - [ ] Avaliar acesso opcional às evidências detalhadas por campo, sem repetir tentativas completas do OCR no consolidado.
 
+## Desempenho do OCR
+
+Manter Python 3.12. Usar a Alpha 24 como referência inicial. As 78 chamadas em sete fotos do [TA-006](Testes-Aleatorios/TA-006.md) incluem tentativas complementares úteis. O [TA-004](Testes-Aleatorios/TA-004.md) já reduziu a compressão dos PNGs de fotos.
+
+- [ ] **PERF-01 — Medir por etapa (parcial).** [Primeira rodada no M1](Testes-Aleatorios/TA-006.md). Falta repetir e aferir o pico simultâneo. Separar tempo e quantidade por detecção de retângulos, Vision de texto, Tesseract por modo e recorte, preparo, gravação e lote completo. Concluir com uma referência repetível de tempos e pico de memória, sem guardar nomes, imagens ou texto nos registros.
+- [ ] **PERF-02 — Evitar trabalho repetido (proposta).** Reutilizar a pontuação de cada ângulo na mesma correção de inclinação, inclusive na busca ampliada. Testar separadamente enviar o PNG em memória ao Tesseract, começando por recortes exclusivos dele. Preservar o arquivo quando compartilhado com o Vision. Conferir pixels, dimensões, ângulo, texto, caixas e confiança antes de adotar cada ajuste.
+- [ ] **PERF-03 — Sobrepor etapas independentes (proposta).** Testar Vision e preparo em cinza simultâneos, descartando o preparo se houver giro. Avaliar dois arquivos independentes por vez em teste separado, com temporários isolados, ordem estável e retorno ao modo sequencial. Medir tempo e memória de todos os processos e verificar falhas e cancelamento.
+- [ ] **PERF-04 — Reutilizar o auxiliar Vision (proposta condicionada às medições).** Se a inicialização pesar, testar um processo por lote no Mac, isolando solicitações e liberando imagens após cada resposta. Validar limites de tempo, reinício em falhas e ausência de mistura de dados entre documentos.
+
+Para aceitar PERF-02 a PERF-04, alternar referência e candidato após aquecimento, com os mesmos arquivos e opções. Exigir ganho repetível acima da variação habitual, memória viável no M1 e nenhuma nova falha. Comparar Markdown individuais e Inteligente byte a byte, inclusive avisos e alternativas, e conferir campos críticos com gabarito. Incluir fotos inclinadas, placas fracas, listas, capturas escuras, PDFs e documentos genéricos. Repetir alterações comuns no Windows.
+
 ## Distribuição
 
+- [ ] **DIST-02 — Python 3.14 (teste parcial, sem migração).** Em cópia isolada da Alpha 24 em desenvolvimento no M1, Python 3.14.11 instalou 52 pacotes. Passaram `uv pip check`, 175 testes e `verify.py` sem MSIX. No Windows x64, a simulação resolveu 47 pacotes com RapidOCR opcional. O instalador ainda exige 3.12. Para concluir, validar instalação e suíte no Windows, comparar as duas versões nessa plataforma e repetir no M1 com fotos difíceis antes de decidir a migração.
+  - **DIST-02.M1 — Comparação concluída em 31/12/2026.** Mesmo ZIP Mac da Alpha 24, macOS 27.3.1, Vision e Tesseract 5.5.6, perfil padrão, sem Finder. Ambientes isolados com 49 pacotes em versões iguais e três adicionais de áudio no 3.14. Ambos passaram em `uv pip check`. Um PDF, um PNG e três JPEG fictícios (lista, recibo inclinado e veículo), na mesma ordem, com hashes preservados. As sete fotos dos TA-006 e TA-007 não estavam no repositório.
+  - Após piloto no 3.12 e um aquecimento por versão, duas sequências 3.12, 3.14, 3.14, 3.12. Tempo de parede do lote inteligente com gravação dos individuais. No 3.12.16, 8,047 / 8,145 / 7,798 / 8,275 s (média 8,066 s). No 3.14.11, 8,206 / 8,054 / 7,982 / 7,836 s (média 8,019 s). Medianas do pico de memória residente informado por `/usr/bin/time -l` de 300,8 e 303,5 MiB, respectivamente, sem somar processos simultâneos.
+  - Cinco individuais e consolidado idênticos por SHA-256 nas oito rodadas e nos dois aquecimentos, inclusive alternativas, avisos e rodapés. As 28 linhas principais coincidiram com o gabarito após normalizar espaços. Zero falhas. Manter 3.12 pelo ganho inconclusivo de 0,58% no 3.14.
+- [ ] **DIST-01 — Python 3.15 (avaliação bloqueada).** No M1, a simulação com `uv pip install --dry-run --no-build` no Python 3.15.3 não encontrou pacote `cp315` de `onnxruntime`, exigido via Magika pelo MarkItDown 0.1.10. Manter 3.12. Para aprovar a migração, instalar as dependências em ambientes separados no Mac e Windows, passar a suíte e `verify.py` e comparar tempo e Markdown individual e Inteligente com o 3.12 em lote fictício.
 - [ ] Avaliar pacotes independentes de Homebrew e da instalação manual do Python, incluindo atualização, licenças e assinatura.
 
 ## Rodada 3 — Vínculos entre pessoas e histórico documental

@@ -189,7 +189,7 @@ def vehicle(raw):
     fields,_ = placas.readings(raw,evidence)
     current = fields['atual']
     plates = {v for v,uf in current}
-    if len(plates)==1:
+    if len(plates)==1 and not placas.inconclusive(raw,'atual'):
         ids['Placa'] = placas.display(next(iter(plates)))
     hint = ''
     if len(plates)>1:

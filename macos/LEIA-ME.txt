@@ -3,9 +3,11 @@ Descompacte a pasta inteira. Abra Instalar.command com dois cliques.
 O instalador local não é notarizado. Se o macOS bloquear, revise o arquivo e a opção de abertura em Privacidade e Segurança. Não desative a segurança do Mac.
 Requer macOS 13 ou mais recente, Homebrew funcional e internet na primeira instalação. Em versões antigas do macOS, o Homebrew pode exigir atualizações. Sem Homebrew, o instalador abre brew.sh. Instale e execute novamente.
 O instalador reaproveita o MarkItDown compatível ou instala uma cópia isolada com Python 3.12. O Homebrew instala uv, Tesseract e idiomas se necessário.
-Finder > clique direito no PDF > Ações Rápidas > Personalizar. Ative Converter para Markdown, Copiar como Markdown e Criar Markdown Inteligente. A primeira salva ao lado do original e numera duplicatas. A segunda usa a área de transferência.
+Finder > clique direito no PDF > Ações Rápidas > Personalizar. Ative Converter para Markdown, Copiar como Markdown, Criar Markdown Inteligente e Organizar arquivos com SamuelOCR. A primeira salva ao lado do original e numera duplicatas. A segunda usa a área de transferência.
 O OCR de PDFs e imagens usa processamento local. Confira nomes, datas, filiação, números e tabelas no original. A extração de CNH é experimental. Se o Vision não estiver disponível, o Tesseract continua funcionando.
-Para restaurar, no Finder pressione Command Shift G e abra o caminho do backup mostrado ao instalar. Copie os fluxos desejados de volta para ~/Library/Services. Para remover apenas as ações, retire os três fluxos Markdown dessa pasta. O aplicativo usa ~/Library/Application Support/Samuel OCR/v4.0-alpha.1. Não remova esse diretório enquanto usar as ações.
+Para restaurar, no Finder pressione Command Shift G e abra o caminho do backup mostrado ao instalar. Copie os fluxos desejados de volta para ~/Library/Services. Para remover apenas as ações, retire os quatro fluxos do SamuelOCR dessa pasta. O aplicativo usa ~/Library/Application Support/Samuel OCR/v4.0-alpha.1. Não remova esse diretório enquanto usar as ações.
+
+Ações Rápidas > Organizar arquivos com SamuelOCR — Revise os títulos antes de confirmar. A cópia preserva o original e os metadados internos, inclusive GPS. Renomear originais pode quebrar links. Para desfazer, selecione os arquivos renomeados e use a mesma ação na mesma pasta. Preserve o histórico local e mantenha os nomes anteriores livres.
 
 Fotos na versão 4.0-alpha.3
 A detecção de bordas usa Apple Vision quando disponível. A correção de perspectiva depende de um contorno reconhecível. Deixe os quatro cantos visíveis. Prefira fotos focadas, sem reflexos e com iluminação uniforme.
@@ -41,7 +43,7 @@ Compara os campos CPF e registro por página. A região fiscal é auxiliar. Conf
 4.0-alpha.7 — Código Nacional de Matrícula
 Confere o CNM pelo módulo 97 e compara matrícula e livro com o cabeçalho da mesma página. Preserve o original para conferência.
 
-Criar Markdown Inteligente — Ao selecionar vários arquivos, abra 00 - Markdown Inteligente.md na nova pasta junto ao primeiro arquivo. Cada conversão bem-sucedida também é salva separadamente. Confira vínculos e divergências nas fontes.
+Criar Markdown Inteligente — Confira a pasta na prévia. Ela fica junto ao primeiro arquivo e reúne o prefixo Markdown Inteligente, o assunto quando disponível e a data e hora. Abra o arquivo de prefixo 00. Cada conversão bem-sucedida também é salva separadamente. Confira vínculos e divergências nas fontes.
 
 4.1 Alpha 2 — O Markdown Inteligente agrupa informações por identificador, referência civil e imóvel. Pagamentos associados por valor precisam de conferência. ZIPs são lidos em pasta temporária, sem abrir ZIPs internos. Limites de 200 itens, 128 MiB por item e 512 MiB descompactados. Verifique a lista de pendências. Dados dos documentos permanecem no Markdown.
 

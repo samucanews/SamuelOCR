@@ -52,7 +52,7 @@ A análise usa linhas e colunas reconstruídas pelo OCR. Duas CNHs na mesma pág
 ## Referências do projeto
 
 - [Cálculo do CPF](Guia-CPF-Receita-Federal.md) e [cálculo da CNH](Guia-CNH-CONTRAN.md)
-- [Cruzamento, campos de CPF e região fiscal](../core/cpfcheck.py)
-- [Identificação e cálculo do registro](../core/cnhcheck.py)
-- [Tratamento da filiação](../core/quality.py)
-- [Testes de regressão](../core/testes.py)
+- [Cruzamento, campos de CPF e região fiscal](../../core/cpfcheck.py)
+- [Identificação e cálculo do registro](../../core/cnhcheck.py)
+- [Tratamento da filiação](../../core/quality.py)
+- [Testes de regressão](../../core/testes.py)

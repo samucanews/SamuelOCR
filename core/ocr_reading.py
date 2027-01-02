@@ -53,7 +53,7 @@ def unit(value):
     return max(0.,min(1.,v))
 
 
-def from_regions(engine,rows,size):
+def from_regions(engine,rows,size, *, rotated=False):
     """Vision e RapidOCR já fornecem coordenadas relativas à imagem."""
     fragments=[]
     for row in rows:
@@ -68,7 +68,12 @@ def from_regions(engine,rows,size):
             continue
     lines=[]
     for f in sorted(fragments,key=lambda f:f.y):
-        if not lines or f.y-lines[-1][0].y>f.h*.5:
+        # Caixas de linhas manuscritas inclinadas podem se tocar após o giro.
+        # Trechos que ocupam a mesma faixa horizontal não são colunas vizinhas.
+        if (not lines or f.y-lines[-1][0].y>f.h*.5 or
+                (rotated and f.w and any(g.w and
+                 min(g.x+g.w,f.x+f.w)-max(g.x,f.x) > .25*min(f.w,g.w)
+                 for g in lines[-1]))):
             lines.append([])
         lines[-1].append(f)
     ordered=tuple(tuple(sorted(line,key=lambda f:f.x)) for line in lines)

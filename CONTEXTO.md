@@ -15,6 +15,12 @@ os campos necessários que ficaram duvidosos e informa apenas as correções.
 
 - Preservar as ações individuais, a cópia de texto e o Markdown Inteligente.
   No lote, manter os individuais e o consolidado. Reaproveitar a leitura.
+- Sugerir nomes nos níveis Discreto, Descritivo e Detalhado com a leitura já
+  disponível. A prévia do lote reúne individuais, consolidado e pasta com
+  data e hora. Não deduzir que itens do mesmo lote são do mesmo imóvel.
+- A escolha de GPS da foto é independente da nomenclatura. O texto e o nome
+  podem conter dados pessoais. Cópias e renomeações de originais pertencem à
+  ação separada de organização, com prévia e confirmação.
 - Reconhecer padrões por evidência. Um documento desconhecido continua
   recebendo a leitura geral. Em fichas reconhecidas, facilitar a transcrição
   na ordem de preenchimento, sem inventar valores ou exigir validação extra.

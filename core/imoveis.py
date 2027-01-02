@@ -1,5 +1,7 @@
 """Conferência auxiliar. O texto de entrada permanece intacto."""
 import re
+import matricula
+import leituras_imoveis
 import unicodedata
 from decimal import Decimal
 
@@ -29,7 +31,7 @@ def areas(text):
     values = {}
     lines = []
     for name, pattern in FIELDS.items():
-        hits = re.findall(rf'\barea (?:{pattern})\b *(?:de |[:=\-] *)?({NUMBER}) *(m²|m2|mz|m\^2|m3|m³|m\*|m)(?!\w)', text)
+        hits = re.findall(rf'\barea (?:{pattern})\b *(?:de |[:=\-] *)?({NUMBER}) *(m²|m2|mz|m\^2|m\?|m3|m\*|m)(?![\w³])', text)
         if not hits:
             continue
         numbers = {Decimal(n.replace('.','').replace(',','.')) for n,u in hits}
@@ -37,7 +39,7 @@ def areas(text):
             lines.append(f'- {name} — mais de uma ocorrência. Confira cada unidade no original.')
             continue
         values[name] = numbers.pop()
-        units = sorted({u for n,u in hits if u in ('mz','m','m3','m³','m*')})
+        units = sorted({u for n,u in hits if u in ('mz','m','m?','m3','m*')})
         note = ' (m² provável, leitura «'+'», «'.join(units)+'». Conferir no original.)' if units else ''
         lines.append(f'- {name} — {fmt(values[name])} m²{note}')
     principal, extra, private, common, total = FIELDS
@@ -48,18 +50,23 @@ def areas(text):
             lines.append(f'- {c} — {fmt(x)} + {fmt(y)} = {fmt(x+y)} m². {check}.')
     return ['### Áreas para conferência','',*lines,''] if lines else []
 
-def report(raw):
+def report(raw, *, presentation=False):
     main = re.sub(r'<details\b[^>]*>.*?</details>', '\n', raw, flags=re.S|re.I)
+    reading = leituras_imoveis.presentation(main,raw) if presentation else ''
+    if presentation and not reading:
+        rows=leituras_imoveis.iptu_rows(main)
+        if rows:
+            reading='## IPTU — campos reorganizados para conferência\n\n'+'\n'.join('- '+row for row in rows)+'\n\n'
     entries = list(ENTRY.finditer(main))
     ids = {m.group(3).replace('.','') for m in entries}
     headers = re.findall(rf'(?m)^matricula *(?:n[º°o.]? *)?({ID})\b(?= *(?:livro|data|$))',
                          unicodedata.normalize('NFC',main).lower().replace('í','i'))
     ids.update(h.replace('.','') for h in headers)
     if len(ids)>1:
-        return '## Conferência imobiliária\n\nAs leituras indicam números de matrícula diferentes. Confira se há erro de OCR ou fichas distintas antes de associar atos e áreas.\n\n'
+        return '## Conferência imobiliária\n\nAs leituras indicam números de matrícula diferentes. Confira se há erro de OCR ou fichas distintas antes de associar atos e áreas.\n\n'+reading
     lines = areas(fold(main))
     if not entries and not headers:
-        return '\n'.join(lines)+'\n' if lines else ''
+        return ('\n'.join(lines)+'\n' if lines else '')+reading
     number = headers[0] if headers else entries[0].group(3)
     out = [f'## Matrícula {number} — conferência auxiliar','',*lines]
     if entries:
@@ -82,4 +89,4 @@ def report(raw):
         if title=='baixa de construção' and building and 'concedeu a baixa de construcao total' in block:
             out.append(f'  - A {building} descreve a fase de obra. A {key} informa baixa total posterior. Consulte os dois atos.')
             building = None
-    return '\n'.join(out)+'\n\n'
+    return '\n'.join(out)+'\n\n'+reading

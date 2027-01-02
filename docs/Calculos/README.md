@@ -4,6 +4,7 @@ Os guias descrevem métodos e exemplos. O resultado matemático indica compatibi
 
 | Guia | Implementação em core |
 |---|---|
+| [Somatórios em listas de fotos](Guia-Somatorios.md) | somatorios.py |
 | [CRV, códigos e motor](Guia-Identificadores-Veiculares.md) | identificadores_veiculares.py |
 | [Placas brasileiras](Guia-Placas.md) | placas.py |
 | [Chassi e VIN](Guia-VIN.md) | vin.py |

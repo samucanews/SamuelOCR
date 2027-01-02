@@ -64,38 +64,16 @@
 set -eu
 umask 077
 export LC_CTYPE=UTF-8
-tmp=$(mktemp -d)
-trap 'rm -rf "$tmp"' EXIT
-(( $# )) || exit 1
-for f in "$@"; do
- [[ -f "$f" ]] || { echo "Selecione apenas arquivos." &gt;&amp;2; exit 1; }
- export PATH="/opt/homebrew/bin:$PATH"
- case "${f:e:l}" in
- zip)
- base="$HOME/Library/Application Support/Samuel OCR/v4.0-alpha.1"
- "$base/runtime/bin/python" "$base/inteligente.py" --zip "$f" "$tmp/result" ;;
- pdf|jpg|jpeg|png|tif|tiff|webp|bmp|heic|heif)
- "$HOME/Library/Application Support/Samuel OCR/v4.0-alpha.1/runtime/bin/python" "$HOME/Library/Application Support/Samuel OCR/v4.0-alpha.1/engine.py" "$f" "$tmp/result"
- ;;
- *) "$HOME/Library/Application Support/Samuel OCR/v4.0-alpha.1/runtime/bin/markitdown" "$f" -o "$tmp/result"
- "$HOME/Library/Application Support/Samuel OCR/v4.0-alpha.1/runtime/bin/python" "$HOME/Library/Application Support/Samuel OCR/v4.0-alpha.1/review.py" "$f" "$tmp/result" ;;
- esac
- grep -q '[^[:space:]]' "$tmp/result" || { echo "Sem texto em ${f:t}. Confira a legibilidade do documento." &gt;&amp;2; exit 1; }
- if [[ $mode == save ]]; then
-   out="${f:r}.md"
-   i=2
-   while [[ -e "$out" || -L "$out" ]]; do
-     out="${f:r} ($i).md"
-     (( ++i ))
-   done
-   (setopt noclobber; cat "$tmp/result" &gt; "$out")
- else
-   if (( $# &gt; 1 )); then printf '# %s\n\n' "${f:t}" &gt;&gt; "$tmp/all"; fi
-   cat "$tmp/result" &gt;&gt; "$tmp/all"
-   printf '\n\n' &gt;&gt; "$tmp/all"
- fi
-done
-if [[ $mode == copy ]]; then /usr/bin/pbcopy &lt; "$tmp/all"; fi
+base="$HOME/Library/Application Support/Samuel OCR/v4.0-alpha.1"
+unset SAMUELOCR_METADADOS
+perfil=$("$base/runtime/bin/python" "$base/privacidade.py" "$@")
+case "$perfil" in
+ padrao|sensivel) export SAMUELOCR_FOTOS="$perfil" ;;
+ cancelar) exit 0 ;;
+ *) exit 1 ;;
+esac
+export PATH="/opt/homebrew/bin:$PATH"
+"$base/runtime/bin/python" "$base/inteligente.py" --salvar "$@"
 </string>
 					<key>CheckedForUserDefaultShell</key>
 					<true/>

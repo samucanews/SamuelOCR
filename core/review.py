@@ -11,6 +11,7 @@ import cnh_admin
 import modelo_cnh
 from versao import APP_TITLE
 import pacote
+import metadados
 import cruzamento
 import cnm
 import registro_civil
@@ -126,7 +127,7 @@ def ficha_planeja(raw):
 
 FOOTER = f"*Gerado pelo {APP_TITLE}*"
 
-def render(name,raw,alerts,summary=''):
+def render(name,raw,alerts,summary='',*,metadata=None):
     raw=pacote.redact(raw)
     head=['# '+Path(name).name.replace('\n',' '),'','## Conferência antes de usar em contrato','',
           '> A leitura pode conter erros e omissões. Priorize os dados estruturados e preserve as divergências. Use a transcrição bruta para conferência.',
@@ -146,6 +147,9 @@ def render(name,raw,alerts,summary=''):
     if small:unique.append('Diferenças em cabeçalhos ou rótulos estão nos detalhes abaixo.')
     head.extend(['- '+msg for msg in unique] or ['Nenhuma divergência detectada automaticamente. A exatidão e a completude não foram verificadas.'])
     if small:head.extend(['','<details><summary>Diferenças secundárias</summary>','']+['- '+x for x in small]+['','</details>'])
+    info=metadados.section(name,metadata)
+    if info:
+        head.extend(['',info])
     for i,part in enumerate(re.split(r'(?m)^## Página [0-9]+ *$',raw)):
         fields=cruzamento.rg(re.sub(r'<details>.*?</details>','',part,flags=re.S))
         if fields:
@@ -154,7 +158,7 @@ def render(name,raw,alerts,summary=''):
     for note in validade.page_notes(raw,summary):
         head.extend(['',note])
     analysis,notes = cnh_admin.prepare(raw)
-    return '\n'.join(head)+'\n\n'+veiculos.report(raw)+pessoas_veiculos.report(raw)+vin.report(raw)+placas.report(raw)+auxiliares.report(raw)+renavam.report(raw)+modelo_cnh.report(raw)+notes+cnhcheck.report(analysis)+cpfcheck.report(analysis)+cnpjcheck.report(raw)+iptu_bh.report(raw)+cnm_report+origem_imovel.individual(raw)+imoveis.report(raw)+registro_civil.report(raw)+'## Transcrição bruta (auditoria)\n\n'+raw.strip()+('\n\n---\n\n## Resumo auxiliar para conferência\n\n'+summary.strip() if summary else '')+'\n\n---\n\n'+FOOTER+'\n'
+    return '\n'.join(head)+'\n\n'+veiculos.report(raw)+pessoas_veiculos.report(raw)+vin.report(raw)+placas.report(raw)+auxiliares.report(raw)+renavam.report(raw)+modelo_cnh.report(raw)+notes+cnhcheck.report(analysis)+cpfcheck.report(analysis)+cnpjcheck.report(raw)+iptu_bh.report(raw)+cnm_report+origem_imovel.individual(raw)+imoveis.report(raw,presentation=True)+registro_civil.report(raw)+'## Transcrição bruta (auditoria)\n\n'+raw.strip()+('\n\n---\n\n## Resumo auxiliar para conferência\n\n'+summary.strip() if summary else '')+'\n\n---\n\n'+FOOTER+'\n'
 if __name__=='__main__':
     p=Path(sys.argv[2])
     raw=p.read_text(encoding='utf8')

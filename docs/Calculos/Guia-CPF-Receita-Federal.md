@@ -72,7 +72,7 @@ assert not validar_cpf('52998224724')
 assert not validar_cpf('00000000000')
 ~~~
 
-O SamuelOCR separa a extração do cálculo em [core/cpfcheck.py](../core/cpfcheck.py). A função `scan` procura candidatos no texto e a função `valid` recebe apenas algarismos. A consulta cadastral é externa e não é executada pelo aplicativo.
+O SamuelOCR separa a extração do cálculo em [core/cpfcheck.py](../../core/cpfcheck.py). A função `scan` procura candidatos no texto e a função `valid` recebe apenas algarismos. A consulta cadastral é externa e não é executada pelo aplicativo.
 
 ## 5. Fontes e consulta oficial
 

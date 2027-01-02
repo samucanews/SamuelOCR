@@ -8,7 +8,7 @@ def configure():
     os.environ['PATH']=(BASE/'ocr-path.txt').read_text(encoding='utf8')+os.pathsep+os.environ['PATH']
     os.environ['PYTHONUTF8']='1'
 def run(cmd):
-    subprocess.run(cmd,check=True,cwd=BASE,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+    subprocess.run(cmd,check=True,stderr=subprocess.PIPE,cwd=BASE,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
 def convert(src):
     src=Path(src).resolve(strict=True)
     if not src.is_file():raise ValueError('Selecione um arquivo.')
@@ -32,20 +32,33 @@ def save(src,body):
             return file
         except FileExistsError:i+=1
 def main(mode,files):
-    if not files or mode not in ('copy','save','smart'):raise ValueError('Seleção inválida.')
+    if not files or mode not in ('copy','save','smart','organize'):raise ValueError('Seleção inválida.')
     configure()
+    sys.path.insert(0,str(CORE))
+    if mode=='organize':
+        import organizar
+        organizar.main(files)
+        return
+    import privacidade, nomenclatura, lote
+    profile=privacidade.choose(files)
+    if profile=='cancelar':
+        return
+    os.environ['SAMUELOCR_FOTOS']=profile
+    os.environ.pop('SAMUELOCR_METADADOS',None)
     if mode=='smart':
         import ctypes
-        sys.path.insert(0,str(CORE))
         import inteligente
-        output,failed=inteligente.run(files)
+        output,failed=inteligente.run(files,naming=nomenclatura.preview,prompt=lote.retry)
+        if output is None:return
         ctypes.windll.user32.MessageBoxW(None,f'{output}\nFalhas — {failed}','SamuelOCR',64)
+        return
+    if mode=='save':
+        lote.save(files,convert)
         return
     chunks=[]
     for file in files:
         result=convert(file)
-        if mode=='save':save(file,result)
-        else:chunks.append(result)
+        chunks.append(result)
     if chunks:
         import win32clipboard as cb
         cb.OpenClipboard()
